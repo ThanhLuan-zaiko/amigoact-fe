@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FiLogIn } from "react-icons/fi";
 import { logout } from "@/app/_actions/account";
 import { getCurrentUser } from "@/lib/auth";
+import { getPlatformAccess } from "@/lib/platformAdmin";
 import { iconButton } from "../ui";
 import AccountMenu from "./AccountMenu";
 
@@ -15,5 +16,12 @@ export default async function HeaderAccount() {
       </Link>
     );
   }
-  return <AccountMenu name={user.full_name} logoutAction={logout} />;
+  const access = await getPlatformAccess();
+  return (
+    <AccountMenu
+      name={user.full_name}
+      logoutAction={logout}
+      platformAdmin={Boolean(access)}
+    />
+  );
 }

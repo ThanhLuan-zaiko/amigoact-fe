@@ -2,17 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FiLogOut, FiUser } from "react-icons/fi";
+import { FiLogOut, FiShield, FiUser } from "react-icons/fi";
 
 type AccountMenuProps = {
   name: string;
   logoutAction: () => Promise<void>;
+  platformAdmin?: boolean;
 };
 
 const menuItem =
   "flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-700 dark:text-slate-300 dark:hover:text-teal-400 dark:focus-visible:outline-teal-400";
 
-export default function AccountMenu({ name, logoutAction }: AccountMenuProps) {
+export default function AccountMenu({
+  name,
+  logoutAction,
+  platformAdmin = false,
+}: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -63,6 +68,16 @@ export default function AccountMenu({ name, logoutAction }: AccountMenuProps) {
             <FiUser aria-hidden="true" />
             Tài khoản
           </Link>
+          {platformAdmin ? (
+            <Link
+              href="/platform"
+              onClick={() => setOpen(false)}
+              className={`${menuItem} border-b border-slate-200 dark:border-slate-800`}
+            >
+              <FiShield aria-hidden="true" />
+              Quản trị nền tảng
+            </Link>
+          ) : null}
           <form action={logoutAction}>
             <button type="submit" className={menuItem}>
               <FiLogOut aria-hidden="true" />

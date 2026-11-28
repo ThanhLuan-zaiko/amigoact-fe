@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import EmptyState from "@/app/_components/EmptyState";
 import PageLinks from "@/app/_components/organizations/PageLinks";
 import { mutedText, panel, tagChip } from "@/app/_components/ui";
@@ -9,7 +10,7 @@ function text(value: string | string[] | undefined): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export default async function AuditLogsPage({
+async function AuditLogList({
   searchParams,
 }: PageProps<"/platform/audit-logs">) {
   const query = await searchParams;
@@ -65,5 +66,15 @@ export default async function AuditLogsPage({
         total={logs.total}
       />
     </div>
+  );
+}
+
+export default function AuditLogsPage(
+  props: PageProps<"/platform/audit-logs">,
+) {
+  return (
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <AuditLogList {...props} />
+    </Suspense>
   );
 }

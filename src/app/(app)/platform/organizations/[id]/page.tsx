@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import {
   FiCheck,
   FiEye,
@@ -37,7 +38,7 @@ function Row({
   );
 }
 
-export default async function PlatformOrganizationPage({
+async function OrganizationDetail({
   params,
 }: PageProps<"/platform/organizations/[id]">) {
   const { id } = await params;
@@ -194,5 +195,15 @@ export default async function PlatformOrganizationPage({
         </Link>
       </aside>
     </div>
+  );
+}
+
+export default function PlatformOrganizationPage(
+  props: PageProps<"/platform/organizations/[id]">,
+) {
+  return (
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <OrganizationDetail {...props} />
+    </Suspense>
   );
 }

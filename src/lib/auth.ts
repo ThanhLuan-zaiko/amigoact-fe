@@ -62,7 +62,15 @@ export async function authedFetch<T = unknown>(
     token: await getAccessToken(),
   });
   if (!result.ok && result.status === 401) {
-    await clearTokens();
+    // Cookie writes are legal in a Server Action but throw in a page render,
+    // where this helper also runs through the lib getters. There the redirect
+    // alone is enough: the dead cookies expire on their own, and the proxy or
+    // the next login replaces them.
+    try {
+      await clearTokens();
+    } catch {
+      // Rendering a page; the redirect below still applies.
+    }
     redirect("/login");
   }
   return result;

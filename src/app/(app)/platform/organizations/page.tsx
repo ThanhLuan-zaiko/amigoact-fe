@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { FiSearch } from "react-icons/fi";
 import EmptyState from "@/app/_components/EmptyState";
 import PageLinks from "@/app/_components/organizations/PageLinks";
@@ -15,7 +16,7 @@ function text(value: string | string[] | undefined): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export default async function PlatformOrganizationsPage({
+async function OrganizationList({
   searchParams,
 }: PageProps<"/platform/organizations">) {
   const query = await searchParams;
@@ -125,5 +126,15 @@ export default async function PlatformOrganizationsPage({
         total={result.total}
       />
     </div>
+  );
+}
+
+export default function PlatformOrganizationsPage(
+  props: PageProps<"/platform/organizations">,
+) {
+  return (
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <OrganizationList {...props} />
+    </Suspense>
   );
 }

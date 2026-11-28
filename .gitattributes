@@ -1,0 +1,4 @@
+# Biome formats with LF and CI checks out LF, so keep the working copy LF too.
+# Without this, a Windows checkout with core.autocrlf=true rewrites every file
+# on each `bun run format` and fills `git status` with noise.
+* text=auto eol=lf

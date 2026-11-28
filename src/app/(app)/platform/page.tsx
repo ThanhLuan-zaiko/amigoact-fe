@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { FiActivity, FiFileText, FiShield, FiUsers } from "react-icons/fi";
 import EmptyState from "@/app/_components/EmptyState";
-import { panel } from "@/app/_components/ui";
+import { mutedText, panel } from "@/app/_components/ui";
 import { getPlatformStats } from "@/lib/platformAdmin";
 
 function Stat({ label, value }: { label: string; value: number }) {
@@ -15,7 +16,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-export default async function PlatformPage() {
+async function PlatformStats() {
   const stats = await getPlatformStats();
   if (!stats) {
     return (
@@ -69,5 +70,13 @@ export default async function PlatformPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function PlatformPage() {
+  return (
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <PlatformStats />
+    </Suspense>
   );
 }

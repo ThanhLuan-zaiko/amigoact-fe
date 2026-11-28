@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    agentUpgrade: "security",
     // A gallery video is at most 50 MB. The proxy buffers the body of /media/upload.
     proxyClientMaxBodySize: "55mb",
   },

@@ -11,6 +11,7 @@ import {
   textOrNull,
   textValue,
 } from "@/lib/forms";
+import { parseInterests } from "@/lib/profiles";
 import { FIELD_MESSAGES } from "@/lib/validation";
 
 function failure(result: ApiResult<unknown>): FormState {
@@ -40,6 +41,10 @@ export async function updateProfile(
       date_of_birth: textOrNull(formData, "date_of_birth"),
       gender: textOrNull(formData, "gender"),
       address: textOrNull(formData, "address"),
+      bio: textOrNull(formData, "bio"),
+      interests: parseInterests(textValue(formData, "interests")),
+      profile_visibility: textValue(formData, "profile_visibility"),
+      email_visible: textValue(formData, "email_visible") === "true",
       ...business,
     },
   });

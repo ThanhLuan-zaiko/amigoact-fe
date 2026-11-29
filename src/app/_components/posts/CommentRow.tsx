@@ -8,6 +8,7 @@ import {
 } from "@/app/_actions/comments";
 import type { CommentApi } from "@/lib/posts";
 import ActionButton from "../organizations/ActionButton";
+import ProfilePreviewButton from "../profiles/ProfilePreviewButton";
 import { mutedText } from "../ui";
 import { CommentAvatar, CommentLike, CommentTime } from "./CommentBits";
 import CommentForm from "./CommentForm";
@@ -38,17 +39,30 @@ export default function CommentRow({
 }: CommentRowProps) {
   const [editing, setEditing] = useState(false);
 
+  // Anyone may open the quick profile of the author from the avatar or the
+  // name: profiles are public like the comments themselves.
+  const label = `Xem hồ sơ của ${comment.author_name}`;
   return (
     <div className="flex gap-3">
-      <CommentAvatar
-        name={comment.author_name}
-        url={comment.author_avatar_url}
-        small={small}
-      />
+      <ProfilePreviewButton
+        userId={comment.author_id}
+        label={label}
+        className="shrink-0 rounded-full transition-opacity hover:opacity-80"
+      >
+        <CommentAvatar
+          name={comment.author_name}
+          url={comment.author_avatar_url}
+          small={small}
+        />
+      </ProfilePreviewButton>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate text-sm font-semibold text-slate-500 dark:text-slate-400">
+        <ProfilePreviewButton
+          userId={comment.author_id}
+          label={label}
+          className="self-start truncate text-sm font-semibold text-slate-500 transition-colors hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-400"
+        >
           {comment.author_name}
-        </span>
+        </ProfilePreviewButton>
         {comment.deleted ? (
           <p className={`${mutedText} italic`}>Bình luận đã bị xóa.</p>
         ) : editing ? (

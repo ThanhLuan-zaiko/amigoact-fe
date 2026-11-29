@@ -8,6 +8,7 @@ import {
   FiMessageCircle,
 } from "react-icons/fi";
 import { avatarSurface } from "@/lib/domainPalette";
+import { sizedSrc } from "@/lib/pictureSizes";
 import { placedMediaIds } from "@/lib/postMedia";
 import { postPath } from "@/lib/posts";
 import { orgTagHref } from "@/lib/tagLinks";
@@ -70,11 +71,20 @@ export default function PostCard({
       }`}
     >
       <header className="flex items-center gap-3">
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${avatarSurface(post.organizationName)}`}
-        >
-          {post.organizationInitials}
-        </div>
+        {post.organizationLogoUrl ? (
+          // biome-ignore lint/performance/noImgElement: the picture is a same-origin proxy path.
+          <img
+            src={sizedSrc(post.organizationLogoUrl, 320)}
+            alt=""
+            className="h-9 w-9 shrink-0 rounded-full border border-slate-200 object-cover dark:border-slate-800"
+          />
+        ) : (
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${avatarSurface(post.organizationName)}`}
+          >
+            {post.organizationInitials}
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <Link
             href={`/org/${post.slug}`}

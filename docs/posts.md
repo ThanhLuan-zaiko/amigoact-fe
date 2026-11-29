@@ -52,10 +52,15 @@ Các trang nằm trong `src/app/(app)/org/[slug]/posts/`.
 - Bài ẩn chỉ ban quản trị thấy, có nhãn vàng "Đã ẩn" ở đầu thẻ. Người khác không thấy bài và mở link nhận 404.
 - Action là `setHidden` trong `src/app/_actions/posts.ts`. Chi tiết quy tắc ở `docs/posts.md` của backend.
 
+## Đầu thẻ bài viết
+
+- Mỗi thẻ bài (`PostCard`) mở đầu bằng logo tròn của tổ chức khi backend trả `org.logo_url` (bản 320 px qua `sizedSrc`), không có thì quay về chữ viết tắt trên nền pastel (`avatarSurface`). Kế bên là tên tổ chức dẫn về trang tổ chức, ngày đăng và biểu tượng công khai/chỉ thành viên.
+
 ## Bình luận
 
 - Bố cục giống mạng xã hội (lấy TikTok làm mẫu). `CommentSection` đọc bình luận gốc trên server, `CommentThread` hiện danh sách và ô nhập ở cuối khung (dính đáy khi cuộn, trên điện thoại nằm trên thanh dưới).
 - Mỗi bình luận (`CommentRow`): ảnh đại diện tròn hoặc chữ viết tắt, tên nhỏ màu xám, nội dung, rồi hàng nhỏ gồm thời gian, "Đã sửa", "Trả lời", "Sửa", "Xóa", "Khôi phục" theo cờ `can_edit`, `can_delete`, `can_restore`. Bên phải là nút tim với số lượt thích (`CommentLike`): đổi ngay khi bấm, lỗi thì trả lại; đã thích thì tim tô đặc màu teal (`fill-current`), không dùng đỏ vì đỏ chỉ dành cho lỗi. Khách thấy tim nhưng không bấm được.
+- Avatar và tên người bình luận là nút mở popup hồ sơ xem nhanh (`ProfilePreviewButton`) khi người xem đã đăng nhập — xem `docs/profiles.md`.
 - Trả lời một cấp: "Trả lời" mở ô nhập với dòng "Đang trả lời <tên>" và nút ×. Trả lời một câu trả lời thì vào cùng luồng. Câu trả lời gập dưới bình luận gốc với nút "Xem n câu trả lời" (`CommentReplies`, đọc bằng Server Action `loadReplies`), "Ẩn" để gập lại. Gửi trả lời xong thì luồng đó tự mở và đọc lại.
 - Thời gian tương đối như mạng xã hội ("Vừa xong", "5 phút", "2 giờ", "3 ngày", rồi ngày) bằng `relativeTime` trong `src/lib/relativeTime.ts`. Tuổi tính từ thời điểm UTC nên đúng ở mọi múi giờ; ngày được viết theo múi giờ của máy người xem, vì `CommentTime` tính trong trình duyệt sau khi trang tải. Rê chuột lên thời gian thấy ngày giờ đầy đủ kèm tên múi giờ (`absoluteTime`). Số lượt thích rút gọn bằng `compactCount` (1,2K, 1,5Tr).
 - Sửa bình luận ngay tại chỗ bằng `CommentForm`. Backend chỉ cho sửa trong 15 phút sau khi viết.

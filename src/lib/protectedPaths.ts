@@ -38,5 +38,7 @@ export function isProtected(pathname: string): boolean {
     pathname === "/messages" ||
     pathname === "/certificates" ||
     pathname === "/notifications"
+    // Profiles are public like posts: visitors read them without a login,
+    // only the contact email stays member-only (see docs/profiles.md).
   );
 }

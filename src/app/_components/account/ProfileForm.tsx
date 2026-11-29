@@ -3,9 +3,15 @@
 import { FiSave } from "react-icons/fi";
 import { updateProfile } from "@/app/_actions/account";
 import type { User } from "@/lib/account";
+import { BIO_MAX, interestsText } from "@/lib/profiles";
 import SelectMenu from "../SelectMenu";
 import { panel } from "../ui";
-import { FormMessage, SubmitButton, TextField } from "./FormParts";
+import {
+  FormMessage,
+  SubmitButton,
+  TextAreaField,
+  TextField,
+} from "./FormParts";
 import { RequiredLegend } from "./RequiredMarks";
 import { useAccountForm } from "./useAccountForm";
 
@@ -66,6 +72,41 @@ export default function ProfileForm({ user }: { user: User }) {
         autoComplete="street-address"
         maxLength={500}
       />
+      <div className="flex flex-col gap-4 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <TextAreaField
+          errors={state.fieldErrors}
+          label="Giới thiệu bản thân"
+          name="bio"
+          defaultValue={user.bio}
+          maxLength={BIO_MAX}
+          hint="Vài dòng về bạn và việc tình nguyện bạn yêu thích. Hiện trên hồ sơ công khai."
+        />
+        <TextField
+          errors={state.fieldErrors}
+          label="Sở thích & kỹ năng"
+          name="interests"
+          defaultValue={interestsText(user.interests)}
+          hint="Cách nhau bởi dấu phẩy, ví dụ: sơ cứu, dạy trẻ em, chụp ảnh."
+        />
+        <SelectMenu
+          label="Ai xem được hồ sơ của bạn"
+          name="profile_visibility"
+          defaultValue={user.profile_visibility}
+          options={[
+            { value: "public", label: "Thành viên nền tảng" },
+            { value: "private", label: "Chỉ mình tôi" },
+          ]}
+        />
+        <SelectMenu
+          label="Hiện email trên hồ sơ"
+          name="email_visible"
+          defaultValue={user.email_visible ? "true" : "false"}
+          options={[
+            { value: "false", label: "Không hiện" },
+            { value: "true", label: "Hiện cho thành viên nền tảng" },
+          ]}
+        />
+      </div>
       {user.account_type === "business" ? (
         <div className="flex flex-col gap-4 border-t border-slate-200 pt-4 dark:border-slate-800">
           <TextField

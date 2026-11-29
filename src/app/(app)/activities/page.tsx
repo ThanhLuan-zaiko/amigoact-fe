@@ -12,10 +12,16 @@ import {
   FiX,
 } from "react-icons/fi";
 import { cancelRegistration } from "@/app/_actions/activities";
+import BarListChart from "@/app/_components/charts/BarListChart";
+import DonutChart from "@/app/_components/charts/DonutChart";
 import { formatDateTime } from "@/lib/activities";
 import { getMyRegistrations } from "@/lib/activityApi";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { requireUser } from "@/lib/auth";
+import {
+  registrationStatusSlices,
+  registrationsByOrg,
+} from "@/lib/summaryCharts";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import RegistrationBadge from "../../_components/activities/RegistrationBadge";
 import AppealButton from "../../_components/attendance/AppealButton";
@@ -57,73 +63,102 @@ async function MyActivities() {
       </div>
     );
   }
+  const statusSlices = registrationStatusSlices(registrations);
+  const byOrg = registrationsByOrg(registrations);
   return (
-    <ul className={`${panel} ${splitList} px-4`}>
-      {registrations.map((registration) => (
-        <li
-          key={registration.id}
-          className={`flex flex-wrap items-center gap-3 py-3 ${splitRow}`}
-        >
-          <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-            <Link
-              href={`/activities/${registration.activity_id}`}
-              className="font-semibold break-words transition-colors hover:text-teal-700 dark:hover:text-teal-400"
-            >
-              {registration.activity_title}
-            </Link>
-            <p className={`${mutedText} truncate`}>
-              {registration.organization_name}
-              {registration.shift_title ? ` · ${registration.shift_title}` : ""}
-            </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <IconStat icon={FiCalendar} label="Thời gian">
-                {formatDateTime(registration.start_at, timeZone)}
-              </IconStat>
-              {registration.location ? (
-                <IconStat icon={FiMapPin} label="Địa điểm">
-                  {registration.location}
-                </IconStat>
-              ) : null}
-            </div>
-          </div>
-          <RegistrationBadge
-            status={registration.status}
-            waitlistPosition={registration.waitlist_position}
+    <div className="flex flex-col gap-4">
+      <section className="grid gap-3 lg:grid-cols-2">
+        <div className={`${panel} flex flex-col gap-4 p-4 sm:p-6`}>
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">
+            Trạng thái đăng ký
+          </h2>
+          <DonutChart
+            items={statusSlices}
+            totalLabel="Lượt đăng ký"
+            description="Số lượt đăng ký hoạt động theo trạng thái"
           />
-          {registration.attendance === "pending" ? (
-            <span className={`${tagChip} gap-1`}>
-              <BsQrCode aria-hidden="true" />
-              Chờ xác nhận
-            </span>
-          ) : null}
-          {registration.attendance === "verified" &&
-          registration.status !== "attended" ? (
-            <span className={`${tagChip} gap-1`}>
-              <FiCheck aria-hidden="true" />
-              Có mặt
-            </span>
-          ) : null}
-          {registration.appeal_status ? (
-            <span className={`${tagChip} gap-1`}>
-              <FiFlag aria-hidden="true" />
-              {APPEAL_STATUS_LABELS[registration.appeal_status]}
-            </span>
-          ) : null}
-          {registration.can_appeal ? (
-            <AppealButton registrationId={registration.id} />
-          ) : null}
-          {registration.can_cancel ? (
-            <ActionButton
-              action={cancelRegistration.bind(null, registration.id)}
-              label="Hủy đăng ký"
-              confirmLabel="Hủy đăng ký?"
-            >
-              <FiX aria-hidden="true" />
-            </ActionButton>
-          ) : null}
-        </li>
-      ))}
-    </ul>
+        </div>
+        <div className={`${panel} flex flex-col gap-4 p-4 sm:p-6`}>
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">
+            Tham gia theo tổ chức
+          </h2>
+          <BarListChart
+            rows={byOrg}
+            description="Số hoạt động bạn đăng ký theo tổ chức"
+            unit="count"
+            showPercent
+          />
+        </div>
+      </section>
+      <ul className={`${panel} ${splitList} px-4`}>
+        {registrations.map((registration) => (
+          <li
+            key={registration.id}
+            className={`flex flex-wrap items-center gap-3 py-3 ${splitRow}`}
+          >
+            <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
+              <Link
+                href={`/activities/${registration.activity_id}`}
+                className="font-semibold break-words transition-colors hover:text-teal-700 dark:hover:text-teal-400"
+              >
+                {registration.activity_title}
+              </Link>
+              <p className={`${mutedText} truncate`}>
+                {registration.organization_name}
+                {registration.shift_title
+                  ? ` · ${registration.shift_title}`
+                  : ""}
+              </p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <IconStat icon={FiCalendar} label="Thời gian">
+                  {formatDateTime(registration.start_at, timeZone)}
+                </IconStat>
+                {registration.location ? (
+                  <IconStat icon={FiMapPin} label="Địa điểm">
+                    {registration.location}
+                  </IconStat>
+                ) : null}
+              </div>
+            </div>
+            <RegistrationBadge
+              status={registration.status}
+              waitlistPosition={registration.waitlist_position}
+            />
+            {registration.attendance === "pending" ? (
+              <span className={`${tagChip} gap-1`}>
+                <BsQrCode aria-hidden="true" />
+                Chờ xác nhận
+              </span>
+            ) : null}
+            {registration.attendance === "verified" &&
+            registration.status !== "attended" ? (
+              <span className={`${tagChip} gap-1`}>
+                <FiCheck aria-hidden="true" />
+                Có mặt
+              </span>
+            ) : null}
+            {registration.appeal_status ? (
+              <span className={`${tagChip} gap-1`}>
+                <FiFlag aria-hidden="true" />
+                {APPEAL_STATUS_LABELS[registration.appeal_status]}
+              </span>
+            ) : null}
+            {registration.can_appeal ? (
+              <AppealButton registrationId={registration.id} />
+            ) : null}
+            {registration.can_cancel ? (
+              <ActionButton
+                action={cancelRegistration.bind(null, registration.id)}
+                label="Hủy đăng ký"
+                confirmLabel="Hủy đăng ký?"
+              >
+                <FiX aria-hidden="true" />
+              </ActionButton>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

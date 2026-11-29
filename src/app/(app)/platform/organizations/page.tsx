@@ -11,6 +11,7 @@ import {
   tagChip,
 } from "@/app/_components/ui";
 import { listPlatformOrganizations } from "@/lib/platformAdmin";
+import OrganizationSummary from "../_components/OrganizationSummary";
 
 function text(value: string | string[] | undefined): string {
   return typeof value === "string" ? value.trim() : "";
@@ -26,9 +27,10 @@ async function OrganizationList({
     if (value) params.set(key, value);
   }
   const page = Math.max(1, Number(text(query.page)) || 1);
-  params.set("limit", "20");
-  params.set("offset", String((page - 1) * 20));
-  const result = await listPlatformOrganizations(params);
+  const fetchParams = new URLSearchParams(params);
+  fetchParams.set("limit", "20");
+  fetchParams.set("offset", String((page - 1) * 20));
+  const result = await listPlatformOrganizations(fetchParams);
 
   return (
     <div className="flex flex-col gap-4">
@@ -121,7 +123,7 @@ async function OrganizationList({
         </ul>
       )}
       <PageLinks
-        path={`/platform/organizations?${params}`}
+        path={`/platform/organizations${params.size ? `?${params}` : ""}`}
         offset={(page - 1) * 20}
         total={result.total}
       />
@@ -133,8 +135,13 @@ export default function PlatformOrganizationsPage(
   props: PageProps<"/platform/organizations">,
 ) {
   return (
-    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
-      <OrganizationList {...props} />
-    </Suspense>
+    <div className="flex flex-col gap-4">
+      <Suspense>
+        <OrganizationSummary />
+      </Suspense>
+      <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+        <OrganizationList {...props} />
+      </Suspense>
+    </div>
   );
 }

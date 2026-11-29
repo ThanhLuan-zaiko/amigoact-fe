@@ -25,23 +25,23 @@ export default async function SuggestedOrganizations() {
     return <p className={mutedText}>Chưa có gợi ý.</p>;
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2.5">
       {suggestions.map((organization) => (
         <li key={organization.id} className="flex min-w-0 items-start gap-2.5">
           <span
             aria-hidden="true"
-            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${avatarSurface(organization.name)}`}
+            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${avatarSurface(organization.name)}`}
           >
             {initials(organization.name)}
           </span>
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <Link
               href={`/org/${organization.slug}`}
-              className="block truncate font-semibold transition-colors hover:text-indigo-700 dark:hover:text-indigo-400"
+              className="block truncate text-sm font-semibold transition-colors hover:text-indigo-700 dark:hover:text-indigo-400"
             >
               {organization.name}
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className={tagChip}>
                 {JOIN_POLICY_LABELS[organization.join_policy]}
               </span>

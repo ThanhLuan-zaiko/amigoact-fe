@@ -8,12 +8,15 @@ import {
   FiTrash2,
   FiUsers,
 } from "react-icons/fi";
+import StackedBarChart from "@/app/_components/charts/StackedBarChart";
+import VerticalBarChart from "@/app/_components/charts/VerticalBarChart";
 import { getMyOrganizations } from "@/lib/organizationApi";
 import { MAX_OWNED_ORGANIZATIONS } from "@/lib/organizations";
+import { ownedMemberBars, ownedOrgGroups } from "@/lib/summaryCharts";
 import EmptyState from "../../_components/EmptyState";
 import OwnedOrganizationCard from "../../_components/organizations/OwnedOrganizationCard";
 import PageHeader from "../../_components/PageHeader";
-import { mutedText, primaryButton } from "../../_components/ui";
+import { mutedText, panel, primaryButton } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Tổ chức của tôi | AmigoACT" };
 
@@ -33,8 +36,32 @@ async function OwnedOrganizations() {
       />
     );
   }
+  const memberBars = ownedMemberBars(owned);
+  const orgGroups = ownedOrgGroups(owned, MAX_OWNED_ORGANIZATIONS);
   return (
-    <section className="flex min-w-0 flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-4">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className={`${panel} flex flex-col gap-4 p-4 sm:p-6`}>
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">
+            Thành viên theo tổ chức
+          </h2>
+          <VerticalBarChart
+            items={memberBars}
+            description="Số thành viên ở từng tổ chức bạn sở hữu"
+          />
+        </div>
+        <div
+          className={`${panel} flex flex-col justify-between gap-4 p-4 sm:p-6`}
+        >
+          <h2 className="font-semibold text-slate-900 dark:text-slate-100">
+            Hạn mức & hình thức tham gia
+          </h2>
+          <StackedBarChart
+            groups={orgGroups}
+            description="Hạn mức tổ chức đã tạo và phân loại hình thức tham gia"
+          />
+        </div>
+      </div>
       <p className={mutedText}>
         {owned.length}/{MAX_OWNED_ORGANIZATIONS} tổ chức
       </p>

@@ -8,9 +8,8 @@ import { listQuery, readTag, tagLabel } from "@/lib/tagLinks";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import ActivityDirectory from "../_components/activities/ActivityDirectory";
 import Composer from "../_components/Composer";
-import FeedList from "../_components/FeedList";
 import OrganizationDirectory from "../_components/organizations/OrganizationDirectory";
-import { MoreLink } from "../_components/posts/FeedFilters";
+import InfiniteFeed from "../_components/posts/InfiniteFeed";
 import ScopeToggle from "../_components/posts/ScopeToggle";
 import TagFilterBar from "../_components/posts/TagFilterBar";
 import RightRail from "../_components/RightRail";
@@ -103,9 +102,6 @@ async function HomeFeed({ searchParams }: PageProps<"/">) {
   const before = typeof query.before === "string" ? query.before : null;
   const tag = readTag(query.tag);
   const page = await getFeed(mine ? "mine" : "all", before, tag);
-  const more = page?.nextBefore
-    ? `/${listQuery({ scope: mine ? "mine" : null, tag, before: page.nextBefore })}`
-    : null;
 
   return (
     <>
@@ -121,13 +117,16 @@ async function HomeFeed({ searchParams }: PageProps<"/">) {
       {page === null ? (
         <p className={mutedText}>Không tải được bảng tin. Vui lòng thử lại.</p>
       ) : (
-        <FeedList
-          posts={page.posts}
+        <InfiniteFeed
+          key={`${mine ? "mine" : "all"}-${tag ?? ""}`}
+          initialPosts={page.posts}
+          initialNext={page.nextBefore}
+          scope={mine ? "mine" : "all"}
+          tag={tag}
           filtered={tag !== null}
           timeZone={await viewerTimeZone()}
         />
       )}
-      <MoreLink href={more} />
     </>
   );
 }
@@ -146,7 +145,7 @@ export default function HomePage(props: PageProps<"/">) {
         </Suspense>
       </div>
 
-      <aside className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-[300px] shrink-0 self-start overflow-y-auto lg:block">
+      <aside className="sticky top-20 hidden w-[300px] shrink-0 self-start lg:block">
         <Suspense fallback={<RightRail popularTags={[]} />}>
           <HomeRail />
         </Suspense>

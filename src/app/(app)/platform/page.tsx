@@ -11,44 +11,13 @@ import {
   FiTrash2,
   FiUsers,
 } from "react-icons/fi";
-import BarListChart from "@/app/_components/charts/BarListChart";
+import DonutChart from "@/app/_components/charts/DonutChart";
+import VerticalBarChart from "@/app/_components/charts/VerticalBarChart";
 import EmptyState from "@/app/_components/EmptyState";
-import IconTile from "@/app/_components/IconTile";
 import { mutedText, panel } from "@/app/_components/ui";
-import type { DomainTone } from "@/lib/domainPalette";
 import { DOMAIN_TEXT } from "@/lib/domainPalette";
 import { getPlatformAccess, getPlatformStats } from "@/lib/platformAdmin";
-
-// Platform counts are whole numbers, with the Vietnamese thousands separator.
-function countText(value: number): string {
-  return Math.round(value).toLocaleString("vi-VN");
-}
-
-function Stat({
-  label,
-  value,
-  icon,
-  tone,
-}: {
-  label: string;
-  value: number;
-  icon: Parameters<typeof IconTile>[0]["icon"];
-  tone: DomainTone;
-}) {
-  return (
-    <div className={`${panel} flex items-center gap-3 p-4`}>
-      <IconTile icon={icon} tone={tone} size="sm" />
-      <div className="min-w-0">
-        <div className="truncate text-sm text-slate-500 dark:text-slate-400">
-          {label}
-        </div>
-        <div className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          {value}
-        </div>
-      </div>
-    </div>
-  );
-}
+import StatTile from "./_components/StatTile";
 
 async function PlatformStats() {
   const [stats, access] = await Promise.all([
@@ -67,49 +36,49 @@ async function PlatformStats() {
   return (
     <div className="flex flex-col gap-6">
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
+        <StatTile
           label="Tổ chức đang hoạt động"
           value={stats.organizations_active}
           icon={FiUsers}
           tone="indigo"
         />
-        <Stat
+        <StatTile
           label="Tổ chức bị đình chỉ"
           value={stats.organizations_suspended}
           icon={FiSlash}
           tone="amber"
         />
-        <Stat
+        <StatTile
           label="Chờ xác minh"
           value={stats.verification_pending}
           icon={FiClock}
           tone="sky"
         />
-        <Stat
+        <StatTile
           label="Tổ chức bị ẩn"
           value={stats.organizations_hidden}
           icon={FiEyeOff}
           tone="violet"
         />
-        <Stat
+        <StatTile
           label="Đã xác minh"
           value={stats.organizations_verified}
           icon={FiCheckCircle}
           tone="green"
         />
-        <Stat
+        <StatTile
           label="Đã xóa"
           value={stats.organizations_deleted}
           icon={FiTrash2}
           tone="rose"
         />
-        <Stat
+        <StatTile
           label="Người dùng"
           value={stats.users_total}
           icon={FiUsers}
           tone="teal"
         />
-        <Stat
+        <StatTile
           label="Hoạt động"
           value={stats.activities_total}
           icon={FiActivity}
@@ -119,56 +88,65 @@ async function PlatformStats() {
       <section className="grid gap-3 lg:grid-cols-2">
         <div className={`${panel} flex flex-col gap-4 p-4 sm:p-6`}>
           <h2 className="font-semibold text-slate-900 dark:text-slate-100">
-            Tình trạng tổ chức
+            Trạng thái tổ chức
           </h2>
-          <BarListChart
-            rows={[
+          <DonutChart
+            items={[
               {
                 key: "active",
                 label: "Đang hoạt động",
-                hours: stats.organizations_active,
+                value: stats.organizations_active,
+                tone: "indigo",
               },
               {
                 key: "suspended",
                 label: "Bị đình chỉ",
-                hours: stats.organizations_suspended,
-              },
-              {
-                key: "hidden",
-                label: "Bị ẩn",
-                hours: stats.organizations_hidden,
+                value: stats.organizations_suspended,
+                tone: "amber",
               },
               {
                 key: "deleted",
                 label: "Đã xóa",
-                hours: stats.organizations_deleted,
+                value: stats.organizations_deleted,
+                tone: "rose",
               },
             ]}
-            description="Số tổ chức theo tình trạng"
-            formatValue={countText}
+            totalLabel="Tổ chức"
+            description="Số tổ chức theo trạng thái"
           />
         </div>
         <div className={`${panel} flex flex-col gap-4 p-4 sm:p-6`}>
           <h2 className="font-semibold text-slate-900 dark:text-slate-100">
             Quy mô nền tảng
           </h2>
-          <BarListChart
-            rows={[
-              { key: "users", label: "Người dùng", hours: stats.users_total },
+          <VerticalBarChart
+            items={[
+              {
+                key: "users",
+                label: "Người dùng",
+                value: stats.users_total,
+                tone: "teal",
+              },
               {
                 key: "organizations",
                 label: "Tổ chức",
-                hours: stats.organizations_total,
+                value: stats.organizations_total,
+                tone: "indigo",
               },
               {
                 key: "activities",
                 label: "Hoạt động",
-                hours: stats.activities_total,
+                value: stats.activities_total,
+                tone: "green",
               },
-              { key: "posts", label: "Bài viết", hours: stats.posts_total },
+              {
+                key: "posts",
+                label: "Bài viết",
+                value: stats.posts_total,
+                tone: "sky",
+              },
             ]}
             description="Quy mô nền tảng theo số lượng"
-            formatValue={countText}
           />
         </div>
       </section>

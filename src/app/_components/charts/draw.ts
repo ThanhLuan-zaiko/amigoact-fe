@@ -3,22 +3,27 @@
 import type { Box } from "@/lib/chartGeometry";
 
 // Rounded data ends: the corners away from the baseline are rounded, the baseline stays square.
-const RADIUS = 4;
+const RADIUS = 5;
 
 export function fillBar(
   context: CanvasRenderingContext2D,
   box: Box,
   color: string,
-  anchor: "bottom" | "top" | "left",
+  anchor: "bottom" | "top" | "left" | "pill",
 ) {
   if (box.width <= 0 || box.height <= 0) return;
-  const radius = Math.min(RADIUS, box.width / 2, box.height / 2);
+  const radius =
+    anchor === "pill"
+      ? Math.min(box.width / 2, box.height / 2)
+      : Math.min(RADIUS, box.width / 2, box.height / 2);
   const corners =
-    anchor === "bottom"
-      ? [radius, radius, 0, 0]
-      : anchor === "top"
-        ? [0, 0, radius, radius]
-        : [0, radius, radius, 0];
+    anchor === "pill"
+      ? [radius, radius, radius, radius]
+      : anchor === "bottom"
+        ? [radius, radius, 0, 0]
+        : anchor === "top"
+          ? [0, 0, radius, radius]
+          : [0, radius, radius, 0];
   context.fillStyle = color;
   context.beginPath();
   context.roundRect(box.x, box.y, box.width, box.height, corners);
@@ -31,15 +36,40 @@ export function hairline(
   toX: number,
   y: number,
   color: string,
+  dashed = false,
 ) {
   // Half-pixel offset keeps a 1px line sharp.
   const sharp = Math.round(y) + 0.5;
+  context.save();
   context.strokeStyle = color;
   context.lineWidth = 1;
+  if (dashed) context.setLineDash([3, 3]);
   context.beginPath();
   context.moveTo(fromX, sharp);
   context.lineTo(toX, sharp);
   context.stroke();
+  context.restore();
+}
+
+export function strokeRingArc(
+  context: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  thickness: number,
+  startAngle: number,
+  endAngle: number,
+  color: string,
+) {
+  if (endAngle <= startAngle || radius <= 0) return;
+  context.save();
+  context.strokeStyle = color;
+  context.lineWidth = thickness;
+  context.lineCap = "butt";
+  context.beginPath();
+  context.arc(cx, cy, radius, startAngle, endAngle);
+  context.stroke();
+  context.restore();
 }
 
 export function label(
@@ -69,6 +99,7 @@ export function fitText(
   text: string,
   maxWidth: number,
 ): string {
+  if (maxWidth <= 0) return "";
   if (context.measureText(text).width <= maxWidth) return text;
   let end = text.length;
   while (

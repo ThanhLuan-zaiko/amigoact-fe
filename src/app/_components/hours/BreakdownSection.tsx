@@ -28,7 +28,12 @@ export default function BreakdownSection({
       {rounded.length === 0 ? (
         <p className={mutedText}>Chưa có giờ trong khoảng này.</p>
       ) : (
-        <BarListChart rows={rounded} description={description} />
+        <BarListChart
+          rows={rounded}
+          description={description}
+          tone="green"
+          showPercent
+        />
       )}
     </section>
   );

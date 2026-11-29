@@ -31,6 +31,7 @@ export default function TrendSection({ series, bucket }: TrendSectionProps) {
         points={points}
         names={{ awarded: "Được ghi", adjusted: "Điều chỉnh" }}
         description={`Giờ tình nguyện theo ${unit}`}
+        tone="green"
       />
     </section>
   );

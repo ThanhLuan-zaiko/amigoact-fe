@@ -144,11 +144,13 @@ export async function getFeed(
   );
 }
 
+// The rail shows at most eight, so the home rail fits one screen. The backend
+// sends up to ten.
 export async function getPopularTags(): Promise<string[]> {
   const result = await getJson<{ items: { name: string }[] }>(
     "/feed/popular-tags",
   );
-  return result ? result.items.map((tag) => tag.name) : [];
+  return result ? result.items.slice(0, 8).map((tag) => tag.name) : [];
 }
 
 // The signed-in user's drafts in every organization they are an active member of.

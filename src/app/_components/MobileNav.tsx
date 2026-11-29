@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconType } from "react-icons";
+import { BsQrCode } from "react-icons/bs";
 import { FiCalendar, FiHome, FiMessageSquare, FiUser } from "react-icons/fi";
 import {
   DOMAIN_ACTIVE_BOX,
@@ -25,32 +26,50 @@ const mobileItems: MobileItem[] = [
   { label: "Hồ sơ", href: "/account", icon: FiUser, tone: "rose" },
 ];
 
-export default function MobileNav() {
+function NavTab({ label, href, icon: Icon, tone }: MobileItem) {
   const pathname = usePathname();
+  const active = isActivePath(pathname, href);
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={`flex h-10 w-12 items-center justify-center rounded-md border transition-colors ${
+        active
+          ? `${DOMAIN_ACTIVE_BOX[tone]} ${DOMAIN_TEXT[tone]}`
+          : `border-transparent ${DOMAIN_TEXT[tone]}`
+      }`}
+    >
+      <Icon aria-hidden="true" className="text-xl" />
+    </Link>
+  );
+}
+
+// Four tabs with the check-in button in the center, the one prominent action
+// of the bar: a filled teal square leading to /checkin. Scanning itself happens
+// in the mobile app or with the phone camera; the web page takes the typed code.
+export default function MobileNav() {
+  const middle = Math.ceil(mobileItems.length / 2);
   return (
     <nav
       aria-label="Điều hướng nhanh"
       className="fixed inset-x-0 bottom-0 z-10 flex h-14 items-center justify-around border-t border-slate-200 bg-white md:hidden dark:border-slate-800 dark:bg-slate-950 print:hidden"
     >
-      {mobileItems.map(({ label, href, icon: Icon, tone }) => {
-        const active = isActivePath(pathname, href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-label={label}
-            title={label}
-            aria-current={active ? "page" : undefined}
-            className={`flex h-10 w-12 items-center justify-center rounded-md border transition-colors ${
-              active
-                ? `${DOMAIN_ACTIVE_BOX[tone]} ${DOMAIN_TEXT[tone]}`
-                : `border-transparent ${DOMAIN_TEXT[tone]}`
-            }`}
-          >
-            <Icon aria-hidden="true" className="text-xl" />
-          </Link>
-        );
-      })}
+      {mobileItems.slice(0, middle).map((item) => (
+        <NavTab key={item.href} {...item} />
+      ))}
+      <Link
+        href="/checkin"
+        aria-label="Điểm danh"
+        title="Điểm danh"
+        className="flex h-11 w-11 items-center justify-center rounded-lg border border-teal-700 bg-teal-700 text-white transition-colors hover:bg-teal-800 dark:border-teal-400 dark:bg-teal-400 dark:text-teal-950 dark:hover:bg-teal-300"
+      >
+        <BsQrCode aria-hidden="true" className="text-xl" />
+      </Link>
+      {mobileItems.slice(middle).map((item) => (
+        <NavTab key={item.href} {...item} />
+      ))}
     </nav>
   );
 }

@@ -141,3 +141,21 @@ export async function listAuditLogs(
   });
   return result.ok ? result.data : { items: [], next_offset: null, total: 0 };
 }
+
+export type AuditLogSummary = {
+  days: number;
+  total: number;
+  actors: number;
+  by_action: { action: string; count: number }[];
+  by_day: { day: string; count: number }[];
+};
+
+export async function getAuditLogSummary(
+  days = 30,
+): Promise<AuditLogSummary | null> {
+  const result = await authedFetch<AuditLogSummary>(
+    `/platform/audit-logs/summary?days=${days}`,
+    { method: "GET" },
+  );
+  return result.ok ? result.data : null;
+}

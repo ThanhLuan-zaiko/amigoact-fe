@@ -15,8 +15,9 @@ export type Paint = {
 
 // Draws on a canvas that fills its wrapper. The canvas gets its pixel size from the
 // width and height attributes, never from a style, and it redraws when the wrapper
-// resizes or the theme class on <html> changes. Colors come from hidden swatches
-// (see Swatches.tsx), so they stay Tailwind classes and follow dark mode.
+// resizes, web fonts finish loading, or the theme class on <html> changes. Colors
+// come from hidden swatches (see Swatches.tsx), so they stay Tailwind classes and
+// follow dark mode.
 export function useCanvas(draw: (paint: Paint) => void) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,8 +31,11 @@ export function useCanvas(draw: (paint: Paint) => void) {
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
-    const redraw = () =>
-      repaint(wrapperRef.current, canvasRef.current, drawRef.current);
+    let alive = true;
+    const redraw = () => {
+      if (alive)
+        repaint(wrapperRef.current, canvasRef.current, drawRef.current);
+    };
     const resize = new ResizeObserver(redraw);
     resize.observe(wrapper);
     const theme = new MutationObserver(redraw);
@@ -39,7 +43,9 @@ export function useCanvas(draw: (paint: Paint) => void) {
       attributes: true,
       attributeFilter: ["class"],
     });
+    document.fonts?.ready.then(redraw);
     return () => {
+      alive = false;
       resize.disconnect();
       theme.disconnect();
     };
@@ -67,6 +73,7 @@ function repaint(
   if (!context) return;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
+  if (width <= 0 || height <= 0) return;
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);

@@ -6,6 +6,7 @@ import type { FormState } from "@/lib/account";
 import { authedFetch } from "@/lib/auth";
 import type { ApiResult } from "@/lib/backend";
 import { failureState, textValue } from "@/lib/forms";
+import { getFeed } from "@/lib/postApi";
 import { parseTags, postPath, renameIssueField } from "@/lib/posts";
 
 function postFailure(result: Extract<ApiResult<unknown>, { ok: false }>) {
@@ -188,4 +189,15 @@ export async function purgePost(
   }
   refresh(slug);
   return { success: "Đã xóa vĩnh viễn bài viết." };
+}
+
+// The home feed's infinite scroll loads older pages through this action. The
+// answer is plain view data, so it crosses the boundary serialized. Reads run
+// with the viewer's token when there is one, exactly like the first page.
+export async function loadFeedPage(
+  scope: "all" | "mine",
+  before: string | null,
+  tag: string | null,
+) {
+  return getFeed(scope, before, tag);
 }

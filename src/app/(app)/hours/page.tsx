@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FiUsers } from "react-icons/fi";
+import { FiClock, FiUsers } from "react-icons/fi";
 import { getMyHourStats, getMyHours } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { organizationRows, readBucket, readRange } from "@/lib/hoursStats";
@@ -11,6 +11,7 @@ import HourEntries from "../../_components/hours/HourEntries";
 import HoursSummary from "../../_components/hours/HoursSummary";
 import StatsFilters from "../../_components/hours/StatsFilters";
 import TrendSection from "../../_components/hours/TrendSection";
+import PageHeader from "../../_components/PageHeader";
 import { mutedText } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Giờ tình nguyện | AmigoACT" };
@@ -34,6 +35,8 @@ async function HoursContent({ searchParams }: PageProps<"/hours">) {
       <EmptyState
         title="Chưa có giờ nào"
         description="Giờ được ghi khi hoạt động kết thúc và bạn đã điểm danh."
+        icon={FiClock}
+        tone="green"
       />
     );
   }
@@ -67,9 +70,12 @@ async function HoursContent({ searchParams }: PageProps<"/hours">) {
 export default function HoursPage(props: PageProps<"/hours">) {
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
-      <h1 className="text-2xl font-extrabold tracking-tight">
-        Giờ tình nguyện
-      </h1>
+      <PageHeader
+        title="Giờ tình nguyện"
+        description="Tổng hợp giờ và chuyên cần của bạn."
+        icon={FiClock}
+        tone="green"
+      />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <HoursContent {...props} />
       </Suspense>

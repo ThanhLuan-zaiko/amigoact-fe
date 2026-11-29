@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiSettings, FiUsers } from "react-icons/fi";
+import { avatarSurface } from "@/lib/domainPalette";
 import { focusClass } from "@/lib/focus";
 import {
   initials,
@@ -41,13 +42,15 @@ export default function OwnedOrganizationCard({
               className={`h-10 w-10 shrink-0 rounded-md border border-slate-300 object-cover dark:border-slate-700 ${focusClass(organization.logo_focus)}`}
             />
           ) : (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-sm font-bold text-slate-700 dark:border-slate-800 dark:text-slate-300">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border text-sm font-bold ${avatarSurface(organization.name)}`}
+            >
               {initials(organization.name)}
             </div>
           )}
           <Link
             href={href}
-            className="min-w-0 truncate font-semibold transition-colors hover:text-teal-700 dark:hover:text-teal-400"
+            className="min-w-0 truncate font-semibold transition-colors hover:text-indigo-700 dark:hover:text-indigo-400"
           >
             {organization.name}
           </Link>

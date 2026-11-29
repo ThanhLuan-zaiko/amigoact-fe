@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${beVietnamPro.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white font-[family-name:var(--font-be-vietnam-pro)] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-full flex flex-col bg-slate-50 font-[family-name:var(--font-be-vietnam-pro)] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>

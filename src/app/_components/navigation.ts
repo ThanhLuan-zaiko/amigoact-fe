@@ -7,3 +7,12 @@ export function isActivePath(pathname: string, href: string): boolean {
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+// The platform overview is the parent of every administration page, so it only
+// matches itself; the other platform sections keep the normal nested matching.
+export function isActivePlatformPath(pathname: string, href: string): boolean {
+  if (href === "/platform") {
+    return pathname === "/platform";
+  }
+  return isActivePath(pathname, href);
+}

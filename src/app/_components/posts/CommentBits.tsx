@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FiHeart } from "react-icons/fi";
 import { setCommentLike } from "@/app/_actions/comments";
+import { avatarSurface } from "@/lib/domainPalette";
 import { initials } from "@/lib/organizations";
 import { sizedSrc } from "@/lib/pictureSizes";
 import { absoluteTime, compactCount, relativeTime } from "@/lib/relativeTime";
@@ -31,7 +32,7 @@ export function CommentAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`${size} flex shrink-0 items-center justify-center rounded-full border border-slate-200 font-bold text-slate-600 dark:border-slate-800 dark:text-slate-300`}
+      className={`${size} flex shrink-0 items-center justify-center rounded-full border font-bold ${avatarSurface(name)}`}
     >
       {initials(name)}
     </span>
@@ -112,8 +113,8 @@ export function CommentLike({
       title={canLike ? label : "Đăng nhập để thích"}
       className={`flex w-10 shrink-0 flex-col items-center gap-0.5 rounded-md py-1 text-xs transition-colors disabled:cursor-default ${
         state.liked
-          ? "text-teal-700 dark:text-teal-400"
-          : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+          ? "text-rose-600 dark:text-rose-400"
+          : "text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
       }`}
     >
       <FiHeart

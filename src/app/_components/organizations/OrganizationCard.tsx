@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiUsers } from "react-icons/fi";
+import { avatarSurface } from "@/lib/domainPalette";
 import { focusClass } from "@/lib/focus";
 import {
   initials,
@@ -27,7 +28,7 @@ export default function OrganizationCard({
   return (
     <Link
       href={`/org/${organization.slug}`}
-      className={`${panel} flex min-w-0 flex-col overflow-hidden transition-colors hover:border-teal-700 dark:hover:border-teal-400`}
+      className={`${panel} flex min-w-0 flex-col overflow-hidden transition-colors hover:border-indigo-400 dark:hover:border-indigo-500`}
     >
       {organization.cover_url ? (
         // biome-ignore lint/performance/noImgElement: the picture is a same-origin proxy path.
@@ -48,7 +49,9 @@ export default function OrganizationCard({
             className={`h-11 w-11 shrink-0 rounded-md border border-slate-300 object-cover dark:border-slate-700 ${focusClass(organization.logo_focus)}`}
           />
         ) : (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-slate-200 text-sm font-bold text-slate-700 dark:border-slate-800 dark:text-slate-300">
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md border text-sm font-bold ${avatarSurface(organization.name)}`}
+          >
             {initials(organization.name)}
           </div>
         )}

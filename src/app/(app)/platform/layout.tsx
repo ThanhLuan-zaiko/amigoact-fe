@@ -1,56 +1,39 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
-import { segmentIdle, segmentItem, segmentList } from "@/app/_components/ui";
+import { FiShield } from "react-icons/fi";
+import PageHeader from "@/app/_components/PageHeader";
+import PlatformSectionNav from "@/app/_components/PlatformSectionNav";
+import { mutedText } from "@/app/_components/ui";
 import { getPlatformAccess } from "@/lib/platformAdmin";
 
-const sections = [
-  ["/platform", "Tổng quan"],
-  ["/platform/organizations", "Tổ chức"],
-  ["/platform/admins", "Quản trị viên"],
-  ["/platform/audit-logs", "Nhật ký"],
-] as const;
-
-async function AdminGate({ children }: { children: ReactNode }) {
+async function PlatformContent({ children }: { children: ReactNode }) {
   const access = await getPlatformAccess();
   if (!access) {
     redirect("/");
   }
-  return <>{children}</>;
-}
-
-function Nav() {
   return (
-    <nav className={segmentList} aria-label="Quản trị nền tảng">
-      {sections.map(([href, label]) => (
-        <Link
-          key={href}
-          href={href}
-          className={`${segmentItem} ${segmentIdle}`}
-        >
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Quản trị nền tảng"
+        description="Kiểm soát tổ chức, xác minh pháp lý và theo dõi thao tác quản trị."
+        icon={FiShield}
+        tone="violet"
+      />
+      <div className="md:hidden">
+        <Suspense fallback={null}>
+          <PlatformSectionNav permissions={access.permissions} />
+        </Suspense>
+      </div>
+      {children}
+    </div>
   );
 }
 
 export default function PlatformLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-          Quản trị nền tảng
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Kiểm soát tổ chức, xác minh pháp lý và theo dõi thao tác quản trị.
-        </p>
-      </div>
-      <Nav />
-      <Suspense>
-        <AdminGate>{children}</AdminGate>
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <PlatformContent>{children}</PlatformContent>
+    </Suspense>
   );
 }

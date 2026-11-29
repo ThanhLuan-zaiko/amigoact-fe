@@ -1,4 +1,5 @@
 import { FiHash, FiLock } from "react-icons/fi";
+import { avatarSurface } from "@/lib/domainPalette";
 import { initials } from "@/lib/organizations";
 import { sizedSrc } from "@/lib/pictureSizes";
 
@@ -22,18 +23,24 @@ export default function ChatAvatar({
   channel = null,
   size = "md",
 }: ChatAvatarProps) {
-  const box = `flex ${SIZES[size]} shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 font-bold text-slate-700 dark:border-slate-800 dark:text-slate-300`;
+  const box = `flex ${SIZES[size]} shrink-0 items-center justify-center overflow-hidden rounded-full border font-bold`;
   if (channel) {
     const Icon = channel === "restricted" ? FiLock : FiHash;
     return (
-      <span aria-hidden="true" className={box}>
+      <span
+        aria-hidden="true"
+        className={`${box} border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/70 dark:bg-sky-950/40 dark:text-sky-400`}
+      >
         <Icon />
       </span>
     );
   }
   if (url) {
     return (
-      <span aria-hidden="true" className={box}>
+      <span
+        aria-hidden="true"
+        className={`${box} border-slate-200 dark:border-slate-800`}
+      >
         {/* biome-ignore lint/performance/noImgElement: served by the media route with the viewer's cookie. */}
         <img
           src={sizedSrc(url, 320)}
@@ -44,7 +51,7 @@ export default function ChatAvatar({
     );
   }
   return (
-    <span aria-hidden="true" className={box}>
+    <span aria-hidden="true" className={`${box} ${avatarSurface(name)}`}>
       {initials(name) || "?"}
     </span>
   );

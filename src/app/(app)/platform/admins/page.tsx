@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import EmptyState from "@/app/_components/EmptyState";
 import { mutedText, panel, tagChip } from "@/app/_components/ui";
-import { listPlatformAdmins } from "@/lib/platformAdmin";
+import { getPlatformAccess, listPlatformAdmins } from "@/lib/platformAdmin";
 import { GrantAdminForm, RevokeAdminButton } from "../_components/AdminForms";
 
 async function AdminList() {
@@ -49,7 +49,16 @@ async function AdminList() {
   );
 }
 
-export default function PlatformAdminsPage() {
+async function AdminsArea() {
+  const access = await getPlatformAccess();
+  if (!access?.permissions.includes("platform.admins.read")) {
+    return (
+      <EmptyState
+        title="Không có quyền quản trị"
+        description="Tài khoản của bạn không thể xem hoặc quản lý quản trị viên nền tảng."
+      />
+    );
+  }
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
@@ -62,5 +71,13 @@ export default function PlatformAdminsPage() {
         <GrantAdminForm />
       </aside>
     </div>
+  );
+}
+
+export default function PlatformAdminsPage() {
+  return (
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <AdminsArea />
+    </Suspense>
   );
 }

@@ -12,6 +12,8 @@ export type BarRow = { key: string; label: string; hours: number };
 type BarListChartProps = {
   rows: BarRow[];
   description: string;
+  // How a value reads beside its bar. Hours by default; counts elsewhere.
+  formatValue?: (value: number) => string;
 };
 
 // One row is 40px: the name and value on top, the bar below.
@@ -31,13 +33,17 @@ const HEIGHTS = [
   "h-100",
 ];
 
-export default function BarListChart({ rows, description }: BarListChartProps) {
+export default function BarListChart({
+  rows,
+  description,
+  formatValue = hoursText,
+}: BarListChartProps) {
   const draw = useCallback(
     ({ context, width, palette, font }: Paint) => {
       const max = Math.max(...rows.map((row) => row.hours), 0);
       rows.forEach((row, index) => {
         const top = index * ROW;
-        const value = hoursText(row.hours);
+        const value = formatValue(row.hours);
         label(context, value, width, top + 10, {
           color: palette.ink,
           font,
@@ -73,7 +79,7 @@ export default function BarListChart({ rows, description }: BarListChartProps) {
         );
       });
     },
-    [rows],
+    [rows, formatValue],
   );
 
   const { wrapperRef, canvasRef } = useCanvas(draw);
@@ -96,7 +102,7 @@ export default function BarListChart({ rows, description }: BarListChartProps) {
           {rows.map((row) => (
             <tr key={row.key}>
               <th scope="row">{row.label}</th>
-              <td>{hoursText(row.hours)}</td>
+              <td>{formatValue(row.hours)}</td>
             </tr>
           ))}
         </tbody>

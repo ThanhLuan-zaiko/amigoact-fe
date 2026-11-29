@@ -32,7 +32,7 @@ export default function ChatListRow({
         aria-current={active ? "true" : undefined}
         className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400 ${
           active
-            ? "border-teal-700 bg-teal-50 dark:border-teal-400 dark:bg-teal-950/40"
+            ? "border-sky-700 bg-sky-50 dark:border-sky-400 dark:bg-sky-950/40"
             : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-900/60"
         }`}
       >
@@ -53,7 +53,7 @@ export default function ChatListRow({
             {room.last_message ? (
               <time
                 dateTime={room.last_message.created_at}
-                className={`shrink-0 text-xs ${unread ? "font-semibold text-teal-700 dark:text-teal-400" : "text-slate-500 dark:text-slate-400"}`}
+                className={`shrink-0 text-xs ${unread ? "font-semibold text-sky-700 dark:text-sky-400" : "text-slate-500 dark:text-slate-400"}`}
               >
                 {listTime(room.last_message.created_at, undefined, timeZone)}
               </time>
@@ -61,7 +61,7 @@ export default function ChatListRow({
           </span>
           <span className="flex items-center gap-2">
             {typing ? (
-              <span className="min-w-0 flex-1 truncate text-sm text-teal-700 dark:text-teal-400">
+              <span className="min-w-0 flex-1 truncate text-sm text-sky-700 dark:text-sky-400">
                 {typing}
               </span>
             ) : (
@@ -72,7 +72,7 @@ export default function ChatListRow({
               </span>
             )}
             {unread ? (
-              <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-teal-700 px-1.5 py-0.5 text-xs leading-none font-bold text-white dark:bg-teal-400 dark:text-teal-950">
+              <span className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-sky-700 px-1.5 py-0.5 text-xs leading-none font-bold text-white dark:bg-sky-400 dark:text-sky-950">
                 <span className="sr-only">Chưa đọc: </span>
                 {badgeText(room.unread)}
               </span>

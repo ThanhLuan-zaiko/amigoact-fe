@@ -7,6 +7,7 @@ import {
   FiLock,
   FiMessageCircle,
 } from "react-icons/fi";
+import { avatarSurface } from "@/lib/domainPalette";
 import { placedMediaIds } from "@/lib/postMedia";
 import { postPath } from "@/lib/posts";
 import { orgTagHref } from "@/lib/tagLinks";
@@ -69,7 +70,9 @@ export default function PostCard({
       }`}
     >
       <header className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-700 dark:border-slate-800 dark:text-slate-300">
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${avatarSurface(post.organizationName)}`}
+        >
           {post.organizationInitials}
         </div>
         <div className="min-w-0 flex-1">
@@ -105,7 +108,7 @@ export default function PostCard({
         <span
           className={`shrink-0 rounded-sm px-2 py-0.5 text-xs font-semibold ${
             isAnnouncement
-              ? "border border-slate-300 text-slate-900 dark:border-slate-600 dark:text-slate-100"
+              ? "border border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-400"
               : "border border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-300"
           }`}
         >

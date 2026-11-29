@@ -18,7 +18,7 @@ export default function AppHeader() {
       >
         <span
           aria-hidden="true"
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-900 text-sm font-extrabold text-slate-900 dark:border-slate-100 dark:text-slate-100"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-teal-700 bg-teal-700 text-sm font-extrabold text-white dark:border-teal-400 dark:bg-teal-400 dark:text-teal-950"
         >
           A
         </span>

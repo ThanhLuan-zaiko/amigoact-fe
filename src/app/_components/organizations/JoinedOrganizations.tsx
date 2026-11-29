@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { avatarSurface } from "@/lib/domainPalette";
 import { getMyOrganizations } from "@/lib/organizationApi";
+import { initials } from "@/lib/organizations";
 import { orgBase } from "@/lib/orgRoutes";
 
 // Reads the session, so the app layout renders it behind a Suspense boundary.
@@ -20,9 +22,15 @@ export default async function JoinedOrganizations() {
         <li key={organization.id}>
           <Link
             href={orgBase(organization.slug, organization.role === "owner")}
-            className="block truncate rounded-md px-3 py-2 text-sm text-slate-700 transition-colors hover:text-teal-700 dark:text-slate-300 dark:hover:text-teal-400"
+            className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-white hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-indigo-400 dark:focus-visible:outline-indigo-400"
           >
-            {organization.name}
+            <span
+              aria-hidden="true"
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${avatarSurface(organization.name)}`}
+            >
+              {initials(organization.name)}
+            </span>
+            <span className="min-w-0 truncate">{organization.name}</span>
           </Link>
         </li>
       ))}

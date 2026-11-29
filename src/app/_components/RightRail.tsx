@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { FiChevronRight } from "react-icons/fi";
+import { FiChevronRight, FiHash, FiUsers } from "react-icons/fi";
 import { feedTagHref } from "@/lib/tagLinks";
+import IconTile from "./IconTile";
 import SuggestedOrganizations from "./organizations/SuggestedOrganizations";
 import { mutedText, panel, sectionTitle, tagLink } from "./ui";
 
@@ -29,7 +30,10 @@ export default function RightRail({ popularTags }: RightRailProps) {
     <div className="flex flex-col gap-4">
       <section className={`${panel} flex flex-col gap-3 p-4`}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className={sectionTitle}>Tổ chức gợi ý</h2>
+          <div className="flex items-center gap-2.5">
+            <IconTile icon={FiUsers} tone="indigo" size="sm" />
+            <h2 className={sectionTitle}>Tổ chức gợi ý</h2>
+          </div>
           <SectionLink href="/?tab=orgs" label="Xem tất cả tổ chức" />
         </div>
         <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
@@ -38,7 +42,10 @@ export default function RightRail({ popularTags }: RightRailProps) {
       </section>
 
       <section className={`${panel} flex flex-col gap-3 p-4`}>
-        <h2 className={sectionTitle}>Thẻ phổ biến</h2>
+        <div className="flex items-center gap-2.5">
+          <IconTile icon={FiHash} tone="teal" size="sm" />
+          <h2 className={sectionTitle}>Thẻ phổ biến</h2>
+        </div>
         {popularTags.length === 0 ? (
           <p className={mutedText}>Chưa có thẻ nào.</p>
         ) : (

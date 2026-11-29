@@ -22,6 +22,7 @@ import AppealButton from "../../_components/attendance/AppealButton";
 import EmptyState from "../../_components/EmptyState";
 import IconStat from "../../_components/IconStat";
 import ActionButton from "../../_components/organizations/ActionButton";
+import PageHeader from "../../_components/PageHeader";
 import {
   iconButton,
   mutedText,
@@ -45,6 +46,8 @@ async function MyActivities() {
           <EmptyState
             title="Bạn chưa đăng ký hoạt động nào"
             description="Các hoạt động bạn đăng ký sẽ hiện ở đây."
+            icon={FiCalendar}
+            tone="teal"
           />
         </div>
         <Link href="/?tab=activities" className={primaryButton}>
@@ -127,23 +130,28 @@ async function MyActivities() {
 export default function ActivitiesPage() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <h1 className="min-w-0 flex-1 text-2xl font-extrabold tracking-tight">
-          Hoạt động
-        </h1>
-        <Link
-          href="/hours"
-          aria-label="Giờ tình nguyện"
-          title="Giờ tình nguyện"
-          className={iconButton}
-        >
-          <FiClock aria-hidden="true" />
-        </Link>
-        <Link href="/checkin" className={primaryButton}>
-          <BsQrCode aria-hidden="true" />
-          Điểm danh
-        </Link>
-      </div>
+      <PageHeader
+        title="Hoạt động"
+        description="Hoạt động bạn đã đăng ký và lịch điểm danh."
+        icon={FiCalendar}
+        tone="teal"
+        actions={
+          <>
+            <Link
+              href="/hours"
+              aria-label="Giờ tình nguyện"
+              title="Giờ tình nguyện"
+              className={iconButton}
+            >
+              <FiClock aria-hidden="true" />
+            </Link>
+            <Link href="/checkin" className={primaryButton}>
+              <BsQrCode aria-hidden="true" />
+              Điểm danh
+            </Link>
+          </>
+        }
+      />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <MyActivities />
       </Suspense>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FiUsers } from "react-icons/fi";
+import { avatarSurface } from "@/lib/domainPalette";
 import { getMyOrganizations, listOrganizations } from "@/lib/organizationApi";
-import { JOIN_POLICY_LABELS } from "@/lib/organizations";
+import { initials, JOIN_POLICY_LABELS } from "@/lib/organizations";
 import IconStat from "../IconStat";
 import { mutedText, tagChip } from "../ui";
 
@@ -26,20 +27,28 @@ export default async function SuggestedOrganizations() {
   return (
     <ul className="flex flex-col gap-3">
       {suggestions.map((organization) => (
-        <li key={organization.id} className="flex min-w-0 flex-col gap-1">
-          <Link
-            href={`/org/${organization.slug}`}
-            className="block truncate font-semibold transition-colors hover:text-teal-700 dark:hover:text-teal-400"
+        <li key={organization.id} className="flex min-w-0 items-start gap-2.5">
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${avatarSurface(organization.name)}`}
           >
-            {organization.name}
-          </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={tagChip}>
-              {JOIN_POLICY_LABELS[organization.join_policy]}
-            </span>
-            <IconStat icon={FiUsers} label="Thành viên">
-              {organization.member_count}
-            </IconStat>
+            {initials(organization.name)}
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <Link
+              href={`/org/${organization.slug}`}
+              className="block truncate font-semibold transition-colors hover:text-indigo-700 dark:hover:text-indigo-400"
+            >
+              {organization.name}
+            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={tagChip}>
+                {JOIN_POLICY_LABELS[organization.join_policy]}
+              </span>
+              <IconStat icon={FiUsers} label="Thành viên">
+                {organization.member_count}
+              </IconStat>
+            </div>
           </div>
         </li>
       ))}

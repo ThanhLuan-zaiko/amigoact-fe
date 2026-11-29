@@ -25,7 +25,7 @@ export type ColumnPoint = {
 
 type ColumnChartProps = {
   points: ColumnPoint[];
-  names: { awarded: string; adjusted: string };
+  names: { awarded: string; adjusted?: string };
   // Names the chart for screen readers, which read the table instead of the canvas.
   description: string;
 };
@@ -116,10 +116,12 @@ export default function ColumnChart({
           <span className="size-2.5 rounded-full bg-teal-700 dark:bg-teal-400" />
           {names.awarded}
         </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-slate-400 dark:bg-slate-500" />
-          {names.adjusted}
-        </span>
+        {names.adjusted ? (
+          <span className="inline-flex items-center gap-2">
+            <span className="size-2.5 rounded-full bg-slate-400 dark:bg-slate-500" />
+            {names.adjusted}
+          </span>
+        ) : null}
       </div>
       <div
         ref={wrapperRef}
@@ -143,7 +145,10 @@ export default function ColumnChart({
           <span className="font-semibold text-slate-900 dark:text-slate-100">
             {shown.title}
           </span>
-          {` · ${names.awarded} ${hoursText(shown.awarded)} · ${names.adjusted} ${hoursText(shown.adjusted, { signed: true })}`}
+          {` · ${names.awarded} ${hoursText(shown.awarded)}`}
+          {names.adjusted
+            ? ` · ${names.adjusted} ${hoursText(shown.adjusted, { signed: true })}`
+            : ""}
         </p>
       ) : null}
       <table className="sr-only">
@@ -152,7 +157,7 @@ export default function ColumnChart({
           <tr>
             <th scope="col">Kỳ</th>
             <th scope="col">{names.awarded}</th>
-            <th scope="col">{names.adjusted}</th>
+            {names.adjusted ? <th scope="col">{names.adjusted}</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -160,7 +165,9 @@ export default function ColumnChart({
             <tr key={point.key}>
               <th scope="row">{point.title}</th>
               <td>{hoursText(point.awarded)}</td>
-              <td>{hoursText(point.adjusted, { signed: true })}</td>
+              {names.adjusted ? (
+                <td>{hoursText(point.adjusted, { signed: true })}</td>
+              ) : null}
             </tr>
           ))}
         </tbody>

@@ -33,6 +33,8 @@ Quy tắc tính giờ nằm trong trang cài đặt của tổ chức.
 
 Biểu đồ vẽ bằng canvas tự viết, không dùng thư viện. Code nằm trong `src/app/_components/charts/`:
 
+Hai biểu đồ này cũng được dùng ngoài trang giờ: `/certificates` vẽ cột một chuỗi (không có phần điều chỉnh, vì `names.adjusted` là tùy chọn) và `/platform` dùng `BarListChart` với `formatValue` tùy chọn để hiển thị số đếm thay vì giờ.
+
 | File | Vai trò |
 | ---- | ---- |
 | `useCanvas.ts` | Đặt kích thước pixel qua thuộc tính `width`/`height` (không dùng `style`), nhân theo `devicePixelRatio`, vẽ lại khi khung đổi kích thước hoặc khi class `dark` trên `<html>` đổi |

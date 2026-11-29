@@ -13,50 +13,75 @@ import {
   FiUser,
   FiUsers,
 } from "react-icons/fi";
+import {
+  DOMAIN_ACTIVE_BOX,
+  DOMAIN_TEXT,
+  type DomainTone,
+} from "@/lib/domainPalette";
 import { isActivePath } from "./navigation";
+import PlatformSideNav from "./PlatformSideNav";
 
 type NavItem = {
   label: string;
   href: string;
   icon: IconType;
+  tone: DomainTone;
 };
 
 const navItems: NavItem[] = [
-  { label: "Trang chủ", href: "/", icon: FiHome },
-  { label: "Hoạt động", href: "/activities", icon: FiCalendar },
-  { label: "Giờ tình nguyện", href: "/hours", icon: FiClock },
-  { label: "Chứng nhận", href: "/certificates", icon: FiAward },
-  { label: "Tổ chức của tôi", href: "/organizations", icon: FiUsers },
-  { label: "Tin nhắn", href: "/messages", icon: FiMessageSquare },
-  { label: "Hồ sơ", href: "/account", icon: FiUser },
+  { label: "Trang chủ", href: "/", icon: FiHome, tone: "teal" },
+  { label: "Hoạt động", href: "/activities", icon: FiCalendar, tone: "teal" },
+  { label: "Giờ tình nguyện", href: "/hours", icon: FiClock, tone: "green" },
+  { label: "Chứng nhận", href: "/certificates", icon: FiAward, tone: "amber" },
+  {
+    label: "Tổ chức của tôi",
+    href: "/organizations",
+    icon: FiUsers,
+    tone: "indigo",
+  },
+  { label: "Tin nhắn", href: "/messages", icon: FiMessageSquare, tone: "sky" },
+  { label: "Hồ sơ", href: "/account", icon: FiUser, tone: "rose" },
 ];
 
 type SideNavProps = {
   // The joined organizations, rendered on the server.
   children: ReactNode;
+  platformPermissions?: string[];
 };
 
-export default function SideNav({ children }: SideNavProps) {
+export default function SideNav({
+  children,
+  platformPermissions = [],
+}: SideNavProps) {
   const pathname = usePathname();
+  if (
+    platformPermissions.length > 0 &&
+    (pathname === "/platform" || pathname.startsWith("/platform/"))
+  ) {
+    return <PlatformSideNav permissions={platformPermissions} />;
+  }
   return (
     <nav
       aria-label="Điều hướng chính"
       className="flex flex-col gap-1 text-[15px]"
     >
-      {navItems.map(({ label, href, icon: Icon }) => {
+      {navItems.map(({ label, href, icon: Icon, tone }) => {
         const active = isActivePath(pathname, href);
         return (
           <Link
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-md border px-3 py-2.5 transition-colors ${
+            className={`flex items-center gap-3 rounded-md border px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400 ${
               active
-                ? "border-teal-700 font-bold text-teal-700 dark:border-teal-400 dark:text-teal-400"
-                : "border-transparent text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
+                ? `${DOMAIN_ACTIVE_BOX[tone]} font-bold ${DOMAIN_TEXT[tone]}`
+                : "border-transparent text-slate-700 hover:border-slate-300 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-slate-100"
             }`}
           >
-            <Icon aria-hidden="true" className="shrink-0" />
+            <Icon
+              aria-hidden="true"
+              className={`shrink-0 ${DOMAIN_TEXT[tone]}`}
+            />
             {label}
           </Link>
         );

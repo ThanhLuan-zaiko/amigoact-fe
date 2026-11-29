@@ -21,7 +21,10 @@ export default function HoursSummary({ stats }: { stats: MyHourStats }) {
     >
       <section className="flex flex-col gap-3 p-4 sm:p-6">
         <p className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">
-          <FiClock aria-hidden="true" className="text-slate-500" />
+          <FiClock
+            aria-hidden="true"
+            className="text-green-700 dark:text-green-400"
+          />
           <span className="sr-only">Tổng giờ: </span>
           {hoursText(roundHours(totals.total))}
         </p>

@@ -1,4 +1,5 @@
 import { FiCalendar, FiClock, FiUsers } from "react-icons/fi";
+import { avatarSurface } from "@/lib/domainPalette";
 import { focusClass } from "@/lib/focus";
 import {
   initials,
@@ -52,7 +53,9 @@ export default function OrgHeader({ organization, timeZone }: OrgHeaderProps) {
             className={`h-20 w-20 shrink-0 rounded-lg border border-slate-300 object-cover dark:border-slate-700 ${focusClass(organization.logo_focus)}`}
           />
         ) : (
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-slate-300 text-xl font-extrabold text-slate-900 dark:border-slate-700 dark:text-slate-100">
+          <div
+            className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border text-xl font-extrabold ${avatarSurface(organization.name)}`}
+          >
             {initials(organization.name)}
           </div>
         )}
@@ -72,7 +75,7 @@ export default function OrgHeader({ organization, timeZone }: OrgHeaderProps) {
               {LEGAL_STATUS_LABELS[organization.legal_status]}
             </span>
             {viewer.role ? (
-              <span className="inline-flex items-center rounded-sm border border-teal-700 px-2 py-1 text-xs font-medium text-teal-700 dark:border-teal-400 dark:text-teal-400">
+              <span className="inline-flex items-center rounded-sm border border-indigo-300 bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300">
                 {ROLE_LABELS[viewer.role]}
               </span>
             ) : null}

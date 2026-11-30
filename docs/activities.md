@@ -8,7 +8,7 @@ Tài liệu này mô tả giao diện phần hoạt động. Quy tắc nghiệp 
 | ---- | ---- | ---- |
 | `/?tab=activities` | Tab "Tất cả" chỉ hiện bài viết; hoạt động hiện bên trong bài gắn với nó (`PostActivityRow`, xem `docs/posts.md`). Địa chỉ này, mở từ ô tìm trên header, là mọi hoạt động sắp diễn ra, có phân trang, thay chỗ bảng tin nhưng vẫn dưới tab "Tất cả" (không còn tab "Hoạt động" riêng). Tiêu đề "Tất cả hoạt động" hoặc "Hoạt động: “từ khóa”", nút × quay lại bảng tin. Thẻ xếp một cột, ảnh rộng hết thẻ (16:9). Không có thanh tìm riêng: ô tìm trên header là ô duy nhất, gõ tên hoặc thành phố đều được (backend khớp `q` với cả hai). Điện thoại không có ô trên header, nên trang hiện một ô tìm (`md:hidden`). Không có ô soạn bài (`ActivityDirectory`) | Mọi người |
 | `/activities` | Hoạt động bạn đã đăng ký. Từ xl hiện hai cột | Đã đăng nhập |
-| `/activities/[id]` | Chi tiết bên trái, đăng ký và nút quản lý bên phải từ xl | Mọi người. Bản nháp chỉ ban quản trị |
+| `/activities/[id]` | Chi tiết bên trái, đăng ký và nút quản lý bên phải từ xl. Ban quản trị còn thấy khung "Điểm danh đang mở" dẫn tới trang điểm danh khi có phiên đang mở | Mọi người. Bản nháp chỉ ban quản trị |
 | `/activities/[id]/edit` | Sửa hoạt động, form hai cột từ xl, các ca nằm bên dưới | Ban quản trị |
 | `/activities/[id]/registrations` | Người đăng ký, lọc theo trạng thái (cột trái từ xl), duyệt và từ chối | Ban quản trị |
 | `/org/[slug]/activities` | Hoạt động của tổ chức, không gồm bản nháp. Thanh công cụ giống Bảng tin: tab Tất cả / Sắp tới / Đã kết thúc / Đã hủy (`?filter=`), rồi nút Bản nháp, Thùng rác và "Tạo hoạt động" cho ban quản trị. Từ 2xl hiện ba cột | Mọi người. Nút quản lý chỉ ban quản trị thấy |

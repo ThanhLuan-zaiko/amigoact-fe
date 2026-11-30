@@ -45,8 +45,11 @@ export default function NotificationBell({ initialUnread }: BellProps) {
   const ringTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
+  // Unread items seen in the open panel are marked read when it closes, so
+  // the read_all echo cannot wipe their highlight while they are being read.
+  const pendingMark = useRef(false);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (markRead = false) => {
     setLoading(true);
     try {
       const result = await loadNotifications();
@@ -55,6 +58,10 @@ export default function NotificationBell({ initialUnread }: BellProps) {
           items: result.data.items,
           unread: result.data.unread_count,
         });
+        if (markRead && result.data.unread_count > 0) {
+          pendingMark.current = true;
+          setState((current) => ({ ...current, unread: 0 }));
+        }
       }
     } catch {
       // A dropped connection keeps what the bell already shows.
@@ -96,6 +103,13 @@ export default function NotificationBell({ initialUnread }: BellProps) {
 
   useEffect(() => () => clearTimeout(ringTimer.current), []);
 
+  useEffect(() => {
+    if (!open && pendingMark.current) {
+      pendingMark.current = false;
+      markAllNotificationsRead().catch(() => {});
+    }
+  }, [open]);
+
   // Close the panel on a click outside it or on Escape.
   useEffect(() => {
     if (!open) {
@@ -123,7 +137,7 @@ export default function NotificationBell({ initialUnread }: BellProps) {
     const next = !open;
     setOpen(next);
     if (next) {
-      refresh();
+      refresh(true);
     }
   }
 

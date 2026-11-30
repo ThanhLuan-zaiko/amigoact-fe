@@ -75,6 +75,7 @@ Các trang nằm trong `src/app/(app)/org/[slug]/posts/`.
 ## Trang chủ
 
 - Trang chủ có hai tab: "Tất cả" và "Tổ chức" (`?tab=orgs`, danh bạ tổ chức). "Tất cả" chỉ hiện bài viết; hoạt động hiện bên trong bài gắn với nó (xem "Gắn bài với hoạt động"). `?tab=activities` (tìm trên header) hiện danh sách hoạt động thay bảng tin, xem `docs/activities.md`. Trang chủ là nơi khám phá, nên không còn trang `/explore` riêng.
+- Khung tạo bài và thanh tab không ghim thường trực ở đầu trang: cuộn xuống để đọc tiếp thì chúng ẩn đi, cuộn ngược lên thì chúng hiện lại, và gần đầu trang chúng luôn hiện (`FeedScrollReveal`, logic hướng cuộn trong `src/lib/scrollReveal.ts`).
 - Rail phải (từ lg) gồm "Tổ chức gợi ý" (tối đa 5) và "Thẻ phổ biến" (tối đa 8). Hoạt động hiện bên trong bài viết, nên rail không có mục hoạt động. Hàng gợi ý được nén gọn để cả rail vừa một màn hình phổ thông, nên rail dính khi cuộn (sticky) giống thanh điều hướng bên trái mà không cần thanh cuộn riêng bên trong.
 - `/` đọc `GET /feed/all` (tab "Tất cả"): bài công khai của mọi tổ chức, cộng bài dành cho thành viên của các tổ chức bạn tham gia. Khách chỉ thấy bài công khai.
 - Chip "Tổ chức của tôi" (`?scope=mine`, chỉ hiện khi đã đăng nhập) đổi sang `GET /feed`, chỉ còn bài của các tổ chức bạn tham gia. Địa chỉ cũ `?tab=mine` vẫn được hiểu như vậy, còn `?tab=public` được hiểu như tab "Tất cả".

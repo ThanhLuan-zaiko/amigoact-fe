@@ -9,6 +9,7 @@ import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import ActivityDirectory from "../_components/activities/ActivityDirectory";
 import Composer from "../_components/Composer";
 import OrganizationDirectory from "../_components/organizations/OrganizationDirectory";
+import FeedScrollReveal from "../_components/posts/FeedScrollReveal";
 import InfiniteFeed from "../_components/posts/InfiniteFeed";
 import ScopeToggle from "../_components/posts/ScopeToggle";
 import TagFilterBar from "../_components/posts/TagFilterBar";
@@ -76,7 +77,9 @@ async function HomeFeed({ searchParams }: PageProps<"/">) {
     // city too, so that value becomes the search.
     return (
       <>
-        <FeedTabs current="all" tag={null} />
+        <FeedScrollReveal>
+          <FeedTabs current="all" tag={null} />
+        </FeedScrollReveal>
         <ActivityDirectory
           search={text(query.q) || text(query.city)}
           page={query.page}
@@ -87,8 +90,10 @@ async function HomeFeed({ searchParams }: PageProps<"/">) {
   if (query.tab === "orgs") {
     return (
       <>
-        <Composer />
-        <FeedTabs current="orgs" tag={null} />
+        <FeedScrollReveal>
+          <Composer />
+          <FeedTabs current="orgs" tag={null} />
+        </FeedScrollReveal>
         <OrganizationDirectory search={text(query.q)} page={query.page} />
       </>
     );
@@ -105,8 +110,10 @@ async function HomeFeed({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <Composer />
-      <FeedTabs current="all" tag={tag} />
+      <FeedScrollReveal>
+        <Composer />
+        <FeedTabs current="all" tag={tag} />
+      </FeedScrollReveal>
       {signedIn ? <ScopeToggle mine={mine} tag={tag} /> : null}
       {tag ? (
         <TagFilterBar

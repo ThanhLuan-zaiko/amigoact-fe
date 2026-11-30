@@ -6,13 +6,14 @@ import {
   FiFileText,
   FiPlus,
   FiTrash2,
+  FiUserCheck,
   FiUsers,
 } from "react-icons/fi";
 import StackedBarChart from "@/app/_components/charts/StackedBarChart";
 import VerticalBarChart from "@/app/_components/charts/VerticalBarChart";
 import { getMyOrganizations } from "@/lib/organizationApi";
 import { MAX_OWNED_ORGANIZATIONS } from "@/lib/organizations";
-import { ownedMemberBars, ownedOrgGroups } from "@/lib/summaryCharts";
+import { memberBars, ownedOrgGroups } from "@/lib/summaryCharts";
 import EmptyState from "../../_components/EmptyState";
 import OwnedOrganizationCard from "../../_components/organizations/OwnedOrganizationCard";
 import PageHeader from "../../_components/PageHeader";
@@ -36,7 +37,7 @@ async function OwnedOrganizations() {
       />
     );
   }
-  const memberBars = ownedMemberBars(owned);
+  const bars = memberBars(owned);
   const orgGroups = ownedOrgGroups(owned, MAX_OWNED_ORGANIZATIONS);
   return (
     <section className="flex min-w-0 flex-col gap-4">
@@ -46,7 +47,7 @@ async function OwnedOrganizations() {
             Thành viên theo tổ chức
           </h2>
           <VerticalBarChart
-            items={memberBars}
+            items={bars}
             description="Số thành viên ở từng tổ chức bạn sở hữu"
           />
         </div>
@@ -85,6 +86,7 @@ export default function OrganizationsPage() {
         description="Các tổ chức bạn sở hữu và quản lý."
         icon={FiUsers}
         tone="indigo"
+        backHref="/"
         actions={
           <>
             <Link
@@ -95,6 +97,15 @@ export default function OrganizationsPage() {
             >
               <FiFileText aria-hidden="true" />
               <span className="hidden sm:inline">Bản nháp</span>
+            </Link>
+            <Link
+              href="/organizations/joined"
+              aria-label="Tổ chức đã tham gia"
+              title="Tổ chức đã tham gia"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+            >
+              <FiUserCheck aria-hidden="true" />
+              <span className="hidden sm:inline">Đã tham gia</span>
             </Link>
             <Link
               href="/?tab=orgs"

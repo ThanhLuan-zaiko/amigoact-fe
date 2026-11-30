@@ -48,6 +48,13 @@ function SessionCard({
       {session.is_open && session.qr_token ? (
         <SessionQr
           url={checkInUrl(process.env.APP_URL, origin, session.qr_token)}
+          manualCode={session.manual_code}
+          title={session.shift_title}
+          closesAt={
+            session.closes_at
+              ? formatDateTimeZoned(session.closes_at, timeZone)
+              : null
+          }
         />
       ) : null}
       <div className="flex min-w-0 flex-1 basis-48 flex-col gap-2">

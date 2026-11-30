@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
 import {
   FiAward,
@@ -44,15 +43,10 @@ const navItems: NavItem[] = [
 ];
 
 type SideNavProps = {
-  // The joined organizations, rendered on the server.
-  children: ReactNode;
   platformPermissions?: string[];
 };
 
-export default function SideNav({
-  children,
-  platformPermissions = [],
-}: SideNavProps) {
+export default function SideNav({ platformPermissions = [] }: SideNavProps) {
   const pathname = usePathname();
   if (
     platformPermissions.length > 0 &&
@@ -86,11 +80,6 @@ export default function SideNav({
           </Link>
         );
       })}
-
-      <h2 className="mt-6 px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        Tổ chức đã tham gia
-      </h2>
-      {children}
     </nav>
   );
 }

@@ -53,6 +53,10 @@ Hai biểu đồ này cũng được dùng ngoài trang giờ: `/certificates` v
 
 `SessionQr` vẽ mã trên server bằng thư viện `qrcode`, nên trình duyệt chỉ nhận một ảnh. Mã QR dẫn tới `/checkin?token=...`, và điện thoại quét bằng camera có sẵn, không cần máy quét trong ứng dụng.
 
+Bấm vào mã QR trên thẻ phiên mở màn trình chiếu (`QrPresentButton`): mã phóng to gần hết màn hình trên nền trắng ở cả hai giao diện sáng tối, vì camera đọc màn hình sáng tốt nhất, kèm mã nhập tay in lớn để đọc to cho người không quét được. Đây là cách người đưa mã chia sẻ nhanh tại bàn điểm danh.
+
+Khi hoạt động có phiên đang mở, trang hoạt động hiện thêm khung "Điểm danh đang mở" (`AttendanceShortcut`, chỉ với ban quản trị) dẫn thẳng tới trang điểm danh, nên đường về mã QR chỉ còn hai lần bấm. Khung đọc danh sách phiên sau một `<Suspense>` riêng nên không chặn trang.
+
 Địa chỉ trong mã QR lấy từ `APP_URL` nếu có, nếu không thì lấy từ request hiện tại. Khi chạy ở máy cá nhân, địa chỉ `localhost` không mở được từ điện thoại, nên hãy đặt `APP_URL` thành địa chỉ mà điện thoại truy cập được. Production phải đặt `APP_URL`.
 
 Trang `/checkin` không nằm trong danh sách bảo vệ của `src/proxy.ts`, vì proxy chỉ giữ lại đường dẫn. Trang tự gọi `requireUser` với cả `token`, nên sau khi đăng nhập người dùng vẫn quay lại đúng mã đã quét.

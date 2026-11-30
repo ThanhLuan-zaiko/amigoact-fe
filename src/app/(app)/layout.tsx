@@ -3,7 +3,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { getPlatformAccess } from "@/lib/platformAdmin";
 import AppHeader from "../_components/AppHeader";
 import MobileNav from "../_components/MobileNav";
-import JoinedOrganizations from "../_components/organizations/JoinedOrganizations";
 import RealtimeProvider from "../_components/realtime/RealtimeProvider";
 import SideNav from "../_components/SideNav";
 import TimeZoneCheck from "../_components/TimeZoneCheck";
@@ -12,13 +11,7 @@ import TimeZoneCheck from "../_components/TimeZoneCheck";
 async function SideNavigation() {
   const user = await getCurrentUser();
   const access = user ? await getPlatformAccess() : null;
-  return (
-    <SideNav platformPermissions={access?.permissions ?? []}>
-      <Suspense fallback={null}>
-        <JoinedOrganizations />
-      </Suspense>
-    </SideNav>
-  );
+  return <SideNav platformPermissions={access?.permissions ?? []} />;
 }
 
 // Shell for every page: header, side navigation and mobile navigation.
@@ -29,7 +22,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <RealtimeProvider>
       <AppHeader />
       <div className="mx-auto flex w-full max-w-[1400px] flex-1 gap-6 p-4 pb-24 sm:p-6 md:pb-6 print:p-0">
-        <aside className="sticky top-20 hidden w-56 shrink-0 self-start md:block print:hidden">
+        {/* Capped at the viewport height with its own scroll, so the rail
+            stays put even on pages shorter than the rail itself: a sticky
+            element only travels while the page body is taller than it is. */}
+        <aside className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-56 shrink-0 self-start overflow-y-auto md:block print:hidden">
           <Suspense fallback={null}>
             <SideNavigation />
           </Suspense>

@@ -31,6 +31,7 @@ export function isProtected(pathname: string): boolean {
     pathname.startsWith("/account/") ||
     pathname === "/organizations" ||
     pathname === "/organizations/new" ||
+    pathname === "/organizations/joined" ||
     pathname === "/compose" ||
     pathname === "/drafts" ||
     pathname === "/activities" ||

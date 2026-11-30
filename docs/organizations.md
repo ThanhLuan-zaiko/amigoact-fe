@@ -14,7 +14,7 @@ Tài liệu này mô tả giao diện phần tổ chức. Quy tắc nghiệp v�
   - chủ sở hữu ở `/organizations/<slug>/...` thì được rewrite nội bộ sang trang `/org/...`, thanh địa chỉ giữ nguyên.
 - Chuyển hướng là tạm thời (307), vì kết quả tùy người xem. Query được giữ. Backend lỗi thì coi như không phải chủ sở hữu.
 - Link chia sẻ của chủ sở hữu vẫn mở được với người khác, chỉ đổi sang `/org/...`.
-- Link biết vai trò thì trỏ thẳng đúng địa chỉ: `OwnedOrganizationCard`, danh sách "Tổ chức đã tham gia", `OrgNav` và action tạo tổ chức. Link không biết vai trò (thẻ bài viết, danh bạ…) trỏ `/org/...`, chủ sở hữu đi qua một lần chuyển hướng. Code phía trình duyệt dựng đường dẫn `/org/...` thì qua `keepAddress` để giữ địa chỉ chủ sở hữu đang thấy (ví dụ nút quay lại ở `OrgHeaderFrame`).
+- Link biết vai trò thì trỏ thẳng đúng địa chỉ: `OwnedOrganizationCard`, `JoinedOrganizationCard` ở trang "Tổ chức đã tham gia", `OrgNav` và action tạo tổ chức. Link không biết vai trò (thẻ bài viết, danh bạ…) trỏ `/org/...`, chủ sở hữu đi qua một lần chuyển hướng. Code phía trình duyệt dựng đường dẫn `/org/...` thì qua `keepAddress` để giữ địa chỉ chủ sở hữu đang thấy (ví dụ nút quay lại ở `OrgHeaderFrame`).
 - Quy tắc trang cần đăng nhập (`protectedPaths.ts`) viết theo `/org/...`. `proxy.ts` đổi địa chỉ chủ sở hữu về `/org/...` bằng `pagePath` trước khi kiểm tra.
 - API backend vẫn là `/organizations/{slug}/...`. Chỉ đường dẫn trang của frontend khác.
 
@@ -23,6 +23,7 @@ Tài liệu này mô tả giao diện phần tổ chức. Quy tắc nghiệp v�
 | `/organizations` | "Tổ chức của tôi": chỉ liệt kê tổ chức thuộc quyền sở hữu của tài khoản (hai cột từ xl). Không có tìm kiếm hay danh bạ ở đây, việc khám phá tổ chức do trang chủ đảm nhiệm (nút "Khám phá" dẫn tới `/?tab=orgs`). Tổ chức đã xóa không hiện ở đây. Nút "Bản nháp" dẫn tới `/drafts`, nút "Tổ chức đã xóa" (icon thùng rác) dẫn tới `/trash`, trên thanh tiêu đề | Đã đăng nhập |
 | `/?tab=orgs` | Tab "Tổ chức" của trang chủ: danh bạ tổ chức công khai, có tìm kiếm và phân trang. Thẻ xếp một cột như bài ở tab "Tất cả". Gọi API với `exclude_owned=true`, nên không lặp lại tổ chức đã sở hữu và mỗi trang vẫn đủ số thẻ (`OrganizationDirectory`). Dưới mỗi thẻ là dải tối đa 4 ảnh vuông lấy từ các bài công khai mới nhất của tổ chức (`post_pictures`) | Mọi người |
 | `/organizations/new` | Form tạo tổ chức, hai cột từ xl | Đã đăng nhập |
+| `/organizations/joined` | "Tổ chức đã tham gia": các tổ chức người xem là thành viên (không gồm tổ chức sở hữu, vì chúng đã có trang riêng). Biểu đồ thành viên theo tổ chức và loại hình tổ chức ở trên (hai cột từ lg), thẻ tổ chức kèm nhãn vai trò bên dưới (hai cột từ xl). Nút "Tổ chức của tôi" và "Khám phá" trên thanh tiêu đề; vào từ nút "Đã tham gia" ở thanh tiêu đề của `/organizations` | Đã đăng nhập |
 | `/org/[slug]` | Tổng quan. Cột chính: giới thiệu, liên hệ và bài ghim (chưa ghim thì bài mới nhất). Cột phụ từ xl: hoạt động gần đây và bộ sưu tập (`OrgHighlights`) | Mọi người |
 | `/org/[slug]/posts` | Bảng tin của tổ chức, xem `posts.md` | Mọi người, theo quyền xem |
 | `/org/[slug]/members` | Thành viên kèm vai trò, nút gán vai trò (menu hộp chọn) và xóa thành viên. Từ xl hiện hai cột | Thành viên |

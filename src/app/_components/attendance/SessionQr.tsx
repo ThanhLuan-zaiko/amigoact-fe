@@ -1,27 +1,31 @@
-import Image from "next/image";
 import QRCode from "qrcode";
-
-const SIZE = 192;
+import QrPresentButton from "./QrPresentButton";
 
 type SessionQrProps = {
   url: string;
+  manualCode: string | null;
+  title: string | null;
+  closesAt: string | null;
 };
 
 // Rendered on the server, so the browser gets a picture and no QR library.
-export default async function SessionQr({ url }: SessionQrProps) {
+export default async function SessionQr({
+  url,
+  manualCode,
+  title,
+  closesAt,
+}: SessionQrProps) {
   const svg = await QRCode.toString(url, {
     type: "svg",
     margin: 1,
     errorCorrectionLevel: "M",
   });
   return (
-    <Image
+    <QrPresentButton
       src={`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`}
-      alt="Mã QR điểm danh"
-      width={SIZE}
-      height={SIZE}
-      unoptimized
-      className="rounded-md border border-slate-200 dark:border-slate-800"
+      manualCode={manualCode}
+      title={title}
+      closesAt={closesAt}
     />
   );
 }

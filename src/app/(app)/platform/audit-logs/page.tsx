@@ -4,25 +4,49 @@ import AreaLineChart from "@/app/_components/charts/AreaLineChart";
 import BarListChart from "@/app/_components/charts/BarListChart";
 import EmptyState from "@/app/_components/EmptyState";
 import PageLinks from "@/app/_components/organizations/PageLinks";
-import { mutedText, panel, tagChip } from "@/app/_components/ui";
-import { formatDateTime } from "@/lib/activities";
+import { mutedText, panel } from "@/app/_components/ui";
+import { fromLocalInput } from "@/lib/activities";
 import { auditActionLabel, auditActionTone } from "@/lib/chartText";
-import { getAuditLogSummary, listAuditLogs } from "@/lib/platformAdmin";
+import { PAGE_SIZE } from "@/lib/pagination";
+import {
+  getAuditLogSummary,
+  getPlatformOrganization,
+  listAuditLogs,
+} from "@/lib/platformAdmin";
+import { AUDIT_FILTERS, isDateOnly, nextDay } from "@/lib/platformView";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
+import AuditFilters from "../_components/AuditFilters";
+import AuditLogRow from "../_components/AuditLogRow";
 import StatTile from "../_components/StatTile";
 
-function text(value: string | string[] | undefined): string {
-  return typeof value === "string" ? value.trim() : "";
+const UUID = /^[0-9a-f-]{36}$/i;
+
+function readFilters(query: Record<string, string | string[] | undefined>) {
+  const params = new URLSearchParams();
+  for (const key of AUDIT_FILTERS) {
+    const raw = query[key];
+    const value = typeof raw === "string" ? raw.trim() : "";
+    if (!value) continue;
+    if ((key === "org_id" || key === "actor_id") && !UUID.test(value)) continue;
+    if ((key === "from" || key === "to") && !isDateOnly(value)) continue;
+    params.set(key, value);
+  }
+  return params;
 }
 
-async function AuditSummary() {
-  const summary = await getAuditLogSummary();
+async function AuditSummary({ filters }: { filters: URLSearchParams }) {
+  const summary = await getAuditLogSummary(30, {
+    org_id: filters.get("org_id") ?? undefined,
+    actor_id: filters.get("actor_id") ?? undefined,
+  });
   if (!summary) return null;
+  const scope =
+    filters.get("org_id") || filters.get("actor_id") ? " (theo bộ lọc)" : "";
   return (
     <section className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile
-          label={`Thao tác ${summary.days} ngày qua`}
+          label={`Thao tác ${summary.days} ngày qua${scope}`}
           value={summary.total}
           icon={FiActivity}
           tone="violet"
@@ -35,7 +59,7 @@ async function AuditSummary() {
         />
         <StatTile
           label="Loại thao tác"
-          value={summary.by_action.length}
+          value={summary.action_types}
           icon={FiFileText}
           tone="sky"
         />
@@ -73,10 +97,11 @@ async function AuditSummary() {
               value: row.count,
             }))}
             seriesLabel="Thao tác"
-            description={`Thao tác quản trị theo ngày, ${summary.days} ngày qua`}
+            description={`Thao tác quản trị theo ngày (giờ UTC), ${summary.days} ngày qua`}
             unit="count"
             tone="violet"
           />
+          <p className={mutedText}>Các ngày được tính theo giờ UTC.</p>
         </div>
       </div>
     </section>
@@ -84,60 +109,94 @@ async function AuditSummary() {
 }
 
 async function AuditLogList({
-  searchParams,
-}: PageProps<"/platform/audit-logs">) {
-  const query = await searchParams;
-  const page = Math.max(1, Number(text(query.page)) || 1);
-  const params = new URLSearchParams();
+  filters,
+  page,
+}: {
+  filters: URLSearchParams;
+  page: number;
+}) {
+  const timeZone = await viewerTimeZone();
+  const fetchParams = new URLSearchParams();
   for (const key of ["action", "org_id", "actor_id"]) {
-    const value = text(query[key]);
-    if (value) params.set(key, value);
+    const value = filters.get(key);
+    if (value) fetchParams.set(key, value);
   }
-  const fetchParams = new URLSearchParams(params);
-  fetchParams.set("limit", "20");
-  fetchParams.set("offset", String((page - 1) * 20));
-  const [logs, timeZone] = await Promise.all([
+  // Days are picked on the viewer's clock; "to" includes its whole day.
+  const from = filters.get("from");
+  const to = filters.get("to");
+  const since = from ? fromLocalInput(`${from}T00:00`, timeZone) : null;
+  const until = to ? fromLocalInput(`${nextDay(to)}T00:00`, timeZone) : null;
+  if (since) fetchParams.set("since", since);
+  if (until) fetchParams.set("until", until);
+  fetchParams.set("limit", String(PAGE_SIZE));
+  fetchParams.set("offset", String((page - 1) * PAGE_SIZE));
+  const orgId = filters.get("org_id");
+  const [logs, org] = await Promise.all([
     listAuditLogs(fetchParams),
-    viewerTimeZone(),
+    orgId ? getPlatformOrganization(orgId) : Promise.resolve(null),
   ]);
+  const actorId = filters.get("actor_id");
+  const actor = logs?.items.find((log) => log.actor_id === actorId);
   return (
     <div className="flex flex-col gap-4">
-      {logs.items.length === 0 ? (
+      <AuditFilters
+        params={filters}
+        orgName={org?.name ?? null}
+        actorName={actor ? actor.actor_name || actor.actor_email : null}
+      />
+      {logs === null ? (
         <EmptyState
-          title="Chưa có nhật ký"
-          description="Các thao tác quản trị sẽ xuất hiện ở đây."
+          title="Không tải được nhật ký"
+          description="Hãy thử tải lại trang."
+          tone="violet"
+        />
+      ) : logs.items.length === 0 ? (
+        <EmptyState
+          title={filters.size ? "Không có thao tác phù hợp" : "Chưa có nhật ký"}
+          description={
+            filters.size
+              ? "Hãy đổi hoặc xóa bộ lọc."
+              : "Các thao tác quản trị sẽ xuất hiện ở đây."
+          }
         />
       ) : (
-        <ul
-          className={`${panel} divide-y divide-slate-200 dark:divide-slate-800`}
-        >
-          {logs.items.map((log) => (
-            <li key={log.log_id} className="flex flex-col gap-2 p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className={tagChip}>{auditActionLabel(log.action)}</span>
-                <span className="font-semibold text-slate-900 dark:text-slate-100">
-                  {log.actor_name || log.actor_email || "Hệ thống"}
-                </span>
-              </div>
-              <p className={mutedText}>
-                {formatDateTime(log.occurred_at, timeZone)}
-                {log.organization_name ? ` · ${log.organization_name}` : ""}
-                {log.ip ? ` · ${log.ip}` : ""}
-              </p>
-              {log.metadata ? (
-                <pre className="overflow-x-auto text-xs text-slate-500 dark:text-slate-400">
-                  {JSON.stringify(log.metadata, null, 2)}
-                </pre>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className={mutedText}>
+            {logs.total.toLocaleString("vi-VN")} thao tác
+          </p>
+          <ul
+            className={`${panel} divide-y divide-slate-200 dark:divide-slate-800`}
+          >
+            {logs.items.map((log) => (
+              <AuditLogRow key={log.log_id} log={log} timeZone={timeZone} />
+            ))}
+          </ul>
+          <PageLinks
+            path={`/platform/audit-logs${filters.size ? `?${filters}` : ""}`}
+            offset={(page - 1) * PAGE_SIZE}
+            total={logs.total}
+          />
+        </>
       )}
-      <PageLinks
-        path={`/platform/audit-logs${params.size ? `?${params}` : ""}`}
-        offset={(page - 1) * 20}
-        total={logs.total}
-      />
+    </div>
+  );
+}
+
+async function AuditArea({ searchParams }: PageProps<"/platform/audit-logs">) {
+  const query = await searchParams;
+  const filters = readFilters(query);
+  const page = Math.max(
+    1,
+    Number(typeof query.page === "string" ? query.page : "") || 1,
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      <Suspense>
+        <AuditSummary filters={filters} />
+      </Suspense>
+      <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+        <AuditLogList filters={filters} page={page} />
+      </Suspense>
     </div>
   );
 }
@@ -146,13 +205,8 @@ export default function AuditLogsPage(
   props: PageProps<"/platform/audit-logs">,
 ) {
   return (
-    <div className="flex flex-col gap-4">
-      <Suspense>
-        <AuditSummary />
-      </Suspense>
-      <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
-        <AuditLogList {...props} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <AuditArea {...props} />
+    </Suspense>
   );
 }

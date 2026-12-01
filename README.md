@@ -60,6 +60,7 @@ Tài liệu chi tiết nằm trong thư mục [`docs/`](docs):
 - [Ngày giờ và múi giờ](docs/time-zones.md): giờ theo múi giờ của người xem, cookie `tz`, ô nhập ngày giờ.
 - [Điểm danh và giờ tình nguyện](docs/attendance.md): các trang, mã QR và `APP_URL`.
 - [Chứng nhận](docs/certificates.md): mẫu, cấp và thu hồi, xác minh công khai.
+- [Quản trị nền tảng](docs/platform-admin.md): các trang `/platform`, nút kiểm duyệt theo trạng thái và quyền, bộ lọc nhật ký.
 - [Chat](docs/chat.md): trang nhắn tin `/messages`, ảnh và video, WebSocket và polling dự phòng.
 - [Thông báo](docs/notifications.md): chuông trên header và các loại thông báo.
 - [Thời gian thực](docs/realtime.md): socket chung, `useTopics`, `LiveRefresh`, địa chỉ socket.

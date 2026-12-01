@@ -16,6 +16,7 @@ export type PlatformStats = {
   verification_pending: number;
   organizations_verified: number;
   organizations_hidden: number;
+  organizations_unlisted: number;
   users_total: number;
   activities_total: number;
   posts_total: number;
@@ -51,6 +52,7 @@ export type PlatformOrganization = {
   legal_rep_name?: string | null;
   legal_rep_position?: string | null;
   verified_by?: string | null;
+  verified_by_name?: string | null;
   open_activity_count?: number;
   volunteer_hours?: number;
 };
@@ -74,13 +76,17 @@ export type PlatformAdmin = {
 export type AuditLog = {
   log_id: string;
   occurred_at: string;
+  actor_id: string | null;
   actor_name: string | null;
   actor_email: string | null;
+  org_id: string | null;
   organization_name: string | null;
   organization_slug: string | null;
   action: string;
   resource_type: string | null;
   resource_id: string | null;
+  target_name: string | null;
+  target_email: string | null;
   result: string;
   ip: string | null;
   metadata: Record<string, unknown> | null;
@@ -108,12 +114,12 @@ export async function getPlatformStats(): Promise<PlatformStats | null> {
 
 export async function listPlatformOrganizations(
   query: URLSearchParams,
-): Promise<OrganizationPage> {
+): Promise<OrganizationPage | null> {
   const result = await authedFetch<OrganizationPage>(
     `/platform/organizations?${query}`,
     { method: "GET" },
   );
-  return result.ok ? result.data : { items: [], next_offset: null, total: 0 };
+  return result.ok ? result.data : null;
 }
 
 export async function getPlatformOrganization(
@@ -126,35 +132,41 @@ export async function getPlatformOrganization(
   return result.ok ? result.data : null;
 }
 
-export async function listPlatformAdmins(): Promise<PlatformAdmin[]> {
+export async function listPlatformAdmins(): Promise<PlatformAdmin[] | null> {
   const result = await authedFetch<PlatformAdmin[]>("/platform/admins", {
     method: "GET",
   });
-  return result.ok ? result.data : [];
+  return result.ok ? result.data : null;
 }
 
 export async function listAuditLogs(
   query: URLSearchParams,
-): Promise<AuditPage> {
+): Promise<AuditPage | null> {
   const result = await authedFetch<AuditPage>(`/platform/audit-logs?${query}`, {
     method: "GET",
   });
-  return result.ok ? result.data : { items: [], next_offset: null, total: 0 };
+  return result.ok ? result.data : null;
 }
 
 export type AuditLogSummary = {
   days: number;
   total: number;
   actors: number;
+  action_types: number;
   by_action: { action: string; count: number }[];
   by_day: { day: string; count: number }[];
 };
 
+// The summary follows the organization or actor the list is narrowed to.
 export async function getAuditLogSummary(
   days = 30,
+  filters: { org_id?: string; actor_id?: string } = {},
 ): Promise<AuditLogSummary | null> {
+  const query = new URLSearchParams({ days: String(days) });
+  if (filters.org_id) query.set("org_id", filters.org_id);
+  if (filters.actor_id) query.set("actor_id", filters.actor_id);
   const result = await authedFetch<AuditLogSummary>(
-    `/platform/audit-logs/summary?days=${days}`,
+    `/platform/audit-logs/summary?${query}`,
     { method: "GET" },
   );
   return result.ok ? result.data : null;

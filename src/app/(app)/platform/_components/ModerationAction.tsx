@@ -41,6 +41,7 @@ export default function ModerationAction({
       }
       setOpen(false);
       setText("");
+      setError(undefined);
     });
   }
 
@@ -63,7 +64,10 @@ export default function ModerationAction({
         confirmDisabled={requireText && text.trim().length < 5}
         error={error}
         onConfirm={confirm}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          setError(undefined);
+        }}
       >
         {children}
         <label className="flex flex-col gap-1">
@@ -76,6 +80,11 @@ export default function ModerationAction({
             rows={3}
             className={inputField}
           />
+          {requireText ? (
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Bắt buộc, ít nhất 5 ký tự.
+            </span>
+          ) : null}
         </label>
       </ConfirmDialog>
     </>

@@ -116,19 +116,21 @@ export default function GaugeChart({
           </div>
         ))}
       </div>
-      <table className="sr-only">
-        <caption>{description}</caption>
-        <tbody>
-          {details.map((item) => (
-            <tr key={item.key}>
-              <th scope="row">{item.label}</th>
-              <td>
-                {countText(item.value)} ({percentText(item.value, total)})
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{description}</caption>
+          <tbody>
+            {details.map((item) => (
+              <tr key={item.key}>
+                <th scope="row">{item.label}</th>
+                <td>
+                  {countText(item.value)} ({percentText(item.value, total)})
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

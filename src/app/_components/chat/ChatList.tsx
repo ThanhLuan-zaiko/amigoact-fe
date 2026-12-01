@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { FiEdit, FiMessageCircle, FiSearch, FiX } from "react-icons/fi";
-import type { ChatResult, ChatRoom } from "@/lib/chat";
+import { FiEdit, FiHash, FiMessageCircle, FiSearch, FiX } from "react-icons/fi";
+import type { ChatOrgAccess, ChatResult, ChatRoom } from "@/lib/chat";
 import {
   filterRooms,
   INBOX_FILTERS,
@@ -19,31 +19,46 @@ import {
   segmentItem,
 } from "../ui";
 import ChatListRow from "./ChatListRow";
+import CreateChannelDialog from "./CreateChannelDialog";
 import NewChatDialog from "./NewChatDialog";
 
 type ChatListProps = {
   rooms: ChatRoom[];
+  orgs: ChatOrgAccess[];
   typing: TypingMap;
   activeId: string | null;
   viewerId: string;
   onSelect: (roomId: string) => void;
   onOpenDm: (slug: string, userId: string) => Promise<ChatResult>;
+  onCreatedChannel: (roomId: string) => void;
 };
 
 // The left column: search, filters, and every conversation, newest activity first.
 export default function ChatList({
   rooms,
+  orgs,
   typing,
   activeId,
   viewerId,
   onSelect,
   onOpenDm,
+  onCreatedChannel,
 }: ChatListProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<InboxFilter>("all");
+  const [orgId, setOrgId] = useState<string | null>(null);
   const [composing, setComposing] = useState(false);
-  const shown = filterRooms(rooms, filter, query);
+  const [creating, setCreating] = useState(false);
+  const shown = filterRooms(rooms, filter, query, orgs, orgId);
   const unread = totalUnread(rooms);
+  const ownsOrg = orgs.some((org) => org.viewer_is_owner);
+  // The owned tab only makes sense with an owned organization, and the picker
+  // only when there is something to choose.
+  const tabs = ownsOrg
+    ? INBOX_FILTERS
+    : INBOX_FILTERS.filter((item) => item.value !== "mine");
+  const canCreate = orgs.some((org) => org.can_create_channels);
+  const filteredOrg = orgs.find((org) => org.id === orgId);
 
   return (
     <nav aria-label="Cuộc trò chuyện" className="flex h-full min-h-0 flex-col">
@@ -53,6 +68,17 @@ export default function ChatList({
             <FiMessageCircle aria-hidden="true" />
             Tin nhắn
           </h1>
+          {canCreate ? (
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              aria-label="Tạo kênh"
+              title="Tạo kênh"
+              className={iconButton}
+            >
+              <FiHash aria-hidden="true" />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => setComposing(true)}
@@ -88,12 +114,44 @@ export default function ChatList({
             </button>
           ) : null}
         </div>
+        {orgs.length > 1 ? (
+          <select
+            value={orgId ?? ""}
+            onChange={(event) => setOrgId(event.target.value || null)}
+            aria-label="Lọc theo tổ chức"
+            className={`${inputField} py-1.5 text-sm`}
+          >
+            <option value="">Mọi tổ chức</option>
+            {orgs.some((org) => org.viewer_is_owner) ? (
+              <optgroup label="Tổ chức của tôi">
+                {orgs
+                  .filter((org) => org.viewer_is_owner)
+                  .map((org) => (
+                    <option key={org.id} value={org.id}>
+                      {org.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ) : null}
+            {orgs.some((org) => !org.viewer_is_owner) ? (
+              <optgroup label="Đã tham gia">
+                {orgs
+                  .filter((org) => !org.viewer_is_owner)
+                  .map((org) => (
+                    <option key={org.id} value={org.id}>
+                      {org.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ) : null}
+          </select>
+        ) : null}
         <div
           role="tablist"
           aria-label="Lọc cuộc trò chuyện"
           className="flex gap-1 overflow-x-auto [scrollbar-width:none]"
         >
-          {INBOX_FILTERS.map((item) => (
+          {tabs.map((item) => (
             <button
               key={item.value}
               type="button"
@@ -140,6 +198,17 @@ export default function ChatList({
               setComposing(false);
             }
             return result;
+          }}
+        />
+      ) : null}
+      {creating ? (
+        <CreateChannelDialog
+          orgs={orgs}
+          initialSlug={filteredOrg?.slug ?? null}
+          onClose={() => setCreating(false)}
+          onCreated={(roomId) => {
+            setCreating(false);
+            onCreatedChannel(roomId);
           }}
         />
       ) : null}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BsQrCode } from "react-icons/bs";
 import {
@@ -16,22 +17,22 @@ import {
 } from "@/app/_actions/attendance";
 import { formatDateTime } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import type { RosterEntry } from "@/lib/attendance";
 import { getRoster } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { initials } from "@/lib/organizations";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
-import BackLink from "../../../../../_components/BackLink";
-import EmptyState from "../../../../../_components/EmptyState";
-import IconStat from "../../../../../_components/IconStat";
-import ActionButton from "../../../../../_components/organizations/ActionButton";
+import EmptyState from "../../../../../../../_components/EmptyState";
+import IconStat from "../../../../../../../_components/IconStat";
+import ActionButton from "../../../../../../../_components/organizations/ActionButton";
 import {
   mutedText,
   panel,
   primaryButton,
   sectionTitle,
   tagChip,
-} from "../../../../../_components/ui";
+} from "../../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Danh sách điểm danh | AmigoACT" };
 
@@ -77,15 +78,18 @@ function RosterActions({
 async function RosterContent({
   params,
 }: {
-  params: PageProps<"/activities/[id]/attendance/[sessionId]">["params"];
+  params: PageProps<"/org/[slug]/activities/[id]/attendance/[sessionId]">["params"];
 }) {
-  const { id, sessionId } = await params;
-  await requireUser(`/activities/${id}/attendance/${sessionId}`);
+  const { slug, id, sessionId } = await params;
+  await requireUser(activityHref(slug, id, `/attendance/${sessionId}`));
   const [activity, roster] = await Promise.all([
     getActivity(id),
     getRoster(sessionId),
   ]);
-  if (!activity || !roster) {
+  if (!activity || activity.organization_slug !== slug) {
+    notFound();
+  }
+  if (!roster) {
     return <p className={mutedText}>Chỉ ban quản trị mới xem được.</p>;
   }
   const editable = activity.status === "published";
@@ -97,16 +101,13 @@ async function RosterContent({
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <BackLink href={`/activities/${id}/attendance`} />
-        <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
-          {activity.title}
-        </h1>
-      </div>
+      <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
+        {activity.title}
+      </h1>
       {/* The summary on the left stays in view, the roster scrolls on the right, on wide screens. */}
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <section
-          className={`${panel} flex flex-col gap-3 p-4 sm:p-6 xl:sticky xl:top-24`}
+          className={`${panel} flex flex-col gap-3 p-4 sm:p-6 xl:sticky xl:top-40`}
         >
           <h2 className={sectionTitle}>Tổng quan</h2>
           <IconStat icon={FiUsers} label="Đã duyệt">
@@ -177,7 +178,7 @@ async function RosterContent({
 
 export default function RosterPage({
   params,
-}: PageProps<"/activities/[id]/attendance/[sessionId]">) {
+}: PageProps<"/org/[slug]/activities/[id]/attendance/[sessionId]">) {
   return (
     <div className="flex w-full flex-col gap-4">
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>

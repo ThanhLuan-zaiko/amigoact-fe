@@ -57,6 +57,7 @@ useTopics([roomTopic(roomId)], ({ kind, data }) => { ... });
 | ---- | ---- | ---- |
 | Chuông thông báo | `ME` | `notification.created`, `.read`, `.read_all`, `.deleted` |
 | Chat | `room:<id>` cho mỗi phòng, `org:<id>` và `ME` | Tin nhắn; `rooms.changed` tải lại danh sách phòng |
+| Badge "Tin nhắn" (`ChatBadgeSource`) | Như chat: `room:<id>` mọi phòng, `org:<id>` và `ME` | `message.created` cộng số chưa đọc; `rooms.changed`, `resync`, `revoked` tải lại hộp thư |
 | Trang duyệt yêu cầu | `org-managers:<id>` | `applications.changed` |
 | Trang Thành viên | `org:<id>` | `members.changed` |
 | Nút tham gia, chờ duyệt, rời tổ chức (`MembershipAction`) | `ME`, lọc theo tổ chức | `membership.changed` |

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiCalendar, FiEdit2, FiList } from "react-icons/fi";
+import { activityLink } from "@/lib/activityRoutes";
 import { type HourEntry, hoursText } from "@/lib/attendance";
 import { formatDate } from "@/lib/organizations";
 import IconStat from "../IconStat";
@@ -25,7 +26,10 @@ export default function HourEntries({
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               {entry.activity_id ? (
                 <Link
-                  href={`/activities/${entry.activity_id}`}
+                  href={activityLink(
+                    entry.organization_slug,
+                    entry.activity_id,
+                  )}
                   className="font-semibold break-words transition-colors hover:text-teal-700 dark:hover:text-teal-400"
                 >
                   {entry.activity_title}

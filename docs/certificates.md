@@ -9,7 +9,7 @@ Tài liệu này mô tả giao diện phần chứng nhận. Quy tắc nghiệp 
 | `/org/[slug]/certificates` | Danh sách mẫu, xem trước, sửa, tắt hoặc bật lại mẫu. Thẻ mẫu chia hai cột từ `sm`, ba cột từ `2xl` | Ban quản trị |
 | `/org/[slug]/certificates/new` | Tạo mẫu | Ban quản trị |
 | `/org/[slug]/certificates/[templateId]` | Sửa mẫu, đọc bằng `GET /certificate-templates/{id}` | Ban quản trị |
-| `/activities/[id]` | Khung "Chứng nhận" ở cột phải khi hoạt động đã kết thúc: cấp, danh sách, thu hồi, hoàn tác | Ban quản trị |
+| `/org/[slug]/activities/[id]` | Khung "Chứng nhận" ở cột phải khi hoạt động đã kết thúc: cấp, danh sách, thu hồi, hoàn tác | Ban quản trị |
 | `/certificates` | Chứng nhận của tôi, có liên kết tới trang xác minh để xem và in. Phía trên danh sách là biểu đồ cột "Giờ được chứng nhận theo tháng" trong 12 tháng gần nhất, chỉ tính chứng nhận còn hiệu lực (chưa bị thu hồi), nhóm theo giờ Việt Nam | Đã đăng nhập |
 | `/certificates/verify` | Ô nhập số serial (form GET, chạy được khi chưa có JavaScript) | Công khai |
 | `/certificates/verify/[serial]` | Kết quả xác minh, nút tải PDF và nút in | Công khai |

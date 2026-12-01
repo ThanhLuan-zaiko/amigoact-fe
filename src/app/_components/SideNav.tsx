@@ -17,6 +17,7 @@ import {
   DOMAIN_TEXT,
   type DomainTone,
 } from "@/lib/domainPalette";
+import ChatUnreadBadge from "./chat/ChatUnreadBadge";
 import { isActivePath } from "./navigation";
 import PlatformSideNav from "./PlatformSideNav";
 
@@ -25,9 +26,11 @@ type NavItem = {
   href: string;
   icon: IconType;
   tone: DomainTone;
+  // "chat" shows the total unread count, fed by the badge source in the layout.
+  badge?: "chat";
 };
 
-const navItems: NavItem[] = [
+export const navItems: NavItem[] = [
   { label: "Trang chủ", href: "/", icon: FiHome, tone: "teal" },
   { label: "Hoạt động", href: "/activities", icon: FiCalendar, tone: "teal" },
   { label: "Giờ tình nguyện", href: "/hours", icon: FiClock, tone: "green" },
@@ -38,7 +41,13 @@ const navItems: NavItem[] = [
     icon: FiUsers,
     tone: "indigo",
   },
-  { label: "Tin nhắn", href: "/messages", icon: FiMessageSquare, tone: "sky" },
+  {
+    label: "Tin nhắn",
+    href: "/messages",
+    icon: FiMessageSquare,
+    tone: "sky",
+    badge: "chat",
+  },
   { label: "Hồ sơ", href: "/account", icon: FiUser, tone: "rose" },
 ];
 
@@ -59,7 +68,7 @@ export default function SideNav({ platformPermissions = [] }: SideNavProps) {
       aria-label="Điều hướng chính"
       className="flex flex-col gap-1 text-[15px]"
     >
-      {navItems.map(({ label, href, icon: Icon, tone }) => {
+      {navItems.map(({ label, href, icon: Icon, tone, badge }) => {
         const active = isActivePath(pathname, href);
         return (
           <Link
@@ -77,6 +86,7 @@ export default function SideNav({ platformPermissions = [] }: SideNavProps) {
               className={`shrink-0 ${DOMAIN_TEXT[tone]}`}
             />
             {label}
+            {badge === "chat" ? <ChatUnreadBadge variant="pill" /> : null}
           </Link>
         );
       })}

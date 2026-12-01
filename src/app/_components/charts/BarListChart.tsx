@@ -179,20 +179,22 @@ export default function BarListChart({
           className="absolute inset-0 size-full cursor-pointer"
         />
       </div>
-      <table className="sr-only">
-        <caption>{description}</caption>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}>
-              <th scope="row">{row.label}</th>
-              <td>
-                {formatValue(row.hours)}
-                {showPercent ? ` (${percentText(row.hours, total)})` : ""}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{description}</caption>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">{row.label}</th>
+                <td>
+                  {formatValue(row.hours)}
+                  {showPercent ? ` (${percentText(row.hours, total)})` : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

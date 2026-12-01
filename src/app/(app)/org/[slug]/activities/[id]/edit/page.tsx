@@ -3,25 +3,25 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { updateActivity } from "@/app/_actions/activities";
 import { getActivity } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { requireUser } from "@/lib/auth";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
-import ActivityForm from "../../../../_components/activities/ActivityForm";
-import ShiftEditor from "../../../../_components/activities/ShiftEditor";
-import BackLink from "../../../../_components/BackLink";
-import { TimeZoneProvider } from "../../../../_components/TimeZoneContext";
-import { mutedText } from "../../../../_components/ui";
+import ActivityForm from "../../../../../../_components/activities/ActivityForm";
+import ShiftEditor from "../../../../../../_components/activities/ShiftEditor";
+import { TimeZoneProvider } from "../../../../../../_components/TimeZoneContext";
+import { mutedText } from "../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Sửa hoạt động | AmigoACT" };
 
 async function EditContent({
   params,
 }: {
-  params: PageProps<"/activities/[id]/edit">["params"];
+  params: PageProps<"/org/[slug]/activities/[id]/edit">["params"];
 }) {
-  const { id } = await params;
-  await requireUser(`/activities/${id}/edit`);
+  const { slug, id } = await params;
+  await requireUser(activityHref(slug, id, "/edit"));
   const activity = await getActivity(id);
-  if (!activity) {
+  if (!activity || activity.organization_slug !== slug) {
     notFound();
   }
   if (!activity.viewer.can_manage) {
@@ -30,12 +30,9 @@ async function EditContent({
   const timeZone = await viewerTimeZone();
   return (
     <>
-      <div className="flex items-center gap-3">
-        <BackLink href={`/activities/${id}`} />
-        <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
-          {activity.title}
-        </h1>
-      </div>
+      <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
+        {activity.title}
+      </h1>
       {/* The form splits itself into two columns on xl. The shifts sit below it. */}
       <TimeZoneProvider timeZone={timeZone}>
         <div className="flex w-full flex-col gap-4">
@@ -53,7 +50,7 @@ async function EditContent({
 
 export default function EditActivityPage({
   params,
-}: PageProps<"/activities/[id]/edit">) {
+}: PageProps<"/org/[slug]/activities/[id]/edit">) {
   return (
     <div className="flex w-full flex-col gap-4">
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>

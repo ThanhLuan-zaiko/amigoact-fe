@@ -10,6 +10,7 @@ import {
   DOMAIN_TEXT,
   type DomainTone,
 } from "@/lib/domainPalette";
+import ChatUnreadBadge from "./chat/ChatUnreadBadge";
 import { isActivePath } from "./navigation";
 
 type MobileItem = {
@@ -17,16 +18,24 @@ type MobileItem = {
   href: string;
   icon: IconType;
   tone: DomainTone;
+  // "chat" shows the total unread count, fed by the badge source in the layout.
+  badge?: "chat";
 };
 
 const mobileItems: MobileItem[] = [
   { label: "Trang chủ", href: "/", icon: FiHome, tone: "teal" },
   { label: "Hoạt động", href: "/activities", icon: FiCalendar, tone: "teal" },
-  { label: "Tin nhắn", href: "/messages", icon: FiMessageSquare, tone: "sky" },
+  {
+    label: "Tin nhắn",
+    href: "/messages",
+    icon: FiMessageSquare,
+    tone: "sky",
+    badge: "chat",
+  },
   { label: "Hồ sơ", href: "/account", icon: FiUser, tone: "rose" },
 ];
 
-function NavTab({ label, href, icon: Icon, tone }: MobileItem) {
+function NavTab({ label, href, icon: Icon, tone, badge }: MobileItem) {
   const pathname = usePathname();
   const active = isActivePath(pathname, href);
   return (
@@ -35,13 +44,14 @@ function NavTab({ label, href, icon: Icon, tone }: MobileItem) {
       aria-label={label}
       title={label}
       aria-current={active ? "page" : undefined}
-      className={`flex h-10 w-12 items-center justify-center rounded-md border transition-colors ${
+      className={`relative flex h-10 w-12 items-center justify-center rounded-md border transition-colors ${
         active
           ? `${DOMAIN_ACTIVE_BOX[tone]} ${DOMAIN_TEXT[tone]}`
           : `border-transparent ${DOMAIN_TEXT[tone]}`
       }`}
     >
       <Icon aria-hidden="true" className="text-xl" />
+      {badge === "chat" ? <ChatUnreadBadge variant="corner" /> : null}
     </Link>
   );
 }

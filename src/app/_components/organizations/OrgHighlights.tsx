@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FiBookmark, FiCalendar, FiChevronRight } from "react-icons/fi";
 import { formatDateTime } from "@/lib/activities";
 import { listOrganizationActivities } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { getOrgPosts } from "@/lib/postApi";
 import { postPath } from "@/lib/posts";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
@@ -99,7 +100,7 @@ export async function RecentActivities({ slug }: { slug: string }) {
           {activities.map((activity) => (
             <li key={activity.id} className="flex flex-col gap-1 py-2">
               <Link
-                href={`/activities/${activity.id}`}
+                href={activityHref(slug, activity.id)}
                 className="font-semibold break-words hover:text-teal-700 dark:hover:text-teal-400"
               >
                 {activity.title}

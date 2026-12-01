@@ -16,6 +16,7 @@ import BarListChart from "@/app/_components/charts/BarListChart";
 import DonutChart from "@/app/_components/charts/DonutChart";
 import { formatDateTime } from "@/lib/activities";
 import { getMyRegistrations } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { requireUser } from "@/lib/auth";
 import {
@@ -39,7 +40,9 @@ import {
   tagChip,
 } from "../../_components/ui";
 
-export const metadata: Metadata = { title: "Hoạt động | AmigoACT" };
+export const metadata: Metadata = {
+  title: "Hoạt động của tôi | AmigoACT",
+};
 
 async function MyActivities() {
   await requireUser("/activities");
@@ -98,7 +101,10 @@ async function MyActivities() {
           >
             <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
               <Link
-                href={`/activities/${registration.activity_id}`}
+                href={activityHref(
+                  registration.organization_slug,
+                  registration.activity_id,
+                )}
                 className="font-semibold break-words transition-colors hover:text-teal-700 dark:hover:text-teal-400"
               >
                 {registration.activity_title}
@@ -166,7 +172,7 @@ export default function ActivitiesPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        title="Hoạt động"
+        title="Hoạt động của tôi"
         description="Hoạt động bạn đã đăng ký và lịch điểm danh."
         icon={FiCalendar}
         tone="teal"

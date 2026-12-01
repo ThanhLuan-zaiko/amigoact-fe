@@ -7,14 +7,16 @@ Tài liệu này mô tả giao diện phần hoạt động. Quy tắc nghiệp 
 | Đường dẫn | Nội dung | Ai xem được |
 | ---- | ---- | ---- |
 | `/?tab=activities` | Tab "Tất cả" chỉ hiện bài viết; hoạt động hiện bên trong bài gắn với nó (`PostActivityRow`, xem `docs/posts.md`). Địa chỉ này, mở từ ô tìm trên header, là mọi hoạt động sắp diễn ra, có phân trang, thay chỗ bảng tin nhưng vẫn dưới tab "Tất cả" (không còn tab "Hoạt động" riêng). Tiêu đề "Tất cả hoạt động" hoặc "Hoạt động: “từ khóa”", nút × quay lại bảng tin. Thẻ xếp một cột, ảnh rộng hết thẻ (16:9). Không có thanh tìm riêng: ô tìm trên header là ô duy nhất, gõ tên hoặc thành phố đều được (backend khớp `q` với cả hai). Điện thoại không có ô trên header, nên trang hiện một ô tìm (`md:hidden`). Không có ô soạn bài (`ActivityDirectory`) | Mọi người |
-| `/activities` | Hoạt động bạn đã đăng ký. Từ xl hiện hai cột | Đã đăng nhập |
-| `/activities/[id]` | Chi tiết bên trái, đăng ký và nút quản lý bên phải từ xl. Ban quản trị còn thấy khung "Điểm danh đang mở" dẫn tới trang điểm danh khi có phiên đang mở | Mọi người. Bản nháp chỉ ban quản trị |
-| `/activities/[id]/edit` | Sửa hoạt động, form hai cột từ xl, các ca nằm bên dưới | Ban quản trị |
-| `/activities/[id]/registrations` | Người đăng ký, lọc theo trạng thái (cột trái từ xl), duyệt và từ chối | Ban quản trị |
+| `/activities` | "Hoạt động của tôi": hoạt động bạn đã đăng ký. Từ xl hiện hai cột | Đã đăng nhập |
+| `/org/[slug]/activities/[id]` | Chi tiết bên trái, đăng ký và nút quản lý bên phải từ xl. Ban quản trị còn thấy khung "Điểm danh đang mở" dẫn tới trang điểm danh khi có phiên đang mở. Trang này và mọi trang con của nó dùng hàng tổ chức gọn (quay lại, logo, tên) thay banner đầy đủ | Mọi người. Bản nháp chỉ ban quản trị |
+| `/org/[slug]/activities/[id]/edit` | Sửa hoạt động, form hai cột từ xl, các ca nằm bên dưới | Ban quản trị |
+| `/org/[slug]/activities/[id]/registrations` | Người đăng ký, lọc theo trạng thái (cột trái từ xl), duyệt và từ chối | Ban quản trị |
 | `/org/[slug]/activities` | Hoạt động của tổ chức, không gồm bản nháp. Thanh công cụ giống Bảng tin: tab Tất cả / Sắp tới / Đã kết thúc / Đã hủy (`?filter=`), rồi nút Bản nháp, Thùng rác và "Tạo hoạt động" cho ban quản trị. Từ 2xl hiện ba cột | Mọi người. Nút quản lý chỉ ban quản trị thấy |
 | `/org/[slug]/activities/drafts` | Hoạt động nháp của tổ chức | Ban quản trị |
 | `/org/[slug]/activities/trash` | Bản nháp đã xóa, giữ 30 ngày. "Khôi phục" đưa về bản nháp. Chỉ chủ sở hữu thấy "Xóa vĩnh viễn", phải gõ lại tên hoạt động | Ban quản trị |
 | `/org/[slug]/activities/new` | Tạo hoạt động, form hai cột từ xl. "Đăng ngay" tạo rồi đăng luôn, "Lưu nháp" chỉ lưu. Bắt buộc: tên, mô tả, bắt đầu, kết thúc, giờ tình nguyện, thành phố, và địa điểm nếu không trực tuyến | Ban quản trị |
+
+Địa chỉ cũ `/activities/<id>` và `/activities/<id>/...` không còn là trang. `src/proxy.ts` đọc `organization_slug` của hoạt động từ backend rồi chuyển hướng 307 một lần tới đúng địa chỉ trong tổ chức (chủ sở hữu tới `/organizations/<slug>/activities/<id>`, người khác tới `/org/<slug>/activities/<id>`), giữ query string. Không đọc được hoạt động thì request đi tiếp và Next.js trả 404. Nếu slug trong địa chỉ không khớp `organization_slug` của hoạt động, trang cũng trả 404. Đường API backend vẫn là `/activities/{id}`.
 
 Trang `/explore` cũ đã gộp vào trang chủ. Địa chỉ `/explore` chuyển hướng (307, trong `next.config.ts`) sang `/?tab=activities`, giữ nguyên `q`, `city`, `page`, nên link cũ vẫn chạy. Thanh điều hướng không còn mục "Khám phá".
 

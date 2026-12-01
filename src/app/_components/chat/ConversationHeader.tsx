@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { FiArrowLeft, FiBookmark, FiExternalLink } from "react-icons/fi";
+import {
+  FiArrowLeft,
+  FiBookmark,
+  FiExternalLink,
+  FiSettings,
+  FiUsers,
+} from "react-icons/fi";
 import type { ChatRoom } from "@/lib/chat";
 import { iconButton } from "../ui";
 import ChatAvatar from "./ChatAvatar";
@@ -12,6 +18,8 @@ type ConversationHeaderProps = {
   showPins: boolean;
   onBack: () => void;
   onTogglePins: () => void;
+  onOpenSettings?: () => void;
+  onOpenMembers?: () => void;
 };
 
 const STATUS_TEXT: Record<SocketStatus, string> = {
@@ -44,6 +52,8 @@ export default function ConversationHeader({
   showPins,
   onBack,
   onTogglePins,
+  onOpenSettings,
+  onOpenMembers,
 }: ConversationHeaderProps) {
   const channel =
     room.kind === "channel" ? (room.restricted ? "restricted" : "open") : null;
@@ -89,6 +99,28 @@ export default function ConversationHeader({
       >
         <FiExternalLink aria-hidden="true" />
       </Link>
+      {room.kind !== "dm" && onOpenMembers ? (
+        <button
+          type="button"
+          onClick={onOpenMembers}
+          aria-label="Thành viên"
+          title="Thành viên"
+          className={`${iconButton} border-transparent`}
+        >
+          <FiUsers aria-hidden="true" />
+        </button>
+      ) : null}
+      {room.kind === "channel" && room.can_manage && onOpenSettings ? (
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          aria-label="Cài đặt kênh"
+          title="Cài đặt kênh"
+          className={`${iconButton} border-transparent`}
+        >
+          <FiSettings aria-hidden="true" />
+        </button>
+      ) : null}
       <button
         type="button"
         onClick={onTogglePins}

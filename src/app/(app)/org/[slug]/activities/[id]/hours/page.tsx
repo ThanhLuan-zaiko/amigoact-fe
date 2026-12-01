@@ -1,45 +1,46 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getActivity } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { hoursText } from "@/lib/attendance";
 import { getActivityHours } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { initials } from "@/lib/organizations";
-import AdjustHours from "../../../../_components/attendance/AdjustHours";
-import BackLink from "../../../../_components/BackLink";
-import EmptyState from "../../../../_components/EmptyState";
+import AdjustHours from "../../../../../../_components/attendance/AdjustHours";
+import EmptyState from "../../../../../../_components/EmptyState";
 import {
   mutedText,
   panel,
   splitList,
   splitRow,
-} from "../../../../_components/ui";
+} from "../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Giờ của hoạt động | AmigoACT" };
 
 async function ActivityHoursContent({
   params,
 }: {
-  params: PageProps<"/activities/[id]/hours">["params"];
+  params: PageProps<"/org/[slug]/activities/[id]/hours">["params"];
 }) {
-  const { id } = await params;
-  await requireUser(`/activities/${id}/hours`);
+  const { slug, id } = await params;
+  await requireUser(activityHref(slug, id, "/hours"));
   const [activity, entries] = await Promise.all([
     getActivity(id),
     getActivityHours(id),
   ]);
-  if (!activity || !entries) {
+  if (!activity || activity.organization_slug !== slug) {
+    notFound();
+  }
+  if (!entries) {
     return <p className={mutedText}>Chỉ ban quản trị mới xem được.</p>;
   }
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <BackLink href={`/activities/${id}`} />
-        <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
-          {activity.title}
-        </h1>
-      </div>
+      <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
+        {activity.title}
+      </h1>
       {entries.length === 0 ? (
         <EmptyState
           title="Chưa ghi giờ"
@@ -70,7 +71,7 @@ async function ActivityHoursContent({
 
 export default function ActivityHoursPage({
   params,
-}: PageProps<"/activities/[id]/hours">) {
+}: PageProps<"/org/[slug]/activities/[id]/hours">) {
   return (
     <div className="flex w-full flex-col gap-4">
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>

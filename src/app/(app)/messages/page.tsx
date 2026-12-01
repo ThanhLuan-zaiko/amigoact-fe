@@ -15,12 +15,13 @@ export const metadata: Metadata = { title: "Tin nhắn | AmigoACT" };
 async function MessengerPage({ searchParams }: PageProps<"/messages">) {
   const { room } = await searchParams;
   const user = await requireUser("/messages");
-  const rooms = await getInbox();
-  if (!rooms) {
+  const inbox = await getInbox();
+  if (!inbox) {
     return (
       <p className={mutedText}>Không tải được tin nhắn. Vui lòng thử lại.</p>
     );
   }
+  const rooms = inbox.items;
   // A room from the address that the viewer cannot see opens nothing.
   const wanted = isRoomId(room)
     ? (rooms.find((item) => item.room_id === room) ?? null)
@@ -32,6 +33,7 @@ async function MessengerPage({ searchParams }: PageProps<"/messages">) {
       <Messenger
         viewerId={user.id}
         rooms={rooms}
+        orgs={inbox.orgs}
         initialRoomId={wanted?.room_id ?? null}
         initialPage={page}
       />

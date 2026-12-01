@@ -57,7 +57,7 @@ Các trang tự làm mới (duyệt yêu cầu, thành viên, nút tham gia) kh�
 | ---- | ---- | ---- |
 | `membership_requested` | "{tên} xin vào {tổ chức}", kèm lý do | `/org/{slug}/applications` |
 | `membership_approved`, `membership_rejected` | Kết quả yêu cầu vào tổ chức | `/org/{slug}` |
-| `registration_*`, `activity_cancelled`, `appeal_*` | Kết quả đăng ký, hủy hoạt động, khiếu nại | `/activities/{id}` |
+| `registration_*`, `activity_cancelled`, `appeal_*` | Kết quả đăng ký, hủy hoạt động, khiếu nại | `/org/{slug}/activities/{id}`; thông báo cũ không có `organization_slug` vẫn giữ `/activities/{id}` và proxy chuyển hướng |
 | `member_left` | "{tên} đã rời {tổ chức}" | `/org/{slug}/members` |
 | `membership_removed` | "Bạn đã bị xóa khỏi {tổ chức}" | `/org/{slug}` |
 | `hours_awarded` | Số giờ được ghi | `/hours` |

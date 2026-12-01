@@ -19,21 +19,21 @@ import {
 } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
-import ManageActions from "../../../_components/activities/ManageActions";
-import RegisterControls from "../../../_components/activities/RegisterControls";
-import AttendanceShortcut from "../../../_components/attendance/AttendanceShortcut";
-import CertificatePanel from "../../../_components/certificates/CertificatePanel";
-import IconStat from "../../../_components/IconStat";
-import { mutedText, panel, stickySide, tagChip } from "../../../_components/ui";
+import ManageActions from "../../../../../_components/activities/ManageActions";
+import RegisterControls from "../../../../../_components/activities/RegisterControls";
+import AttendanceShortcut from "../../../../../_components/attendance/AttendanceShortcut";
+import CertificatePanel from "../../../../../_components/certificates/CertificatePanel";
+import IconStat from "../../../../../_components/IconStat";
+import { mutedText, panel, tagChip } from "../../../../../_components/ui";
 
 async function ActivityContent({
   params,
 }: {
-  params: PageProps<"/activities/[id]">["params"];
+  params: PageProps<"/org/[slug]/activities/[id]">["params"];
 }) {
-  const { id } = await params;
+  const { slug, id } = await params;
   const activity = await getActivity(id);
-  if (!activity) {
+  if (!activity || activity.organization_slug !== slug) {
     notFound();
   }
   const timeZone = await viewerTimeZone();
@@ -95,10 +95,14 @@ async function ActivityContent({
           </p>
         ) : null}
       </article>
-      <div className={`${stickySide} flex min-w-0 flex-col gap-4`}>
+      <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto">
         {activity.viewer.can_manage ? (
           <Suspense fallback={null}>
-            <AttendanceShortcut activityId={activity.id} timeZone={timeZone} />
+            <AttendanceShortcut
+              activityId={activity.id}
+              organizationSlug={activity.organization_slug}
+              timeZone={timeZone}
+            />
           </Suspense>
         ) : null}
         <section className={`${panel} flex flex-col gap-4 p-4 sm:p-6`}>
@@ -137,7 +141,7 @@ async function ActivityContent({
 
 export default function ActivityPage({
   params,
-}: PageProps<"/activities/[id]">) {
+}: PageProps<"/org/[slug]/activities/[id]">) {
   return (
     <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
       <ActivityContent params={params} />

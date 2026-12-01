@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FiCompass } from "react-icons/fi";
-import EmptyState from "../../../_components/EmptyState";
-import { secondaryButton } from "../../../_components/ui";
+import EmptyState from "../../../../../_components/EmptyState";
+import { secondaryButton } from "../../../../../_components/ui";
 
 export default function ActivityNotFound() {
   return (

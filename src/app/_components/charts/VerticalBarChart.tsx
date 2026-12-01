@@ -157,17 +157,19 @@ export default function VerticalBarChart({
           className="absolute inset-0 size-full cursor-pointer"
         />
       </div>
-      <table className="sr-only">
-        <caption>{description}</caption>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.key}>
-              <th scope="row">{item.label}</th>
-              <td>{formatValue(item.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{description}</caption>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.key}>
+                <th scope="row">{item.label}</th>
+                <td>{formatValue(item.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

@@ -14,6 +14,7 @@ import {
   formatDateTimeZoned,
   seatsText,
 } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { focusClass } from "@/lib/focus";
 import { sizedSrc, srcSetFor } from "@/lib/pictureSizes";
 import { canSignUp, isFull, seatWidthClass } from "@/lib/postActivity";
@@ -34,7 +35,7 @@ export default function PostActivityPanel({
   postPictureUrls,
   timeZone,
 }: PostActivityPanelProps) {
-  const href = `/activities/${activity.id}`;
+  const href = activityHref(activity.organization_slug, activity.id);
   const place = [activity.location, activity.city].filter(Boolean).join(", ");
   const open = canSignUp(activity);
   const bar = seatWidthClass(activity.seats_taken, activity.capacity);

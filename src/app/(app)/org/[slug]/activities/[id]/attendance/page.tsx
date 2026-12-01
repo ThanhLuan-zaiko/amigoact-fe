@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FiCheckCircle, FiClock, FiList, FiLock } from "react-icons/fi";
 import { closeSession } from "@/app/_actions/attendance";
 import { formatDateTimeZoned } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { type AttendanceSession, checkInUrl } from "@/lib/attendance";
 import { getSessions } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
-import OpenSessionForm from "../../../../_components/attendance/OpenSessionForm";
-import SessionQr from "../../../../_components/attendance/SessionQr";
-import BackLink from "../../../../_components/BackLink";
-import EmptyState from "../../../../_components/EmptyState";
-import IconStat from "../../../../_components/IconStat";
-import ActionButton from "../../../../_components/organizations/ActionButton";
-import {
-  iconButton,
-  mutedText,
-  panel,
-  stickySide,
-} from "../../../../_components/ui";
+import OpenSessionForm from "../../../../../../_components/attendance/OpenSessionForm";
+import SessionQr from "../../../../../../_components/attendance/SessionQr";
+import EmptyState from "../../../../../../_components/EmptyState";
+import IconStat from "../../../../../../_components/IconStat";
+import ActionButton from "../../../../../../_components/organizations/ActionButton";
+import { iconButton, mutedText, panel } from "../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Điểm danh | AmigoACT" };
 
@@ -33,11 +29,13 @@ async function requestOrigin(): Promise<string> {
 }
 
 function SessionCard({
+  slug,
   activityId,
   session,
   origin,
   timeZone,
 }: {
+  slug: string;
   activityId: string;
   session: AttendanceSession;
   origin: string;
@@ -82,7 +80,7 @@ function SessionCard({
         </div>
         <div className="flex flex-wrap items-start gap-2">
           <Link
-            href={`/activities/${activityId}/attendance/${session.id}`}
+            href={activityHref(slug, activityId, `/attendance/${session.id}`)}
             aria-label="Danh sách điểm danh"
             title="Danh sách điểm danh"
             className={iconButton}
@@ -107,15 +105,18 @@ function SessionCard({
 async function AttendanceContent({
   params,
 }: {
-  params: PageProps<"/activities/[id]/attendance">["params"];
+  params: PageProps<"/org/[slug]/activities/[id]/attendance">["params"];
 }) {
-  const { id } = await params;
-  await requireUser(`/activities/${id}/attendance`);
+  const { slug, id } = await params;
+  await requireUser(activityHref(slug, id, "/attendance"));
   const [activity, sessions] = await Promise.all([
     getActivity(id),
     getSessions(id),
   ]);
-  if (!activity || !sessions) {
+  if (!activity || activity.organization_slug !== slug) {
+    notFound();
+  }
+  if (!sessions) {
     return <p className={mutedText}>Chỉ ban quản trị mới xem được.</p>;
   }
   const origin = await requestOrigin();
@@ -123,15 +124,12 @@ async function AttendanceContent({
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <BackLink href={`/activities/${id}`} />
-        <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
-          {activity.title}
-        </h1>
-      </div>
+      <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
+        {activity.title}
+      </h1>
       {/* Opening a session on the left, the sessions already open on the right, on wide screens. */}
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className={`${stickySide} flex min-w-0 flex-col gap-4`}>
+        <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-40 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto">
           {activity.status === "published" ? (
             <OpenSessionForm activityId={id} shifts={activity.shifts} />
           ) : null}
@@ -147,6 +145,7 @@ async function AttendanceContent({
               {sessions.map((session) => (
                 <SessionCard
                   key={session.id}
+                  slug={slug}
                   activityId={id}
                   session={session}
                   timeZone={timeZone}
@@ -163,7 +162,7 @@ async function AttendanceContent({
 
 export default function AttendancePage({
   params,
-}: PageProps<"/activities/[id]/attendance">) {
+}: PageProps<"/org/[slug]/activities/[id]/attendance">) {
   return (
     <div className="flex w-full flex-col gap-4">
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>

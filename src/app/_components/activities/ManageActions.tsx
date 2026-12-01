@@ -17,6 +17,7 @@ import {
   publishActivity,
 } from "@/app/_actions/activities";
 import type { ActivityDetail } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import ActionButton from "../organizations/ActionButton";
 import { iconButton, primaryButton } from "../ui";
 
@@ -42,7 +43,7 @@ export default function ManageActions({ activity }: ManageActionsProps) {
       ) : null}
       {editable ? (
         <Link
-          href={`/activities/${id}/edit`}
+          href={activityHref(activity.organization_slug, id, "/edit")}
           aria-label="Sửa"
           title="Sửa"
           className={iconButton}
@@ -52,7 +53,7 @@ export default function ManageActions({ activity }: ManageActionsProps) {
       ) : null}
       {status !== "draft" ? (
         <Link
-          href={`/activities/${id}/registrations`}
+          href={activityHref(activity.organization_slug, id, "/registrations")}
           aria-label="Người đăng ký"
           title="Người đăng ký"
           className={iconButton}
@@ -63,7 +64,7 @@ export default function ManageActions({ activity }: ManageActionsProps) {
       {status === "published" || status === "completed" ? (
         <>
           <Link
-            href={`/activities/${id}/attendance`}
+            href={activityHref(activity.organization_slug, id, "/attendance")}
             aria-label="Điểm danh"
             title="Điểm danh"
             className={iconButton}
@@ -71,7 +72,7 @@ export default function ManageActions({ activity }: ManageActionsProps) {
             <BsQrCode aria-hidden="true" />
           </Link>
           <Link
-            href={`/activities/${id}/appeals`}
+            href={activityHref(activity.organization_slug, id, "/appeals")}
             aria-label="Khiếu nại"
             title="Khiếu nại"
             className={iconButton}
@@ -82,7 +83,7 @@ export default function ManageActions({ activity }: ManageActionsProps) {
       ) : null}
       {status === "completed" ? (
         <Link
-          href={`/activities/${id}/hours`}
+          href={activityHref(activity.organization_slug, id, "/hours")}
           aria-label="Giờ tình nguyện"
           title="Giờ tình nguyện"
           className={iconButton}

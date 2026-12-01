@@ -8,6 +8,7 @@ import {
   FiExternalLink,
   FiUsers,
 } from "react-icons/fi";
+import { activityHref } from "@/lib/activityRoutes";
 import { hoursText } from "@/lib/attendance";
 import { requireUser } from "@/lib/auth";
 import { getMyCertificates } from "@/lib/certificateApi";
@@ -81,7 +82,10 @@ async function MyCertificatesContent() {
           >
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <Link
-                href={`/activities/${certificate.activity_id}`}
+                href={activityHref(
+                  certificate.organization_slug,
+                  certificate.activity_id,
+                )}
                 className="font-semibold break-words transition-colors hover:text-teal-700 dark:hover:text-teal-400"
               >
                 {certificate.activity_title}

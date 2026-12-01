@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import type { ChatMessage } from "@/lib/chat";
-import { firstUnreadId } from "@/lib/messenger";
+import { firstUnreadId } from "@/lib/chatReadState";
 
 type UnreadDividerParams = {
   items: ChatMessage[];

@@ -2,6 +2,7 @@ import { type ReactNode, Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getPlatformAccess } from "@/lib/platformAdmin";
 import AppHeader from "../_components/AppHeader";
+import NavChatBadge from "../_components/chat/NavChatBadge";
 import MobileNav from "../_components/MobileNav";
 import RealtimeProvider from "../_components/realtime/RealtimeProvider";
 import SideNav from "../_components/SideNav";
@@ -34,6 +35,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </aside>
         <main className="flex min-w-0 flex-1 flex-col">{children}</main>
       </div>
+      <Suspense fallback={null}>
+        <NavChatBadge />
+      </Suspense>
       <Suspense fallback={null}>
         <MobileNav />
       </Suspense>

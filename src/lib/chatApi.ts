@@ -1,7 +1,7 @@
 import "server-only";
 import { getAccessToken } from "./auth";
 import { backendFetch } from "./backend";
-import { type ChatRoom, type MessagePage, PAGE_SIZE } from "./chat";
+import { type ChatInbox, type MessagePage, PAGE_SIZE } from "./chat";
 
 // Reads for the first render of the messenger page. Read them behind a Suspense boundary.
 
@@ -21,10 +21,10 @@ export function messagesPath(roomId: string, before?: string | null): string {
   return `/rooms/${encodeURIComponent(roomId)}/messages?${query}`;
 }
 
-// Every conversation of the viewer in every organization, newest activity first.
-export async function getInbox(): Promise<ChatRoom[] | null> {
-  const inbox = await getJson<{ items: ChatRoom[] }>("/chat/inbox");
-  return inbox ? inbox.items : null;
+// Every conversation of the viewer in every organization, newest activity first,
+// with the organizations behind them.
+export async function getInbox(): Promise<ChatInbox | null> {
+  return getJson<ChatInbox>("/chat/inbox");
 }
 
 export async function getRoomMessages(

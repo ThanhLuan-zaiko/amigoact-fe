@@ -52,7 +52,12 @@ function SeatControl({
       ) : null}
       {!registration && activity.registration_open ? (
         <ActionButton
-          action={registerForActivity.bind(null, activity.id, shiftId)}
+          action={registerForActivity.bind(
+            null,
+            activity.organization_slug,
+            activity.id,
+            shiftId,
+          )}
           label={full ? "Hết chỗ, vào danh sách chờ" : "Đăng ký"}
           className={full ? secondaryButton : primaryButton}
         >

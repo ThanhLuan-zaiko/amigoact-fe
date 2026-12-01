@@ -178,19 +178,21 @@ export default function DonutChart({
           );
         })}
       </ul>
-      <table className="sr-only">
-        <caption>{description}</caption>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.key}>
-              <th scope="row">{item.label}</th>
-              <td>
-                {formatValue(item.value)} ({percentText(item.value, total)})
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{description}</caption>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.key}>
+                <th scope="row">{item.label}</th>
+                <td>
+                  {formatValue(item.value)} ({percentText(item.value, total)})
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

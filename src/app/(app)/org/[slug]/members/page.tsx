@@ -1,111 +1,28 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FiCalendar, FiUserX } from "react-icons/fi";
-import { removeMember } from "@/app/_actions/organizations";
+import { FiCalendar } from "react-icons/fi";
 import { requireUser } from "@/lib/auth";
 import { getMembers, getOrganization, getRoles } from "@/lib/organizationApi";
-import {
-  formatDate,
-  initials,
-  type MemberInfo,
-  type OrganizationDetail,
-  pageOffset,
-  ROLE_LABELS,
-} from "@/lib/organizations";
+import { formatDate, initials, pageOffset } from "@/lib/organizations";
 import { orgTopic } from "@/lib/realtime";
-import {
-  assignableRoles,
-  hasPermission,
-  type RoleInfo,
-  type RoleList,
-} from "@/lib/roles";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import IconStat from "../../../../_components/IconStat";
-import ActionButton from "../../../../_components/organizations/ActionButton";
+import MemberActions from "../../../../_components/organizations/MemberActions";
+import MemberRoles from "../../../../_components/organizations/MemberRoles";
 import PageLinks from "../../../../_components/organizations/PageLinks";
 import LiveRefresh from "../../../../_components/realtime/LiveRefresh";
-import MemberRolePicker from "../../../../_components/roles/MemberRolePicker";
-import RoleDot from "../../../../_components/roles/RoleDot";
 import {
   mutedText,
   panel,
   sectionTitle,
   splitList,
   splitRow,
-  tagChip,
 } from "../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Thành viên | AmigoACT" };
 
 // Someone joined, left, was removed, or changed role.
 const MEMBER_EVENTS = ["members.changed", "roles.changed"] as const;
-
-function MemberActions({
-  organization,
-  member,
-  currentUserId,
-  roles,
-}: {
-  organization: OrganizationDetail;
-  member: MemberInfo;
-  currentUserId: string;
-  roles: RoleList | null;
-}) {
-  const { slug, viewer } = organization;
-  const isOwner = viewer.role === "owner";
-  const others = member.role !== "owner" && member.user_id !== currentUserId;
-  // Every role of the member sits below the viewer's top role, so the viewer outranks them.
-  const below = new Set(
-    (roles?.items ?? []).filter((role) => role.below_you).map((r) => r.id),
-  );
-  const outranks = isOwner || member.roles.every((role) => below.has(role.id));
-  const assignable: RoleInfo[] = roles ? assignableRoles(roles.items) : [];
-  const canAssign =
-    others &&
-    outranks &&
-    hasPermission(viewer, "roles.assign") &&
-    assignable.length > 0;
-  const canRemove =
-    others && outranks && hasPermission(viewer, "members.remove");
-
-  return (
-    <div className="flex flex-wrap items-start gap-2">
-      {canAssign ? (
-        <MemberRolePicker
-          slug={slug}
-          userId={member.user_id}
-          roles={assignable}
-          held={member.roles}
-        />
-      ) : null}
-      {canRemove ? (
-        <ActionButton
-          action={removeMember.bind(null, slug, member.user_id)}
-          label="Xóa khỏi tổ chức"
-          confirmLabel="Xóa khỏi tổ chức?"
-        >
-          <FiUserX aria-hidden="true" />
-        </ActionButton>
-      ) : null}
-    </div>
-  );
-}
-
-function MemberRoles({ member }: { member: MemberInfo }) {
-  if (member.role === "owner" || member.roles.length === 0) {
-    return <span className={tagChip}>{ROLE_LABELS[member.role]}</span>;
-  }
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {member.roles.map((role) => (
-        <li key={role.id} className={`${tagChip} gap-1.5`}>
-          <RoleDot color={role.color} />
-          {role.name}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 async function MemberList({
   params,
@@ -152,7 +69,8 @@ async function MemberList({
             </div>
             <MemberRoles member={member} />
             <MemberActions
-              organization={organization}
+              slug={slug}
+              viewer={organization.viewer}
               member={member}
               currentUserId={user.id}
               roles={roles}

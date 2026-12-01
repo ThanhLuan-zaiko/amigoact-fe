@@ -14,8 +14,11 @@ import {
   type MessageRights,
   messageTime,
 } from "@/lib/chat";
+import { ROLE_LABELS } from "@/lib/organizations";
 import ConfirmDialog from "../ConfirmDialog";
+import RoleDot from "../roles/RoleDot";
 import { useTimeZone } from "../TimeZoneContext";
+import { tagChip } from "../ui";
 import ChatAvatar from "./ChatAvatar";
 import MediaAlbum from "./MediaAlbum";
 import MessageEditor from "./MessageEditor";
@@ -102,9 +105,17 @@ export default function MessageBubble({
         >
           {showAuthor ? (
             <p
-              className={`text-sm font-semibold text-teal-700 dark:text-teal-400 ${files.length > 0 ? "px-2 pt-1" : ""}`}
+              className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-teal-700 dark:text-teal-400 ${files.length > 0 ? "px-2 pt-1" : ""}`}
             >
-              {message.author_name || "Thành viên"}
+              <span>{message.author_name || "Thành viên"}</span>
+              {message.author_is_owner ? (
+                <span className={tagChip}>{ROLE_LABELS.owner}</span>
+              ) : message.author_role ? (
+                <span className={`${tagChip} gap-1.5`}>
+                  <RoleDot color={message.author_role.color} />
+                  {message.author_role.name}
+                </span>
+              ) : null}
             </p>
           ) : null}
           {message.reply_to ? (

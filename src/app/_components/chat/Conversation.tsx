@@ -5,7 +5,9 @@ import { FiImage, FiRefreshCw } from "react-icons/fi";
 import type { ChatAttachment, ChatMessage, ChatResult } from "@/lib/chat";
 import { typingText } from "@/lib/typing";
 import { iconButton, mutedText } from "../ui";
+import ChannelSettingsDialog from "./ChannelSettingsDialog";
 import ChatComposer from "./ChatComposer";
+import ChatMembersDialog from "./ChatMembersDialog";
 import ConversationHeader from "./ConversationHeader";
 import MediaViewer from "./MediaViewer";
 import MessageList from "./MessageList";
@@ -35,6 +37,8 @@ export default function Conversation({
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [viewing, setViewing] = useState<Viewing | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
   const attachments = useAttachments();
 
   if (!room) {
@@ -90,7 +94,31 @@ export default function Conversation({
         showPins={showPins}
         onBack={() => chat.selectRoom(null)}
         onTogglePins={() => setShowPins((value) => !value)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenMembers={() => setMembersOpen(true)}
       />
+      {membersOpen ? (
+        <ChatMembersDialog
+          room={room}
+          viewerIsOwner={
+            chat.orgs.find((org) => org.id === room.org.id)?.viewer_is_owner ??
+            false
+          }
+          onClose={() => setMembersOpen(false)}
+          onOpenDm={chat.openDm}
+        />
+      ) : null}
+      {settingsOpen ? (
+        <ChannelSettingsDialog
+          room={room}
+          onClose={() => setSettingsOpen(false)}
+          onArchived={() => {
+            setSettingsOpen(false);
+            chat.selectRoom(null);
+            chat.refreshInbox();
+          }}
+        />
+      ) : null}
       {/* The key changes when a loaded message is pinned or unpinned, so the list loads again. */}
       {showPins ? <PinsPanel key={pinnedKey} roomId={room.room_id} /> : null}
       {error ? (

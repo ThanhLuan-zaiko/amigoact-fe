@@ -94,7 +94,7 @@ Các trang nằm trong `src/app/(app)/org/[slug]/posts/`.
 
 - Form bài có ô "Hoạt động liên quan" (`SelectMenu`, trường `activity_id`). Danh sách lấy từ `getLinkableActivities` trong `src/lib/activityApi.ts`: hoạt động đã đăng hoặc đã kết thúc của tổ chức, mới nhất trước. Tổ chức chưa có hoạt động nào như vậy thì ô này ẩn đi.
 - Khi sửa bài, hoạt động đang gắn luôn có trong danh sách, kể cả khi đã bị hủy (`activityOptions` trong `src/lib/postActivity.ts`). Chọn "Không gắn hoạt động" thì gửi `null` và bỏ gắn.
-- Trên bảng tin và bản nháp, bài có hoạt động hiện `PostActivityRow` ở cuối bài: tên hoạt động (link tới `/activities/[id]`), giờ, địa điểm, số chỗ. Đây là một phần của bài, ngăn bằng đường kẻ, không phải thẻ lồng trong thẻ.
+- Trên bảng tin và bản nháp, bài có hoạt động hiện `PostActivityRow` ở cuối bài: tên hoạt động (link tới `/org/[slug]/activities/[id]`), giờ, địa điểm, số chỗ. Đây là một phần của bài, ngăn bằng đường kẻ, không phải thẻ lồng trong thẻ.
 - Nút "Đăng ký" (hoặc "Vào hàng chờ" khi hết chỗ) chỉ hiện khi hoạt động đã đăng và chưa qua hạn đăng ký (`canSignUp`). Nút dẫn tới trang hoạt động, nơi kiểm tra mọi quy tắc đăng ký. Hết hạn thì hiện "Đã đóng đăng ký", hoạt động đã kết thúc hoặc đã hủy thì hiện trạng thái.
 - Mã lỗi `activity_not_linkable` hiện màu đỏ dưới ô chọn hoạt động.
 

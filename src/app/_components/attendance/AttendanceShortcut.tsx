@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BsQrCode } from "react-icons/bs";
 import { FiClock } from "react-icons/fi";
 import { formatDateTimeZoned } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { getSessions } from "@/lib/attendanceApi";
 import IconStat from "../IconStat";
 import { primaryButton } from "../ui";
@@ -12,9 +13,11 @@ import { primaryButton } from "../ui";
 // because it uses the session.
 export default async function AttendanceShortcut({
   activityId,
+  organizationSlug,
   timeZone,
 }: {
   activityId: string;
+  organizationSlug: string;
   timeZone: string;
 }) {
   const sessions = await getSessions(activityId);
@@ -50,7 +53,7 @@ export default async function AttendanceShortcut({
       </div>
       <div>
         <Link
-          href={`/activities/${activityId}/attendance`}
+          href={activityHref(organizationSlug, activityId, "/attendance")}
           className={primaryButton}
         >
           <BsQrCode aria-hidden="true" />

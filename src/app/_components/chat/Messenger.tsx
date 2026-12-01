@@ -38,11 +38,13 @@ export default function Messenger(options: MessengerOptions) {
         >
           <ChatList
             rooms={chat.rooms}
+            orgs={chat.orgs}
             typing={chat.typing}
             activeId={chat.room?.room_id ?? null}
             viewerId={options.viewerId}
             onSelect={chat.selectRoom}
             onOpenDm={chat.openDm}
+            onCreatedChannel={(roomId) => chat.reloadInbox(roomId)}
           />
         </div>
         <div className={`min-h-0 ${open ? "block" : "hidden lg:block"}`}>

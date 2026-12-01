@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FiCalendar, FiCheck, FiX } from "react-icons/fi";
 import {
@@ -11,16 +12,16 @@ import {
   REGISTRATION_STATUS_LABELS,
   type RegistrationStatus,
 } from "@/lib/activities";
-import { getActivityRegistrations } from "@/lib/activityApi";
+import { getActivity, getActivityRegistrations } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { requireUser } from "@/lib/auth";
 import { initials, pageOffset } from "@/lib/organizations";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
-import RegistrationBadge from "../../../../_components/activities/RegistrationBadge";
-import BackLink from "../../../../_components/BackLink";
-import EmptyState from "../../../../_components/EmptyState";
-import IconStat from "../../../../_components/IconStat";
-import ActionButton from "../../../../_components/organizations/ActionButton";
-import PageLinks from "../../../../_components/organizations/PageLinks";
+import RegistrationBadge from "../../../../../../_components/activities/RegistrationBadge";
+import EmptyState from "../../../../../../_components/EmptyState";
+import IconStat from "../../../../../../_components/IconStat";
+import ActionButton from "../../../../../../_components/organizations/ActionButton";
+import PageLinks from "../../../../../../_components/organizations/PageLinks";
 import {
   mutedText,
   panel,
@@ -29,7 +30,7 @@ import {
   segmentIdle,
   segmentItem,
   segmentList,
-} from "../../../../_components/ui";
+} from "../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Người đăng ký | AmigoACT" };
 
@@ -39,8 +40,8 @@ const ACTIVE = ["pending", "approved", "waitlisted"];
 async function RegistrationList({
   params,
   searchParams,
-}: PageProps<"/activities/[id]/registrations">) {
-  const { id } = await params;
+}: PageProps<"/org/[slug]/activities/[id]/registrations">) {
+  const { slug, id } = await params;
   const query = await searchParams;
   const status =
     typeof query.status === "string" &&
@@ -48,20 +49,26 @@ async function RegistrationList({
       ? query.status
       : "";
   const offset = pageOffset(query.page);
-  await requireUser(`/activities/${id}/registrations`);
-  const page = await getActivityRegistrations(id, status, offset);
+  await requireUser(activityHref(slug, id, "/registrations"));
+  const [activity, page] = await Promise.all([
+    getActivity(id),
+    getActivityRegistrations(id, status, offset),
+  ]);
   const timeZone = await viewerTimeZone();
+  if (!activity || activity.organization_slug !== slug) {
+    notFound();
+  }
   if (!page) {
     return <p className={mutedText}>Chỉ ban quản trị mới xem được.</p>;
   }
-  const base = `/activities/${id}/registrations`;
+  const base = activityHref(slug, id, "/registrations");
 
   // The status filter stays on the left as a list on wide screens, and the registrations sit on the right.
   return (
     <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
       <nav
         aria-label="Lọc theo trạng thái"
-        className={`${segmentList} xl:sticky xl:top-24 xl:flex-col`}
+        className={`${segmentList} xl:sticky xl:top-40 xl:flex-col`}
       >
         <Link
           href={base}
@@ -148,29 +155,12 @@ async function RegistrationList({
   );
 }
 
-// The arrow goes to the page the viewer came from, and to the activity without history.
-async function ActivityBackLink({
-  params,
-}: {
-  params: PageProps<"/activities/[id]/registrations">["params"];
-}) {
-  const { id } = await params;
-  return <BackLink href={`/activities/${id}`} />;
-}
-
 export default function RegistrationsPage(
-  props: PageProps<"/activities/[id]/registrations">,
+  props: PageProps<"/org/[slug]/activities/[id]/registrations">,
 ) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <Suspense fallback={null}>
-          <ActivityBackLink params={props.params} />
-        </Suspense>
-        <h1 className="text-2xl font-extrabold tracking-tight">
-          Người đăng ký
-        </h1>
-      </div>
+      <h1 className="text-2xl font-extrabold tracking-tight">Người đăng ký</h1>
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <RegistrationList {...props} />
       </Suspense>

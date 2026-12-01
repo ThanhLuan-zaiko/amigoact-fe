@@ -8,6 +8,7 @@ import {
   fromLocalInput,
   numberOrNull,
 } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { authedFetch, getAccessToken } from "@/lib/auth";
 import type { ApiResult } from "@/lib/backend";
 import { failureState, textOrNull, textValue } from "@/lib/forms";
@@ -79,7 +80,7 @@ export async function createActivity(
     await authedFetch(`${activityPath(result.data.id)}/publish`);
   }
   revalidatePath("/", "layout");
-  redirect(activityPath(result.data.id));
+  redirect(activityHref(slug, result.data.id));
 }
 
 export async function updateActivity(
@@ -201,12 +202,13 @@ export async function deleteShift(
 }
 
 export async function registerForActivity(
+  slug: string,
   id: string,
   shiftId: string | null,
 ): Promise<FormState> {
   // Visitors see the button too, so they log in first and come back here.
   if (!(await getAccessToken())) {
-    redirect(`/login?next=${encodeURIComponent(activityPath(id))}`);
+    redirect(`/login?next=${encodeURIComponent(activityHref(slug, id))}`);
   }
   return finish(
     await authedFetch(`${activityPath(id)}/registrations`, {

@@ -7,6 +7,7 @@ import {
   seatsText,
 } from "@/lib/activities";
 import { activityTagHref } from "@/lib/activityList";
+import { activityHref } from "@/lib/activityRoutes";
 import { focusClass } from "@/lib/focus";
 import { sizedSrc, srcSetFor } from "@/lib/pictureSizes";
 import IconStat from "../IconStat";
@@ -48,7 +49,7 @@ export default function ActivityCard({
       <div className="flex min-w-0 flex-col gap-2 p-4">
         <div className="flex items-start gap-2">
           <Link
-            href={`/activities/${activity.id}`}
+            href={activityHref(activity.organization_slug, activity.id)}
             className="min-w-0 flex-1 font-semibold break-words outline-none after:absolute after:inset-0 after:rounded-lg"
           >
             {activity.title}

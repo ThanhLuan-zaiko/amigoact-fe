@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { initials } from "@/lib/organizations";
-import { feedBackHref } from "@/lib/orgBack";
+import { subPageBackHref } from "@/lib/orgBack";
 import { keepAddress, pagePath } from "@/lib/orgRoutes";
 import { sizedSrc } from "@/lib/pictureSizes";
 import BackLink from "../BackLink";
@@ -28,7 +28,7 @@ export default function OrgHeaderFrame({
 }: OrgHeaderFrameProps) {
   // The owner sees /organizations/..., but the pages are built at /org/... .
   const pathname = usePathname();
-  const found = feedBackHref(pagePath(pathname), slug);
+  const found = subPageBackHref(pagePath(pathname), slug);
   if (found === null) {
     return children;
   }

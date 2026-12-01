@@ -1,55 +1,56 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FiCalendar, FiCheck, FiClock, FiList, FiX } from "react-icons/fi";
 import { approveAppeal, rejectAppeal } from "@/app/_actions/attendance";
 import { getActivity } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { getAppeals } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { formatDate } from "@/lib/organizations";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
-import BackLink from "../../../../_components/BackLink";
-import EmptyState from "../../../../_components/EmptyState";
-import IconStat from "../../../../_components/IconStat";
-import ActionButton from "../../../../_components/organizations/ActionButton";
+import EmptyState from "../../../../../../_components/EmptyState";
+import IconStat from "../../../../../../_components/IconStat";
+import ActionButton from "../../../../../../_components/organizations/ActionButton";
 import {
   mutedText,
   panel,
   primaryButton,
   sectionTitle,
   tagChip,
-} from "../../../../_components/ui";
+} from "../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Khiếu nại | AmigoACT" };
 
 async function AppealsContent({
   params,
 }: {
-  params: PageProps<"/activities/[id]/appeals">["params"];
+  params: PageProps<"/org/[slug]/activities/[id]/appeals">["params"];
 }) {
-  const { id } = await params;
-  await requireUser(`/activities/${id}/appeals`);
+  const { slug, id } = await params;
+  await requireUser(activityHref(slug, id, "/appeals"));
   const timeZone = await viewerTimeZone();
   const [activity, appeals] = await Promise.all([
     getActivity(id),
     getAppeals(id),
   ]);
-  if (!activity || !appeals) {
+  if (!activity || activity.organization_slug !== slug) {
+    notFound();
+  }
+  if (!appeals) {
     return <p className={mutedText}>Chỉ ban quản trị mới xem được.</p>;
   }
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <BackLink href={`/activities/${id}`} />
-        <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
-          Khiếu nại
-        </h1>
-      </div>
+      <h1 className="min-w-0 truncate text-2xl font-extrabold tracking-tight">
+        Khiếu nại
+      </h1>
       {/* The counts on the left, the appeals on the right, on wide screens. */}
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
         <section
-          className={`${panel} flex flex-col gap-3 p-4 xl:sticky xl:top-24`}
+          className={`${panel} flex flex-col gap-3 p-4 xl:sticky xl:top-40`}
         >
           <h2 className={sectionTitle}>Tổng quan</h2>
           <IconStat icon={FiList} label="Tổng số">
@@ -123,7 +124,7 @@ async function AppealsContent({
 
 export default function AppealsPage({
   params,
-}: PageProps<"/activities/[id]/appeals">) {
+}: PageProps<"/org/[slug]/activities/[id]/appeals">) {
   return (
     <div className="flex w-full flex-col gap-4">
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>

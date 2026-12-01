@@ -152,21 +152,23 @@ export default function StackedBarChart({
       {groups.map((group) => (
         <StackedBand key={group.key} group={group} />
       ))}
-      <table className="sr-only">
-        <caption>{description}</caption>
-        <tbody>
-          {groups.flatMap((group) =>
-            group.items.map((item) => (
-              <tr key={`${group.key}-${item.key}`}>
-                <th scope="row">
-                  {group.title ? `${group.title}: ${item.label}` : item.label}
-                </th>
-                <td>{countText(item.value)}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{description}</caption>
+          <tbody>
+            {groups.flatMap((group) =>
+              group.items.map((item) => (
+                <tr key={`${group.key}-${item.key}`}>
+                  <th scope="row">
+                    {group.title ? `${group.title}: ${item.label}` : item.label}
+                  </th>
+                  <td>{countText(item.value)}</td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

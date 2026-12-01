@@ -1,9 +1,11 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import type { TokenPair } from "./lib/account";
+import { activitySlug } from "./lib/activityLocation";
+import { parseLegacyActivityPath } from "./lib/activityRoutes";
 import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookies } from "./lib/authCookies";
 import { internalKeyHeaders } from "./lib/internalKey";
-import { orgDecision, pagePath, parseOrgRoute } from "./lib/orgRoutes";
+import { orgBase, orgDecision, pagePath, parseOrgRoute } from "./lib/orgRoutes";
 import { ownsOrganization } from "./lib/ownedOrganizations";
 import { isProtected } from "./lib/protectedPaths";
 
@@ -51,6 +53,17 @@ async function routeOrganization(
 ): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname;
   const init = headers ? { request: { headers } } : undefined;
+  const legacy = parseLegacyActivityPath(pathname);
+  if (legacy) {
+    const slug = await activitySlug(legacy.id, accessToken);
+    if (!slug) {
+      return NextResponse.next(init);
+    }
+    const owner = await ownsOrganization(slug, accessToken);
+    const target = request.nextUrl.clone();
+    target.pathname = `${orgBase(slug, owner)}/activities/${encodeURIComponent(legacy.id)}${legacy.rest}`;
+    return NextResponse.redirect(target, 307);
+  }
   const route = parseOrgRoute(pathname);
   if (!route) {
     return NextResponse.next(init);

@@ -13,6 +13,7 @@ import {
   formatDateTime,
   seatsText,
 } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { canSignUp, isFull } from "@/lib/postActivity";
 import IconStat from "../IconStat";
 import { primaryButton, tagChip } from "../ui";
@@ -26,7 +27,7 @@ export default function PostActivityRow({
   activity: ActivitySummary;
   timeZone: string;
 }) {
-  const href = `/activities/${activity.id}`;
+  const href = activityHref(activity.organization_slug, activity.id);
   const place = [activity.location, activity.city].filter(Boolean).join(", ");
   const open = canSignUp(activity);
 

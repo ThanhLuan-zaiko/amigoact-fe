@@ -199,27 +199,29 @@ export default function ColumnChart({
           </span>
         </p>
       ) : null}
-      <table className="sr-only">
-        <caption>{description}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Kỳ</th>
-            <th scope="col">{names.awarded}</th>
-            {names.adjusted ? <th scope="col">{names.adjusted}</th> : null}
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((point) => (
-            <tr key={point.key}>
-              <th scope="row">{point.title}</th>
-              <td>{formatValue(point.awarded)}</td>
-              {names.adjusted ? (
-                <td>{hoursText(point.adjusted, { signed: true })}</td>
-              ) : null}
+      <div className="sr-only">
+        <table>
+          <caption>{description}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Kỳ</th>
+              <th scope="col">{names.awarded}</th>
+              {names.adjusted ? <th scope="col">{names.adjusted}</th> : null}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((point) => (
+              <tr key={point.key}>
+                <th scope="row">{point.title}</th>
+                <td>{formatValue(point.awarded)}</td>
+                {names.adjusted ? (
+                  <td>{hoursText(point.adjusted, { signed: true })}</td>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

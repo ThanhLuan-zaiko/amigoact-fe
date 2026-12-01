@@ -3,6 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FiLogOut, FiShield, FiUser } from "react-icons/fi";
+import { DOMAIN_TEXT } from "@/lib/domainPalette";
+import { navItems } from "../SideNav";
+
+// The bottom bar cannot hold the whole side navigation, so the destinations
+// it misses join this menu on a phone — the same place the mobile app puts
+// them (the account menu carries the web SideNav there).
+const PHONE_ITEMS = new Set(["/hours", "/certificates", "/organizations"]);
 
 type AccountMenuProps = {
   name: string;
@@ -60,6 +67,21 @@ export default function AccountMenu({
           <p className="truncate border-b border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 dark:border-slate-800 dark:text-slate-100">
             {name}
           </p>
+          <div className="flex flex-col border-b border-slate-200 md:hidden dark:border-slate-800">
+            {navItems
+              .filter((item) => PHONE_ITEMS.has(item.href))
+              .map(({ label, href, icon: Icon, tone }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className={menuItem}
+                >
+                  <Icon aria-hidden="true" className={DOMAIN_TEXT[tone]} />
+                  {label}
+                </Link>
+              ))}
+          </div>
           <Link
             href="/account"
             onClick={() => setOpen(false)}

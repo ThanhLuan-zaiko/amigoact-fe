@@ -5,13 +5,15 @@ import {
 } from "@/lib/organizations";
 import { TextField } from "../account/FormParts";
 import { mutedText } from "../ui";
+import VerificationRequest from "./VerificationRequest";
 
 type OrganizationLegalFieldsProps = {
   organization?: OrganizationDetail;
   errors?: FieldErrors;
 };
 
-// Optional. Only a platform admin can verify these, so the form never sets the status.
+// Optional. Only a platform admin can verify these, so the form never sets the status;
+// the owner asks for a review with VerificationRequest once the details are saved.
 export default function OrganizationLegalFields({
   organization,
   errors,
@@ -19,9 +21,12 @@ export default function OrganizationLegalFields({
   return (
     <div className="flex flex-col gap-4">
       {organization ? (
-        <p className={mutedText}>
-          Trạng thái: {LEGAL_STATUS_LABELS[organization.legal_status]}
-        </p>
+        <>
+          <p className={mutedText}>
+            Trạng thái: {LEGAL_STATUS_LABELS[organization.legal_status]}
+          </p>
+          <VerificationRequest organization={organization} />
+        </>
       ) : null}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField

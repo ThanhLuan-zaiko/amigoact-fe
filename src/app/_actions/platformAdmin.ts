@@ -16,7 +16,7 @@ function finish(result: ApiResult<unknown>): FormState {
 
 export async function updateVerification(
   orgId: string,
-  status: "none" | "pending" | "verified",
+  status: "none" | "verified",
   note: string,
 ): Promise<FormState> {
   return finish(
@@ -71,18 +71,42 @@ export async function unhideOrganization(
   );
 }
 
+const ROLE_NAMES: Record<string, string> = {
+  platform_admin: "quản trị viên",
+  platform_moderator: "kiểm duyệt viên",
+};
+
 export async function grantPlatformAdmin(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  return finish(
-    await authedFetch("/platform/admins", {
-      body: {
-        email: textValue(formData, "email"),
-        role: textValue(formData, "role"),
-      },
-    }),
-  );
+  const email = textValue(formData, "email");
+  const role = textValue(formData, "role");
+  const result = await authedFetch("/platform/admins", {
+    body: { email, role },
+  });
+  if (!result.ok) {
+    return failureState(result.code, result.issues);
+  }
+  revalidatePath("/platform", "layout");
+  return {
+    success: `Đã cấp vai trò ${ROLE_NAMES[role] ?? role} cho ${email}.`,
+  };
+}
+
+export async function changePlatformRole(
+  userId: string,
+  role: string,
+): Promise<FormState> {
+  const result = await authedFetch(`/platform/admins/${userId}`, {
+    method: "PATCH",
+    body: { role },
+  });
+  if (!result.ok) {
+    return failureState(result.code, result.issues);
+  }
+  revalidatePath("/platform", "layout");
+  return { success: `Đã đổi sang ${ROLE_NAMES[role] ?? role}.` };
 }
 
 export async function revokePlatformAdmin(userId: string): Promise<FormState> {
@@ -92,6 +116,6 @@ export async function revokePlatformAdmin(userId: string): Promise<FormState> {
   if (!result.ok) {
     return failureState(result.code, result.issues);
   }
-  revalidatePath("/platform/admins");
+  revalidatePath("/platform", "layout");
   return { success: "Đã thu hồi quyền quản trị." };
 }

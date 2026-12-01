@@ -80,6 +80,7 @@ export default function MessageBubble({
 
   return (
     <li
+      data-message-id={message.id}
       className={`group flex items-start gap-2 ${mine ? "flex-row-reverse" : ""} ${compact ? "mt-0.5" : "mt-3"}`}
     >
       {group && !mine ? (

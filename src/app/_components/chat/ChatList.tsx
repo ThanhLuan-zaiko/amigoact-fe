@@ -115,7 +115,10 @@ export default function ChatList({
             : "Không có cuộc trò chuyện phù hợp."}
         </p>
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+        <ul className="relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+          {/* `relative` on the scroller because rows hold absolute `sr-only` text:
+              without a positioned ancestor it resolves against the body at its
+              full-content depth, and the page itself scrolls below the messenger. */}
           {shown.map((room) => (
             <ChatListRow
               key={room.room_id}

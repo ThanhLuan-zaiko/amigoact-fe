@@ -35,6 +35,8 @@ Mọi cuộc trò chuyện nằm ở một chỗ: trang `/messages` (mục "Tin 
 - Tin của cùng người, cách nhau dưới 5 phút và không phải trả lời, được gộp: không lặp tên và ảnh.
 - Cuộn lên gần đầu tự tải trang cũ hơn bằng `before`, giữ nguyên vị trí đang đọc. Nút "Tin cũ hơn" vẫn có cho bàn phím.
 - Đang đọc ở cuối thì tin mới và ảnh tải xong giữ khung ở cuối (`ResizeObserver`). Cuộn lên xa thì hiện nút mũi tên xuống tin mới nhất.
+- Mở phòng luôn đặt khung ở tin mới nhất. Nếu phòng có tin chưa đọc lúc mở, một nhãn "Tin nhắn chưa đọc" đứng ngay trước tin chưa đọc đầu tiên (`firstUnreadId`: đếm ngược số chưa đọc từ cuối, chỉ tính tin của người khác, giống cách backend đếm). Nhãn giữ nguyên trong suốt lần mở, kể cả khi vị trí đã đọc trên máy chủ đã tiến hết.
+- Khi nhãn chưa đọc không nằm trong khung nhìn, nút tròn mũi tên lên kèm số chưa đọc hiện ở góc phải dưới (xếp trên nút xuống cuối khi cả hai cùng hiện). Bấm vào cuộn tới nhãn. Nếu tin chưa đọc đầu tiên nằm ngoài trang đã tải, nút tự nạp từng trang cũ hơn cho tới khi thấy nhãn rồi cuộn; nạp không tiến triển (lỗi mạng, hết lịch sử) thì dừng. Nút ẩn khi nhãn đang lọt vào khung nhìn và hiện lại khi cuộn ra xa. Logic nằm trong `useUnreadDivider`.
 
 ### Thao tác với tin
 
@@ -68,7 +70,8 @@ Mọi cuộc trò chuyện nằm ở một chỗ: trang `/messages` (mục "Tin 
 
 ## Chưa đọc
 
-- Phòng đang mở được đánh dấu đã đọc tới tin mới nhất (`POST /rooms/{id}/read`) mỗi khi có tin mới, và số của nó về 0. Vị trí đã đọc chỉ tiến lên (`needsReadMark`).
+- Phòng đang mở đánh dấu đã đọc theo khung nhìn: một tin chỉ được tính khi nó thật sự lọt vào màn hình (`useReadMarking`). Vị trí đã đọc tiến liên tục từ tin chưa đọc đầu tiên qua các tin đã từng hiện trong khung nhìn (`advanceReadCursor`), không bao giờ nhảy qua tin chưa thấy — nên mở phòng rồi chỉ lướt tin cuối thì các tin chưa đọc phía trên vẫn giữ trạng thái chưa đọc cho lần mở sau. Phòng không còn tin chưa đọc lúc mở thì tin nào hiện trong khung nhìn là đánh dấu tới đó. Vị trí đã đọc chỉ tiến lên (`needsReadMark`) và lời gọi máy chủ được gom nhịp 0,8 giây, chỉ gửi vị trí cuối. Số chưa đọc của phòng đang mở trên danh sách giảm dần theo những gì đã xem (`unreadAfterCursor`) và được giữ khi làm mới hộp thư vì nó mới hơn vị trí trên máy chủ.
+- Số chưa đọc được ghi lại lúc mở phòng (`unreadOpen` trong `useMessenger`) để vẽ nhãn "Tin nhắn chưa đọc" và nút cuộn; nhãn giữ nguyên trong suốt lần mở. Số trên nút cuộn là số chưa đọc thật còn lại, giảm dần khi đọc. Chỉ khi đã đọc hết (vị trí đã đọc tiến tới cuối) thì mở lại phòng không còn nhãn.
 - Tin mới của người khác ở phòng không mở cộng thêm 1 (`inboxAfterFrame`). Bộ lọc "Chưa đọc" hiện tổng số.
 
 ## Kết nối thời gian thực
@@ -106,8 +109,10 @@ Sự kiện từ socket không có cờ `mine` của cảm xúc. `keepMyReaction
 | `src/lib/chatApi.ts` | Đọc hộp thư và tin cho lần render đầu (server-only) |
 | `src/app/_actions/chat.ts` | Server Action cho hộp thư, danh bạ, tin, cảm xúc, ghim, đã đọc, tin nhắn riêng |
 | `src/app/_components/chat/Messenger.tsx` | Khung một hoặc hai cột, nối socket và polling |
-| `src/app/_components/chat/useMessenger.ts` | Hộp thư, phòng đang mở, tin đã tải, sự kiện |
+| `src/app/_components/chat/useMessenger.ts` | Hộp thư, phòng đang mở, tin đã tải, sự kiện, số chưa đọc lúc mở phòng |
 | `src/app/_components/chat/useMessageActions.ts` | Gửi, sửa, xóa, cảm xúc, ghim, tải trang cũ |
+| `src/app/_components/chat/useUnreadDivider.ts` | Nhãn "Tin nhắn chưa đọc" và nút cuộn tới nó |
+| `src/app/_components/chat/useReadMarking.ts` | Đánh dấu đã đọc theo khung nhìn (IntersectionObserver) |
 | `src/app/_components/chat/useAttachments.ts` | Tệp chờ gửi và tiến độ tải lên |
 | `src/app/_components/chat/ChatList.tsx`, `ChatListRow.tsx`, `NewChatDialog.tsx` | Cột danh sách và hộp tin nhắn mới |
 | `src/app/_components/chat/Conversation.tsx`, `MessageList.tsx`, `MessageBubble.tsx`, `ChatComposer.tsx` | Cuộc trò chuyện |

@@ -21,7 +21,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <RealtimeProvider>
       <AppHeader />
-      <div className="mx-auto flex w-full max-w-[1400px] flex-1 gap-6 p-4 pb-24 sm:p-6 md:pb-6 print:p-0">
+      {/* sm must not use the padding shorthand: it would reset pb-24 and the
+          fixed mobile navigation (visible below md) would cover the content. */}
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1 gap-6 p-4 pb-24 sm:px-6 sm:pt-6 md:pb-6 print:p-0">
         {/* Capped at the viewport height with its own scroll, so the rail
             stays put even on pages shorter than the rail itself: a sticky
             element only travels while the page body is taller than it is. */}

@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FiChevronDown, FiChevronsUp } from "react-icons/fi";
+import { FiChevronDown, FiChevronsUp, FiChevronUp } from "react-icons/fi";
 import {
+  badgeText,
   type ChatResult,
   type ChatRoom,
   continuesGroup,
@@ -13,12 +14,18 @@ import type { RoomCache } from "@/lib/chatEvents";
 import { useTimeZone } from "../TimeZoneContext";
 import { chipButton, mutedText } from "../ui";
 import MessageBubble, { type BubbleHandlers } from "./MessageBubble";
+import { useReadMarking } from "./useReadMarking";
+import { useUnreadDivider } from "./useUnreadDivider";
 
 type MessageListProps = BubbleHandlers & {
   room: ChatRoom;
   cache: RoomCache;
   viewerId: string;
+  // The unread count captured when the room opened; the divider and its button use it.
+  unreadCount: number;
   onLoadOlder: () => Promise<ChatResult> | null;
+  // A message entered the viewport, so the read position may advance up to it.
+  onAdvanceRead: (id: string) => void;
 };
 
 // Within this many pixels of the bottom, a new message scrolls the list down.
@@ -31,7 +38,9 @@ export default function MessageList({
   room,
   cache,
   viewerId,
+  unreadCount,
   onLoadOlder,
+  onAdvanceRead,
   ...handlers
 }: MessageListProps) {
   const timeZone = useTimeZone();
@@ -101,6 +110,27 @@ export default function MessageList({
     }
   }
 
+  // Called after the scroll-keeping layout effects above, so the hook reads the settled
+  // positions when it measures the divider.
+  const unread = useUnreadDivider({
+    items,
+    count: unreadCount,
+    viewerId,
+    nextBefore: cache.nextBefore,
+    loadingOlder,
+    scrollRef,
+    loadOlder,
+  });
+
+  useReadMarking({
+    items,
+    count: unreadCount,
+    chainFromId: unread.firstId,
+    scrollRef,
+    listRef,
+    onAdvanceRead,
+  });
+
   function onScroll() {
     const box = scrollRef.current;
     if (!box) {
@@ -109,6 +139,7 @@ export default function MessageList({
     const fromBottom = box.scrollHeight - box.scrollTop - box.clientHeight;
     stickRef.current = fromBottom < STICK_DISTANCE;
     setAway(fromBottom > STICK_DISTANCE * 3);
+    unread.checkVisible();
     if (box.scrollTop < OLDER_DISTANCE && cache.nextBefore) {
       loadOlder();
     }
@@ -121,10 +152,12 @@ export default function MessageList({
 
   return (
     <div className="relative min-h-0 flex-1">
+      {/* `relative` on the scroller itself, or the absolute `sr-only` text of own
+          messages resolves higher up at its full-content depth and stretches the page. */}
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="flex h-full flex-col overflow-y-auto px-2 py-3 sm:px-4"
+        className="relative flex h-full flex-col overflow-y-auto px-2 py-3 sm:px-4"
       >
         {cache.nextBefore ? (
           <button
@@ -161,6 +194,16 @@ export default function MessageList({
                       </span>
                     </li>
                   ) : null}
+                  {unread.firstId === message.id ? (
+                    <li
+                      ref={unread.dividerRef}
+                      className="my-3 flex justify-center"
+                    >
+                      <span className="rounded-full border border-sky-700 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700 dark:border-sky-400 dark:bg-sky-950/40 dark:text-sky-400">
+                        Tin nhắn chưa đọc
+                      </span>
+                    </li>
+                  ) : null}
                   <MessageBubble
                     message={message}
                     compact={
@@ -177,6 +220,27 @@ export default function MessageList({
           </ol>
         )}
       </div>
+      {unread.showJump ? (
+        <button
+          type="button"
+          onClick={unread.jump}
+          disabled={unread.seeking}
+          aria-label="Cuộn tới tin chưa đọc"
+          title="Cuộn tới tin chưa đọc"
+          aria-busy={unread.seeking}
+          className={`absolute right-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-sky-700 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:text-sky-400 ${away ? "bottom-16" : "bottom-4"}`}
+        >
+          <FiChevronUp aria-hidden="true" />
+          {room.unread > 0 ? (
+            <span
+              aria-hidden="true"
+              className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-sky-700 px-1.5 py-0.5 text-xs leading-none font-bold text-white dark:bg-sky-400 dark:text-sky-950"
+            >
+              {badgeText(room.unread)}
+            </span>
+          ) : null}
+        </button>
+      ) : null}
       {away ? (
         <button
           type="button"

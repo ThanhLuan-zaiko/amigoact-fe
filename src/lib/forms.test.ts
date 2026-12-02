@@ -3,25 +3,8 @@ import {
   describeDevice,
   failureState,
   passwordValue,
-  safeNextPath,
   textOrNull,
 } from "./forms";
-
-describe("safeNextPath", () => {
-  test("keeps a same-site path", () => {
-    expect(safeNextPath("/account/security")).toBe("/account/security");
-  });
-
-  test.each([
-    "https://evil.example",
-    "//evil.example",
-    "/\\evil.example",
-    "",
-    null,
-  ])("falls back to the home page for %p", (value) => {
-    expect(safeNextPath(value)).toBe("/");
-  });
-});
 
 describe("failureState", () => {
   test("shows a general code above the form", () => {

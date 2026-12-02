@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FiFlag } from "react-icons/fi";
+import { FiDownload, FiFlag } from "react-icons/fi";
 import { getOrgHourStats } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { activityRows, readBucket, readRange } from "@/lib/hoursStats";
 import { getOrganization } from "@/lib/organizationApi";
+import { hoursExportQuery } from "@/lib/orgExport";
 import { orgBase } from "@/lib/orgRoutes";
 import { hasPermission } from "@/lib/roles";
 import BreakdownSection from "../../../../_components/hours/BreakdownSection";
 import OrgHoursSummary from "../../../../_components/hours/OrgHoursSummary";
 import StatsFilters from "../../../../_components/hours/StatsFilters";
 import TrendSection from "../../../../_components/hours/TrendSection";
-import { mutedText } from "../../../../_components/ui";
+import { mutedText, neutralButton } from "../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Giờ tình nguyện | AmigoACT" };
 
@@ -41,9 +42,21 @@ async function OrgHoursContent({ params, searchParams }: Props) {
     );
   }
   const base = `${orgBase(organization.slug, viewer.role === "owner")}/hours`;
+  // The file covers the same days as the charts.
+  const exportQuery = hoursExportQuery(stats.start, stats.end);
   return (
     <>
-      <StatsFilters range={range} bucket={bucket} base={base} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <StatsFilters range={range} bucket={bucket} base={base} />
+        <a
+          href={`${base}/export${exportQuery.size ? `?${exportQuery}` : ""}`}
+          className={neutralButton}
+          title="Tải giờ của từng tình nguyện viên (CSV)"
+          download
+        >
+          <FiDownload aria-hidden="true" /> CSV
+        </a>
+      </div>
       <div className="grid w-full grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="xl:col-start-2 xl:row-start-1 xl:self-stretch">
           <OrgHoursSummary stats={stats} />

@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { isSerialShape, normalizeSerial } from "@/lib/certificates";
+import { lastForwardedFor } from "@/lib/forwardedFor";
 import { internalKeyHeaders } from "@/lib/internalKey";
 
 // Streams the certificate PDF from the backend, so the browser never talks to it.
@@ -15,7 +16,7 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
 
-  const forwarded = (await headers()).get("x-forwarded-for");
+  const forwarded = lastForwardedFor((await headers()).get("x-forwarded-for"));
   let upstream: Response;
   try {
     upstream = await fetch(

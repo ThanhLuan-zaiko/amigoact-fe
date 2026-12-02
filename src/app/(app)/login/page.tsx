@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
-import { safeNextPath } from "@/lib/forms";
+import { safeNextPath } from "@/lib/nextPath";
 import AuthShell from "../../_components/account/AuthShell";
 import LoginForm from "../../_components/account/LoginForm";
 

@@ -39,7 +39,7 @@ Trình duyệt -> Server Action (src/app/_actions) -> backendFetch (src/lib/back
 
 | Đường dẫn | Chức năng |
 | ---- | ---- |
-| `/login` | Đăng nhập, nhận `?next=` là đường dẫn trong trang. Không có `next` thì về trang chủ |
+| `/login` | Đăng nhập, nhận `?next=` là đường dẫn trong trang (`safeNextPath`). Không có `next` thì về trang chủ |
 | `/register` | Đăng ký tài khoản cá nhân hoặc tổ chức. Đăng ký xong về trang chủ |
 | `/forgot-password` | Yêu cầu liên kết đặt lại mật khẩu |
 | `/reset-password?token=` | Đặt lại mật khẩu |
@@ -48,6 +48,31 @@ Trình duyệt -> Server Action (src/app/_actions) -> backendFetch (src/lib/back
 | `/account/security` | Đổi mật khẩu, quản lý thiết bị. Bố cục như `/account` |
 
 Trang liên kết qua email dùng `referrer: "same-origin"` để token không lộ sang trang khác. Không dùng `no-referrer`, vì khi đó trình duyệt gửi `Origin: null` và Next.js từ chối Server Action.
+
+## Chống chuyển hướng ra ngoài
+
+`safeNextPath` (`src/lib/nextPath.ts`, mobile chép nguyên cùng test) chỉ nhận đường dẫn bắt đầu bằng một dấu `/`. Nó từ chối `//`, dấu `\`, mọi ký tự điều khiển và khoảng trắng (kể cả tab và xuống dòng, vì trình duyệt bỏ chúng khỏi địa chỉ nên `/<tab>/evil.example` sẽ thành `//evil.example`), rồi kiểm tra lại bằng `new URL` rằng đường dẫn vẫn ở trên trang này.
+
+## Địa chỉ người dùng và triển khai
+
+- Backend giới hạn đăng nhập, đăng ký, quên mật khẩu và tra chứng nhận theo địa chỉ IP. Next.js giữ nguyên `X-Forwarded-For` do trình duyệt gửi và chỉ tự điền khi header trống, nên mọi mục trừ mục cuối đều có thể bị giả.
+- `backendFetch` và route PDF chứng nhận chỉ chuyển cho backend **mục cuối** (`lastForwardedFor`, `src/lib/forwardedFor.ts`), giống gateway của mobile.
+- Vì vậy production phải đặt Next.js sau một reverse proxy ghi đè hoặc nối thêm địa chỉ thật, ví dụ nginx `proxy_set_header X-Forwarded-For $remote_addr;`. Không mở cổng của Next.js trực tiếp ra Internet. Backend chạy uvicorn với `--forwarded-allow-ips` là địa chỉ của server Next.js.
+
+## Header bảo mật
+
+`next.config.ts` gửi các header trong `src/lib/securityHeaders.ts` cho mọi đường dẫn, và tắt `X-Powered-By`:
+
+| Header | Giá trị | Chặn gì |
+| ---- | ---- | ---- |
+| `Content-Security-Policy` | `frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'` | Nhúng trang vào iframe để lừa bấm (clickjacking), chèn `<base>` hay `<object>`, form gửi sang trang khác |
+| `X-Frame-Options` | `DENY` | Như `frame-ancestors`, cho trình duyệt cũ |
+| `X-Content-Type-Options` | `nosniff` | Trình duyệt đoán sai loại tệp |
+| `Referrer-Policy` | `same-origin` | Token trong link đặt lại mật khẩu và điểm danh lộ sang trang khác |
+| `Permissions-Policy` | Tắt camera, micro, vị trí, thanh toán, USB | Web không dùng các quyền này |
+| `Strict-Transport-Security` | `max-age=31536000`, chỉ ở production | Bị hạ xuống HTTP |
+
+Chính sách không giới hạn script: Next.js chèn script nội tuyến khi stream, và dùng nonce thì mọi trang phải render theo từng request, ngược với Cache Components. React đã escape mọi nội dung, và dự án không dùng `dangerouslySetInnerHTML`.
 
 ## Đọc phiên đăng nhập
 

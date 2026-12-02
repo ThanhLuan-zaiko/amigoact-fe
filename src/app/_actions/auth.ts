@@ -7,10 +7,10 @@ import { backendFetch } from "@/lib/backend";
 import {
   failureState,
   passwordValue,
-  safeNextPath,
   textOrNull,
   textValue,
 } from "@/lib/forms";
+import { safeNextPath } from "@/lib/nextPath";
 import { FIELD_MESSAGES } from "@/lib/validation";
 
 export async function login(

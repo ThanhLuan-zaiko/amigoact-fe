@@ -28,6 +28,7 @@ Quy tắc tính giờ nằm trong trang cài đặt của tổ chức.
 - Dữ liệu từ `GET /organizations/{slug}/hours/stats` (`getOrgHourStats`). Trang và mục "Giờ" trong `OrgNav` chỉ hiện với `hasPermission(viewer, "attendance.hours")`; backend kiểm tra lại quyền. Trang nằm trong `src/lib/protectedPaths.ts`.
 - Chủ tổ chức xem ở `/organizations/<slug>/hours`, người khác ở `/org/<slug>/hours`. Link của bộ lọc dựng từ `orgBase`, nên giữ đúng địa chỉ.
 - Dùng chung với `/hours`: `StatsFilters`, `TrendSection`, `BreakdownSection`, `AttendanceRate`, `TermChips` trong `src/app/_components/hours/`.
+- Nút "CSV" cạnh bộ lọc tải giờ của từng tình nguyện viên (`GET /organizations/{slug}/hours/export`) cho đúng khoảng ngày biểu đồ đang hiện (`stats.start`, `stats.end`). Route Handler `src/app/(app)/org/[slug]/hours/export/route.ts` gọi backend qua `csvExport`, đổi tiêu đề cột bằng `HOURS_EXPORT_LABELS` và đặt tên tệp theo khoảng ngày (`hoursExportFileName`). Logic nằm trong `src/lib/orgExport.ts`.
 
 ### Biểu đồ canvas
 
@@ -56,6 +57,8 @@ Hai biểu đồ này cũng được dùng ngoài trang giờ: `/certificates` v
 Bấm vào mã QR trên thẻ phiên mở màn trình chiếu (`QrPresentButton`): mã phóng to gần hết màn hình trên nền trắng ở cả hai giao diện sáng tối, vì camera đọc màn hình sáng tốt nhất, kèm mã nhập tay in lớn để đọc to cho người không quét được. Đây là cách người đưa mã chia sẻ nhanh tại bàn điểm danh.
 
 Khi hoạt động có phiên đang mở, trang hoạt động hiện thêm khung "Điểm danh đang mở" (`AttendanceShortcut`, chỉ với ban quản trị) dẫn thẳng tới trang điểm danh, nên đường về mã QR chỉ còn hai lần bấm. Khung đọc danh sách phiên sau một `<Suspense>` riêng nên không chặn trang.
+
+Mã trong QR đổi mỗi 30 giây (backend: `qr_rotation.py`, xem `amigoact-be/docs/attendance.md`), để ảnh chụp gửi cho người vắng mặt hết hạn sau khoảng một phút rưỡi. Trang điểm danh có `QrRefresh`: nó gọi `router.refresh()` khi mã đầu tiên đổi (`qrRefreshDelay` trong `src/lib/attendance.ts`, theo `qr_rotates_at`), nên thẻ phiên và cả màn trình chiếu đang mở luôn hiện mã mới. Người quét một mã đã quá hạn nhận thông báo "Mã QR này đã đổi. Hãy quét lại mã đang hiện trên màn hình." (`checkin_qr_expired`).
 
 Địa chỉ trong mã QR lấy từ `APP_URL` nếu có, nếu không thì lấy từ request hiện tại. Khi chạy ở máy cá nhân, địa chỉ `localhost` không mở được từ điện thoại, nên hãy đặt `APP_URL` thành địa chỉ mà điện thoại truy cập được. Production phải đặt `APP_URL`.
 

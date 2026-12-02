@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FiCalendar, FiCheck, FiX } from "react-icons/fi";
+import { FiCalendar, FiCheck, FiDownload, FiX } from "react-icons/fi";
 import {
   approveRegistration,
   rejectRegistration,
@@ -24,6 +24,7 @@ import ActionButton from "../../../../../../_components/organizations/ActionButt
 import PageLinks from "../../../../../../_components/organizations/PageLinks";
 import {
   mutedText,
+  neutralButton,
   panel,
   primaryButton,
   segmentActive,
@@ -66,28 +67,38 @@ async function RegistrationList({
   // The status filter stays on the left as a list on wide screens, and the registrations sit on the right.
   return (
     <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav
-        aria-label="Lọc theo trạng thái"
-        className={`${segmentList} xl:sticky xl:top-40 xl:flex-col`}
-      >
-        <Link
-          href={base}
-          aria-current={status === "" ? "page" : undefined}
-          className={`${segmentItem} ${status === "" ? segmentActive : segmentIdle}`}
+      <div className="flex flex-col gap-2 xl:sticky xl:top-40">
+        <nav
+          aria-label="Lọc theo trạng thái"
+          className={`${segmentList} xl:flex-col`}
         >
-          Tất cả
-        </Link>
-        {FILTERS.map((filter) => (
           <Link
-            key={filter}
-            href={`${base}?status=${filter}`}
-            aria-current={status === filter ? "page" : undefined}
-            className={`${segmentItem} ${status === filter ? segmentActive : segmentIdle}`}
+            href={base}
+            aria-current={status === "" ? "page" : undefined}
+            className={`${segmentItem} ${status === "" ? segmentActive : segmentIdle}`}
           >
-            {REGISTRATION_STATUS_LABELS[filter]}
+            Tất cả
           </Link>
-        ))}
-      </nav>
+          {FILTERS.map((filter) => (
+            <Link
+              key={filter}
+              href={`${base}?status=${filter}`}
+              aria-current={status === filter ? "page" : undefined}
+              className={`${segmentItem} ${status === filter ? segmentActive : segmentIdle}`}
+            >
+              {REGISTRATION_STATUS_LABELS[filter]}
+            </Link>
+          ))}
+        </nav>
+        <a
+          href={`${base}/export`}
+          className={`${neutralButton} self-start xl:self-stretch`}
+          title="Tải mọi người đăng ký, điểm danh, giờ và chứng nhận (CSV)"
+          download
+        >
+          <FiDownload aria-hidden="true" /> CSV
+        </a>
+      </div>
       <div className="flex min-w-0 flex-col gap-4">
         {page.items.length === 0 ? (
           <EmptyState

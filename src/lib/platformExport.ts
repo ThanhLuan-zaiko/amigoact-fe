@@ -5,11 +5,13 @@ import { translateCsvHeader } from "./platformInsights";
 
 // Streams a backend CSV export to the browser with Vietnamese column names.
 // The browser never reaches the backend: this runs on the Next.js server.
+// Platform and organization exports share it; each passes its own labels.
 export async function csvExport(
   request: Request,
   backendPath: string,
   allowed: readonly string[],
   fileName: string,
+  labels?: Record<string, string>,
 ): Promise<Response> {
   const source = new URL(request.url).searchParams;
   const query = new URLSearchParams();
@@ -22,15 +24,18 @@ export async function csvExport(
     { method: "GET", raw: true },
   );
   if (!result.ok) {
-    const status =
-      result.status === 403 ? 403 : result.status === 422 ? 400 : 502;
+    const status = [401, 403, 404].includes(result.status)
+      ? result.status
+      : result.status === 422
+        ? 400
+        : 502;
     return new Response("Không xuất được dữ liệu. Hãy thử lại.", {
       status,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
   const day = new Date().toISOString().slice(0, 10);
-  return new Response(translateCsvHeader(result.data), {
+  return new Response(translateCsvHeader(result.data, labels), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${fileName}-${day}.csv"`,

@@ -13,6 +13,7 @@ import { getSessions } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import OpenSessionForm from "../../../../../../_components/attendance/OpenSessionForm";
+import QrRefresh from "../../../../../../_components/attendance/QrRefresh";
 import SessionQr from "../../../../../../_components/attendance/SessionQr";
 import EmptyState from "../../../../../../_components/EmptyState";
 import IconStat from "../../../../../../_components/IconStat";
@@ -135,6 +136,7 @@ async function AttendanceContent({
           ) : null}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
+          <QrRefresh sessions={sessions} />
           {sessions.length === 0 ? (
             <EmptyState
               title="Chưa có phiên điểm danh"

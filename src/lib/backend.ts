@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import type { ValidationIssue } from "./forms";
+import { lastForwardedFor } from "./forwardedFor";
 import { internalKeyHeaders } from "./internalKey";
 
 export type ApiResult<T> =
@@ -44,11 +45,14 @@ export async function backendFetch<T>(
   if (!form) {
     outgoing.set("Content-Type", "application/json");
   }
-  for (const name of ["user-agent", "x-forwarded-for"]) {
-    const value = incoming.get(name);
-    if (value) {
-      outgoing.set(name, value);
-    }
+  const userAgent = incoming.get("user-agent");
+  if (userAgent) {
+    outgoing.set("user-agent", userAgent);
+  }
+  // Only the address our proxy added; the rest of the header is the client's word.
+  const clientIp = lastForwardedFor(incoming.get("x-forwarded-for"));
+  if (clientIp) {
+    outgoing.set("x-forwarded-for", clientIp);
   }
   if (token) {
     outgoing.set("Authorization", `Bearer ${token}`);

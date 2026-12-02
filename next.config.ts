@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders(process.env.NODE_ENV === "production"),
+      },
+    ];
+  },
   // /explore became the home page's "Hoạt động" tab. Old links keep working;
   // their q, city and page values pass through to the new address.
   async redirects() {

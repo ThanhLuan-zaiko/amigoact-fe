@@ -10,7 +10,7 @@ Tài liệu này mô tả giao diện phần hoạt động. Quy tắc nghiệp 
 | `/activities` | "Hoạt động của tôi": hoạt động bạn đã đăng ký. Từ xl hiện hai cột | Đã đăng nhập |
 | `/org/[slug]/activities/[id]` | Chi tiết bên trái, đăng ký và nút quản lý bên phải từ xl. Ban quản trị còn thấy khung "Điểm danh đang mở" dẫn tới trang điểm danh khi có phiên đang mở. Trang này và mọi trang con của nó dùng hàng tổ chức gọn (quay lại, logo, tên) thay banner đầy đủ | Mọi người. Bản nháp chỉ ban quản trị |
 | `/org/[slug]/activities/[id]/edit` | Sửa hoạt động, form hai cột từ xl, các ca nằm bên dưới | Ban quản trị |
-| `/org/[slug]/activities/[id]/registrations` | Người đăng ký, lọc theo trạng thái (cột trái từ xl), duyệt và từ chối | Ban quản trị |
+| `/org/[slug]/activities/[id]/registrations` | Người đăng ký, lọc theo trạng thái (cột trái từ xl), duyệt và từ chối, nút "CSV" tải mọi đăng ký kèm điểm danh, giờ và chứng nhận (`.../registrations/export`, backend `GET /activities/{id}/registrations/export`, nhãn cột `REGISTRATION_EXPORT_LABELS` trong `src/lib/orgExport.ts`) | Ban quản trị |
 | `/org/[slug]/activities` | Hoạt động của tổ chức, không gồm bản nháp. Thanh công cụ giống Bảng tin: tab Tất cả / Sắp tới / Đã kết thúc / Đã hủy (`?filter=`), rồi nút Bản nháp, Thùng rác và "Tạo hoạt động" cho ban quản trị. Từ 2xl hiện ba cột | Mọi người. Nút quản lý chỉ ban quản trị thấy |
 | `/org/[slug]/activities/drafts` | Hoạt động nháp của tổ chức | Ban quản trị |
 | `/org/[slug]/activities/trash` | Bản nháp đã xóa, giữ 30 ngày. "Khôi phục" đưa về bản nháp. Chỉ chủ sở hữu thấy "Xóa vĩnh viễn", phải gõ lại tên hoạt động | Ban quản trị |

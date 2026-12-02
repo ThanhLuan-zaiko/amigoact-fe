@@ -36,6 +36,7 @@ Khu vực `/platform` dành cho đội vận hành AmigoACT. Quy tắc và API n
 ## Xuất CSV
 
 - `/platform/organizations/export` và `/platform/audit-logs/export` là Route Handler: gọi backend bằng `authedFetch(..., { raw: true })`, đổi dòng tiêu đề sang tiếng Việt bằng `translateCsvHeader` và trả file tải về. Trình duyệt không gọi backend trực tiếp.
+- `csvExport` (`src/lib/platformExport.ts`) dùng chung cho cả xuất CSV của tổ chức; mỗi nơi truyền bảng nhãn cột riêng. Lỗi 401, 403, 404 giữ nguyên mã, 422 thành 400, còn lại 502.
 
 ## Nhãn và màu
 

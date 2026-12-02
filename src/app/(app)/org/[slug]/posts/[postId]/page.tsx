@@ -12,6 +12,7 @@ import CommentSection from "../../../../../_components/posts/CommentSection";
 import OrgOtherPosts from "../../../../../_components/posts/OrgOtherPosts";
 import PostActions from "../../../../../_components/posts/PostActions";
 import PostActivityPanel from "../../../../../_components/posts/PostActivityPanel";
+import PostGoneNotice from "../../../../../_components/posts/PostGoneNotice";
 import PostSideTabs from "../../../../../_components/posts/PostSideTabs";
 import ReportButton from "../../../../../_components/ReportButton";
 import { mutedText, panel } from "../../../../../_components/ui";
@@ -49,6 +50,13 @@ async function PostContent({ params, searchParams }: Props) {
 
   return (
     <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      {/* A closed dialog takes no grid cell; signed-in readers hear a hide or delete. */}
+      {token && !draft ? (
+        <PostGoneNotice
+          postId={post.id}
+          seesHidden={Boolean(post.viewer.can_hide)}
+        />
+      ) : null}
       <PostCard
         post={post}
         linked={false}

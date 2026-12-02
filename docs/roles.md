@@ -47,4 +47,4 @@ Backend nhận mọi mã `#rrggbb`, nhưng Tailwind chỉ dựng lớp viết đ
 
 ## Trang thành viên
 
-`MemberRolePicker` là menu hộp chọn đặt toàn bộ vai trò của một thành viên (`PUT .../members/{user_id}/roles`). Chỉ hiện khi người xem giữ `roles.assign`, thành viên không phải chủ sở hữu hoặc chính mình, và mọi vai trò của họ đều `below_you`. Menu chỉ liệt kê vai trò người xem được cấp.
+`MemberRolePicker` là menu hộp chọn đặt toàn bộ vai trò của một thành viên (`PUT .../members/{user_id}/roles`). Khi bỏ chọn một vai trò người đó đang giữ, menu hiện ô "Lý do gỡ vai trò" (lý do mẫu `DEMOTE_REASONS`); backend chỉ bắt buộc khi người đó mất hết quyền, và họ thấy lý do trên trang của tổ chức rồi được đưa về trang chính của tổ chức. Chỉ hiện khi người xem giữ `roles.assign`, thành viên không phải chủ sở hữu hoặc chính mình, và mọi vai trò của họ đều `below_you`. Menu chỉ liệt kê vai trò người xem được cấp.

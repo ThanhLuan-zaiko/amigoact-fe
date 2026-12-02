@@ -8,6 +8,7 @@ import {
   REPORT_REASONS,
   type ReportTargetType,
 } from "@/lib/platformInsights";
+import DialogCloseButton from "./DialogCloseButton";
 import {
   inputField,
   mutedText,
@@ -94,9 +95,12 @@ export default function ReportButton({
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-sm backdrop:bg-slate-900/50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
       >
         <div className="flex flex-col gap-4 p-4 sm:p-6">
-          <h2 id={titleId} className={sectionTitle}>
-            Báo cáo {what}
-          </h2>
+          <div className="flex items-start gap-3">
+            <h2 id={titleId} className={`${sectionTitle} flex-1`}>
+              Báo cáo {what}
+            </h2>
+            <DialogCloseButton onClick={() => dialogRef.current?.close()} />
+          </div>
           {done ? (
             <p className="text-sm font-semibold text-green-700 dark:text-green-400">
               {done}
@@ -145,15 +149,15 @@ export default function ReportButton({
               {error}
             </p>
           ) : null}
-          <div className="flex flex-wrap justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              className={secondaryButton}
-            >
-              {done ? "Đóng" : "Hủy"}
-            </button>
-            {done ? null : (
+          {done ? null : (
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                className={secondaryButton}
+              >
+                Hủy
+              </button>
               <button
                 type="button"
                 onClick={submit}
@@ -163,8 +167,8 @@ export default function ReportButton({
                 <FiSend aria-hidden="true" />
                 {pending ? "Đang gửi…" : "Gửi báo cáo"}
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </dialog>
     </>

@@ -4,8 +4,13 @@ import Link from "next/link";
 import { FiEdit2, FiEye, FiEyeOff, FiTrash2 } from "react-icons/fi";
 import { TbPin, TbPinnedOff } from "react-icons/tb";
 import { deletePost, setHidden, setPinned } from "@/app/_actions/posts";
+import {
+  POST_DELETE_REASONS,
+  POST_HIDE_REASONS,
+} from "@/lib/moderationReasons";
 import { postPath } from "@/lib/posts";
 import ActionButton from "../organizations/ActionButton";
+import ReasonAction from "../ReasonAction";
 import type { Post } from "../types";
 import { iconButton } from "../ui";
 import ConfirmAction from "./ConfirmAction";
@@ -61,19 +66,46 @@ export default function PostActions({
           )}
         </ActionButton>
       ) : null}
-      {viewer.can_hide ? (
+      {viewer.can_hide && post.hidden ? (
         <ActionButton
-          action={setHidden.bind(null, post.slug, post.id, !post.hidden)}
-          label={post.hidden ? "Hiện lại bài" : "Ẩn khỏi bảng tin"}
+          action={setHidden.bind(null, post.slug, post.id, false)}
+          label="Hiện lại bài"
         >
-          {post.hidden ? (
-            <FiEye aria-hidden="true" />
-          ) : (
-            <FiEyeOff aria-hidden="true" />
-          )}
+          <FiEye aria-hidden="true" />
         </ActionButton>
       ) : null}
-      {viewer.can_delete ? (
+      {viewer.can_hide && !post.hidden ? (
+        <ReasonAction
+          action={setHidden.bind(null, post.slug, post.id, true)}
+          label="Ẩn khỏi bảng tin"
+          icon={<FiEyeOff aria-hidden="true" />}
+          title="Ẩn bài khỏi bảng tin?"
+          confirmLabel="Ẩn bài"
+          presets={POST_HIDE_REASONS}
+          readerHint="Ai đang đọc bài sẽ thấy lý do này."
+        >
+          <p>
+            Chỉ ban quản trị còn thấy bài. Bạn có thể hiện lại bất cứ lúc nào.
+          </p>
+        </ReasonAction>
+      ) : null}
+      {viewer.can_delete && !isDraft && !viewer.can_edit ? (
+        <ReasonAction
+          action={deletePost.bind(null, post.slug, post.id, back)}
+          label="Xóa bài"
+          icon={<FiTrash2 aria-hidden="true" />}
+          title="Chuyển bài của thành viên vào thùng rác?"
+          confirmLabel="Chuyển vào thùng rác"
+          presets={POST_DELETE_REASONS}
+          readerHint="Ai đang đọc bài sẽ thấy lý do này."
+        >
+          <p>
+            Bài sẽ ẩn khỏi bảng tin. Ban quản trị có thể khôi phục trong 30
+            ngày, sau đó bài bị xóa vĩnh viễn.
+          </p>
+        </ReasonAction>
+      ) : null}
+      {viewer.can_delete && (isDraft || viewer.can_edit) ? (
         <ConfirmAction
           action={deletePost.bind(null, post.slug, post.id, back)}
           label="Xóa bài"

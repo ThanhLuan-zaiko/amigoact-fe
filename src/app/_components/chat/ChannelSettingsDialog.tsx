@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { FiArchive, FiX } from "react-icons/fi";
+import { FiArchive } from "react-icons/fi";
 import { archiveChannel } from "@/app/_actions/chat";
 import { attempt, type ChatRoom } from "@/lib/chat";
 import ConfirmDialog from "../ConfirmDialog";
-import { dangerButton, iconButton, mutedText, sectionTitle } from "../ui";
+import DialogCloseButton from "../DialogCloseButton";
+import { dangerButton, mutedText, sectionTitle } from "../ui";
 
 type ChannelSettingsDialogProps = {
   room: ChatRoom;
@@ -51,15 +52,7 @@ export default function ChannelSettingsDialog({
     >
       <div className="flex items-center gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
         <h2 className={`${sectionTitle} flex-1`}>Kênh {room.name}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng"
-          title="Đóng"
-          className={iconButton}
-        >
-          <FiX aria-hidden="true" />
-        </button>
+        <DialogCloseButton onClick={onClose} />
       </div>
       <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4">
         {error ? (

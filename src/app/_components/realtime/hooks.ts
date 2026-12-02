@@ -61,6 +61,12 @@ export function useRealtimeTyping(): (topic: string) => void {
   return (topic) => client?.typing(topic);
 }
 
+// Closes the socket for good, when the viewer's session has ended.
+export function useRealtimeEnd(): () => void {
+  const client = useContext(RealtimeContext);
+  return () => client?.end();
+}
+
 // Called after every (re)connect, with first true for the first one since the page loaded.
 export function useRealtimeOpen(handler: (first: boolean) => void): void {
   const client = useContext(RealtimeContext);

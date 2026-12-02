@@ -48,7 +48,9 @@ Các trang nằm trong `src/app/(app)/org/[slug]/posts/`.
 
 ## Ẩn bài
 
-- Ban quản trị thấy nút con mắt gạch (`can_hide`) trên thẻ bài và trang chi tiết. Bấm để ẩn bài khỏi bảng tin, bấm lại để hiện. Không cần xác nhận vì làm lại được ngay.
+- Ban quản trị thấy nút con mắt gạch (`can_hide`) trên thẻ bài và trang chi tiết. Ẩn bài mở hộp thoại hỏi lý do (`ReasonAction` với lý do mẫu `POST_HIDE_REASONS` trong `src/lib/moderationReasons.ts`, tối thiểu 5 ký tự). Hiện lại thì bấm một lần, không hỏi.
+- Quản trị viên xóa bài của người khác cũng phải nhập lý do (`POST_DELETE_REASONS`); tác giả tự xóa bài mình hoặc bản nháp thì chỉ xác nhận như cũ.
+- Ai đang mở trang bài (đã đăng nhập) nghe topic `post:<id>` qua `PostGoneNotice`. Khi bài bị ẩn hoặc xóa, hộp thoại đếm ngược hiện lý do rồi đưa về danh sách bài của tổ chức (`postListPath` trong `src/lib/postModeration.ts`). Ban quản trị vẫn thấy bài ẩn nên ở lại; người vừa ẩn hoặc xóa không nhận sự kiện.
 - Bài ẩn chỉ ban quản trị thấy, có nhãn vàng "Đã ẩn" ở đầu thẻ. Người khác không thấy bài và mở link nhận 404.
 - Action là `setHidden` trong `src/app/_actions/posts.ts`. Chi tiết quy tắc ở `docs/posts.md` của backend.
 

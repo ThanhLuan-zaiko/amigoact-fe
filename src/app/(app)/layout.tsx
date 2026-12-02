@@ -2,8 +2,11 @@ import { type ReactNode, Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { getPlatformAccess, getPlatformStats } from "@/lib/platformAdmin";
 import AppHeader from "../_components/AppHeader";
+import AccountLockNotice from "../_components/account/AccountLockNotice";
 import NavChatBadge from "../_components/chat/NavChatBadge";
 import MobileNav from "../_components/MobileNav";
+import OrgModerationNotice from "../_components/organizations/OrgModerationNotice";
+import PlatformRevokedNotice from "../_components/PlatformRevokedNotice";
 import RealtimeProvider from "../_components/realtime/RealtimeProvider";
 import SideNav from "../_components/SideNav";
 import TimeZoneCheck from "../_components/TimeZoneCheck";
@@ -25,6 +28,19 @@ async function SideNavigation() {
       }
     />
   );
+}
+
+// Only signed-in viewers listen for decisions taken about them (a locked account, a change
+// to their organization or role, a revoked platform role), so guests never fetch a ticket.
+async function PlatformNotices() {
+  const user = await getCurrentUser();
+  return user ? (
+    <>
+      <AccountLockNotice />
+      <OrgModerationNotice />
+      <PlatformRevokedNotice />
+    </>
+  ) : null;
 }
 
 // Shell for every page: header, side navigation and mobile navigation.
@@ -55,6 +71,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <Suspense fallback={null}>
         <TimeZoneCheck />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PlatformNotices />
       </Suspense>
     </RealtimeProvider>
   );

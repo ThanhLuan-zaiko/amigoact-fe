@@ -14,8 +14,10 @@ import {
   revokePlatformAdmin,
 } from "@/app/_actions/platformAdmin";
 import ConfirmDialog from "@/app/_components/ConfirmDialog";
+import ReasonPicker from "@/app/_components/ReasonPicker";
 import { inputField, neutralButton, primaryButton } from "@/app/_components/ui";
 import type { FormState } from "@/lib/account";
+import { PLATFORM_REVOKE_REASONS, reasonReady } from "@/lib/moderationReasons";
 import { EXPIRY_CHOICES } from "@/lib/platformInsights";
 import { PLATFORM_ROLE_LABELS } from "@/lib/platformView";
 
@@ -92,6 +94,7 @@ export function AdminRowActions({
   const other =
     role === "platform_admin" ? "platform_moderator" : "platform_admin";
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -151,11 +154,19 @@ export function AdminRowActions({
         confirmLabel={pending ? "Đang thu hồi…" : "Thu hồi"}
         confirmIcon={<FiX />}
         pending={pending}
+        confirmDisabled={!reasonReady(reason)}
         error={error}
-        onConfirm={() => run(() => revokePlatformAdmin(userId))}
+        onConfirm={() => run(() => revokePlatformAdmin(userId, reason))}
         onClose={close}
       >
         {name} sẽ mất mọi quyền nền tảng ngay lập tức.
+        <ReasonPicker
+          value={reason}
+          onChange={setReason}
+          presets={PLATFORM_REVOKE_REASONS}
+          readerHint="Người bị thu hồi sẽ thấy lý do này, nhật ký cũng lưu lại."
+          tone="violet"
+        />
       </ConfirmDialog>
     </div>
   );

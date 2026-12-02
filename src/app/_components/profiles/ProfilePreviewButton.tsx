@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { FiArrowRight, FiX } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import { getProfilePreview } from "@/app/_actions/profiles";
 import {
   type PublicProfile,
   profilePath,
   toPublicProfile,
 } from "@/lib/profiles";
+import DialogCloseButton from "../DialogCloseButton";
 import { mutedText, secondaryButton, sectionTitle } from "../ui";
 import {
   HiddenProfileNotice,
@@ -105,14 +106,7 @@ export default function ProfilePreviewButton({
             <h2 id={titleId} className={sectionTitle}>
               Hồ sơ tình nguyện viên
             </h2>
-            <button
-              type="button"
-              aria-label="Đóng"
-              onClick={() => setOpen(false)}
-              className="text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-            >
-              <FiX aria-hidden="true" className="h-5 w-5" />
-            </button>
+            <DialogCloseButton onClick={() => setOpen(false)} />
           </div>
           {state.phase === "loading" || state.phase === "idle" ? (
             <p className={mutedText}>Đang tải…</p>

@@ -56,6 +56,10 @@ useTopics([roomTopic(roomId)], ({ kind, data }) => { ... });
 | Chỗ | Topic | Sự kiện |
 | ---- | ---- | ---- |
 | Chuông thông báo | `ME` | `notification.created`, `.read`, `.read_all`, `.deleted` |
+| Tài khoản bị khóa (`AccountLockNotice`, trong layout `(app)`, chỉ khi đã đăng nhập) | `ME` | `account.suspended`: đóng socket hẳn (`client.end()`, để các `revoked` theo sau không tải lại trang đã mất phiên), hiện hộp thoại `CountdownNotice` với lý do và đếm ngược 5 giây; nút "Đóng" hoặc Esc đăng xuất ngay, vì phiên đã bị thu hồi (`LOCK_NOTICE_SECONDS` trong `src/lib/accountLock.ts`), rồi `endLockedSession` xóa cookie và trang tải lại hẳn `/login` (một client realtime mới cho người đăng nhập sau) |
+| Thay đổi về tổ chức của người xem (`OrgModerationNotice`, cạnh `AccountLockNotice`) | `ME` | `organization.suspended`, `organization.hidden`, `organization.removed`, `organization.demoted`: chỉ khi người xem đang ở trang của đúng tổ chức đó (`isOrgPage` trong `src/lib/orgModeration.ts`, cả hai địa chỉ), hiện hộp thoại đếm ngược (`CountdownNotice`) với lý do. Hết giờ hoặc bấm X/Esc thì đi theo `orgModerationExit`: đình chỉ và bị xóa ra khỏi tổ chức (chủ tổ chức về `/organizations`, người khác về `/`), bị hạ quyền về trang chính của tổ chức, bị ẩn thì ở lại. Quyết định nặng hơn thay hộp thoại đang mở (`replacesNotice`) |
+| Mất vai trò nền tảng (`PlatformRevokedNotice`, cạnh `AccountLockNotice`) | `ME` | `platform.revoked`: chỉ khi đang ở `/platform` (`isPlatformPage` trong `src/lib/platformRevoke.ts`), hiện lý do rồi về `/` và tải lại điều hướng |
+| Bài viết bị ẩn hoặc xóa (`PostGoneNotice`, trên trang bài) | `post:<id>` | `post.hidden`, `post.deleted`: hiện lý do rồi về danh sách bài (`src/lib/postModeration.ts`). Ban quản trị ở lại khi bài chỉ bị ẩn |
 | Chat | `room:<id>` cho mỗi phòng, `org:<id>` và `ME` | Tin nhắn; `rooms.changed` tải lại danh sách phòng |
 | Badge "Tin nhắn" (`ChatBadgeSource`) | Như chat: `room:<id>` mọi phòng, `org:<id>` và `ME` | `message.created` cộng số chưa đọc; `rooms.changed`, `resync`, `revoked` tải lại hộp thư |
 | Trang duyệt yêu cầu | `org-managers:<id>` | `applications.changed` |

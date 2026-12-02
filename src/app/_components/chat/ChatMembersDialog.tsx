@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiX } from "react-icons/fi";
 import type { ChatResult, ChatRoom } from "@/lib/chat";
 import { orgTopic } from "@/lib/realtime";
+import DialogCloseButton from "../DialogCloseButton";
 import { useTopics } from "../realtime/hooks";
-import { iconButton, sectionTitle } from "../ui";
+import { sectionTitle } from "../ui";
 import ChannelMembersTab from "./ChannelMembersTab";
 import OrgMembersTab from "./OrgMembersTab";
 
@@ -62,15 +62,7 @@ export default function ChatMembersDialog({
     >
       <div className="flex items-center gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
         <h2 className={`${sectionTitle} flex-1`}>Thành viên</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng"
-          title="Đóng"
-          className={iconButton}
-        >
-          <FiX aria-hidden="true" />
-        </button>
+        <DialogCloseButton onClick={onClose} />
       </div>
       {channelTab ? (
         <div

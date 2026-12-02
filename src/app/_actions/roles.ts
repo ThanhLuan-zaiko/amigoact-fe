@@ -5,6 +5,7 @@ import type { FormState } from "@/lib/account";
 import { authedFetch } from "@/lib/auth";
 import type { ApiResult } from "@/lib/backend";
 import { failureState, textValue } from "@/lib/forms";
+import { reasonOrUndefined } from "@/lib/moderationReasons";
 
 // The form inputs have their own names, so a backend error lands on the right input.
 const FORM_FIELDS: Record<string, string> = {
@@ -102,10 +103,15 @@ export async function setMemberRoles(
   const roleIds = formData
     .getAll("member_roles")
     .filter((value): value is string => typeof value === "string");
+  // Needed when the member loses every permission; they read it at once.
+  const reason = reasonOrUndefined(textValue(formData, "reason"));
   return finish(
     await authedFetch(
       `/organizations/${encodeURIComponent(slug)}/members/${encodeURIComponent(userId)}/roles`,
-      { method: "PUT", body: { role_ids: roleIds } },
+      {
+        method: "PUT",
+        body: { role_ids: roleIds, ...(reason ? { reason } : {}) },
+      },
     ),
   );
 }

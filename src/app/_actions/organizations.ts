@@ -225,11 +225,16 @@ export async function rejectApplication(
   return finish(await authedFetch(`${applicationPath(slug, userId)}/reject`));
 }
 
+// The removed member reads the reason on the organization's open pages.
 export async function removeMember(
   slug: string,
   userId: string,
+  reason: string,
 ): Promise<FormState> {
   return finish(
-    await authedFetch(memberPath(slug, userId), { method: "DELETE" }),
+    await authedFetch(memberPath(slug, userId), {
+      method: "DELETE",
+      body: { reason: reason.trim() },
+    }),
   );
 }

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { FiBriefcase, FiCompass, FiSearch, FiUser } from "react-icons/fi";
 import { searchPlatform } from "@/app/_actions/platformExtra";
+import DialogCloseButton from "@/app/_components/DialogCloseButton";
 import { visiblePlatformNavItems } from "@/app/_components/platformNavigation";
 import { inputField, mutedText, neutralButton } from "@/app/_components/ui";
 import type { SearchResult } from "@/lib/platformData";
@@ -147,16 +148,19 @@ export default function PlatformSearch({
           <h2 id={titleId} className="sr-only">
             Tìm nhanh trong khu quản trị
           </h2>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.currentTarget.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Tên tổ chức, email, hoặc tên trang"
-            aria-label="Tìm nhanh"
-            aria-controls={`${titleId}-list`}
-            className={inputField}
-          />
+          <div className="flex items-center gap-2">
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.currentTarget.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Tên tổ chức, email, hoặc tên trang"
+              aria-label="Tìm nhanh"
+              aria-controls={`${titleId}-list`}
+              className={`${inputField} min-w-0 flex-1`}
+            />
+            <DialogCloseButton onClick={() => dialogRef.current?.close()} />
+          </div>
           <ul
             id={`${titleId}-list`}
             className="flex max-h-[50vh] flex-col overflow-y-auto"

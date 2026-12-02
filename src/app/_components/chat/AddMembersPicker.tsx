@@ -1,17 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { FiX } from "react-icons/fi";
 import { addChannelMembers, loadContacts } from "@/app/_actions/chat";
 import { attempt, type ChatContact, type ChatRoom } from "@/lib/chat";
 import { foldText } from "@/lib/messenger";
-import {
-  iconButton,
-  inputField,
-  mutedText,
-  secondaryButton,
-  sectionTitle,
-} from "../ui";
+import DialogCloseButton from "../DialogCloseButton";
+import { inputField, mutedText, secondaryButton, sectionTitle } from "../ui";
 import ChatAvatar from "./ChatAvatar";
 
 type AddMembersPickerProps = {
@@ -89,15 +83,7 @@ export default function AddMembersPicker({
     >
       <div className="flex items-center gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
         <h2 className={`${sectionTitle} flex-1`}>Thêm người</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng"
-          title="Đóng"
-          className={iconButton}
-        >
-          <FiX aria-hidden="true" />
-        </button>
+        <DialogCloseButton onClick={onClose} />
       </div>
       <div className="flex min-h-0 flex-col gap-2 p-4">
         <input

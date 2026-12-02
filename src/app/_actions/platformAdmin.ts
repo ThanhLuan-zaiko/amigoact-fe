@@ -111,9 +111,14 @@ export async function changePlatformRole(
   return { success: `Đã đổi sang ${ROLE_NAMES[role] ?? role}.` };
 }
 
-export async function revokePlatformAdmin(userId: string): Promise<FormState> {
+// The person reads the reason on an open platform page, and the audit log keeps it.
+export async function revokePlatformAdmin(
+  userId: string,
+  reason: string,
+): Promise<FormState> {
   const result = await authedFetch(`/platform/admins/${userId}`, {
     method: "DELETE",
+    body: { reason: reason.trim() },
   });
   if (!result.ok) {
     return failureState(result.code, result.issues);

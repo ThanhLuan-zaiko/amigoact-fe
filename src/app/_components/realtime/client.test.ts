@@ -163,4 +163,19 @@ describe("RealtimeClient", () => {
     expect(FakeSocket.last).toBeNull();
     client.stop();
   });
+
+  test("after end it closes and never opens again", async () => {
+    const client = new RealtimeClient(ticket);
+    client.listen("me", () => {});
+    const socket = await connected();
+
+    client.end();
+    expect(socket.readyState).toBe(3);
+    expect(client.getStatus()).toBe("idle");
+
+    FakeSocket.last = null;
+    client.listen("org:a", () => {});
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(FakeSocket.last).toBeNull();
+  });
 });

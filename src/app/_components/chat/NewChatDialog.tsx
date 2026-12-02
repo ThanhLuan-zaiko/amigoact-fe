@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { FiSearch, FiX } from "react-icons/fi";
+import { FiSearch } from "react-icons/fi";
 import { loadContacts } from "@/app/_actions/chat";
 import { attempt, type ChatContact, type ChatResult } from "@/lib/chat";
 import { foldText } from "@/lib/messenger";
-import { iconButton, inputField, mutedText, sectionTitle } from "../ui";
+import DialogCloseButton from "../DialogCloseButton";
+import { inputField, mutedText, sectionTitle } from "../ui";
 import ChatAvatar from "./ChatAvatar";
 
 type NewChatDialogProps = {
@@ -71,15 +72,7 @@ export default function NewChatDialog({ onClose, onPick }: NewChatDialogProps) {
     >
       <div className="flex items-center gap-2 border-b border-slate-200 p-4 dark:border-slate-800">
         <h2 className={`${sectionTitle} flex-1`}>Tin nhắn mới</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng"
-          title="Đóng"
-          className={iconButton}
-        >
-          <FiX aria-hidden="true" />
-        </button>
+        <DialogCloseButton onClick={onClose} />
       </div>
       <div className="relative p-4 pb-2">
         <FiSearch

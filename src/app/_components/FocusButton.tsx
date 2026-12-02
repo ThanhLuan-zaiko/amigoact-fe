@@ -12,6 +12,7 @@ import {
 } from "@/lib/focus";
 import { sizedSrc } from "@/lib/pictureSizes";
 import { type FocusResult, setMediaFocus } from "../_actions/media";
+import DialogCloseButton from "./DialogCloseButton";
 import {
   iconButton,
   mutedText,
@@ -120,13 +121,16 @@ export default function FocusButton({
         className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-sm backdrop:bg-slate-900/50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
       >
         <div className="flex flex-col gap-4 p-4 sm:p-6">
-          <h2
-            id={titleId}
-            className={`${sectionTitle} flex items-center gap-2`}
-          >
-            <FiCrosshair aria-hidden="true" />
-            Điểm lấy nét
-          </h2>
+          <div className="flex items-start gap-3">
+            <h2
+              id={titleId}
+              className={`${sectionTitle} flex flex-1 items-center gap-2`}
+            >
+              <FiCrosshair aria-hidden="true" />
+              Điểm lấy nét
+            </h2>
+            <DialogCloseButton onClick={() => setOpen(false)} />
+          </div>
           <p className={mutedText}>
             Chạm vào phần quan trọng nhất của ảnh. Khi ảnh bị cắt cho vừa khung,
             phần này luôn được giữ lại.

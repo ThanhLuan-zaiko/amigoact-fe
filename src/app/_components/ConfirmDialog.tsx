@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import DialogCloseButton from "./DialogCloseButton";
 import { dangerButton, mutedText, secondaryButton, sectionTitle } from "./ui";
 
 type ConfirmDialogProps = {
@@ -54,9 +55,12 @@ export default function ConfirmDialog({
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-slate-200 bg-white p-0 text-slate-900 shadow-sm backdrop:bg-slate-900/50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
     >
       <div className="flex flex-col gap-4 p-4 sm:p-6">
-        <h2 id={titleId} className={sectionTitle}>
-          {title}
-        </h2>
+        <div className="flex items-start gap-3">
+          <h2 id={titleId} className={`${sectionTitle} flex-1`}>
+            {title}
+          </h2>
+          <DialogCloseButton onClick={onClose} />
+        </div>
         <div className={`${mutedText} flex flex-col gap-2`}>{children}</div>
         {error ? (
           <p className="text-sm font-semibold text-red-700 dark:text-red-400">

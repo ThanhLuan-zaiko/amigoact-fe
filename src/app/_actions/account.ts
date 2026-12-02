@@ -107,3 +107,10 @@ export async function logoutAll(): Promise<void> {
   await clearTokens();
   redirect("/login");
 }
+
+// The account was locked: the backend already ended every session, so only the
+// cookies are left to clear. The caller then loads /login in full, which also
+// starts a fresh realtime client for whoever signs in next.
+export async function endLockedSession(): Promise<void> {
+  await clearTokens();
+}

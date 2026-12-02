@@ -2,10 +2,11 @@
 
 import { FiUserX } from "react-icons/fi";
 import { removeMember } from "@/app/_actions/organizations";
+import { MEMBER_REMOVE_REASONS } from "@/lib/moderationReasons";
 import type { MemberInfo, ViewerMembership } from "@/lib/organizations";
 import { memberActionRights, type RoleList } from "@/lib/roles";
+import ReasonAction from "../ReasonAction";
 import MemberRolePicker from "../roles/MemberRolePicker";
-import ActionButton from "./ActionButton";
 
 // What the viewer may do to one member: assign roles and remove them from the
 // organization, gated by memberActionRights. Shared by the members page and
@@ -41,13 +42,17 @@ export default function MemberActions({
         />
       ) : null}
       {canRemove ? (
-        <ActionButton
+        <ReasonAction
           action={removeMember.bind(null, slug, member.user_id)}
           label="Xóa khỏi tổ chức"
-          confirmLabel="Xóa khỏi tổ chức?"
+          icon={<FiUserX aria-hidden="true" />}
+          title={`Xóa ${member.full_name} khỏi tổ chức?`}
+          confirmLabel="Xóa khỏi tổ chức"
+          presets={MEMBER_REMOVE_REASONS}
+          readerHint="Người bị xóa sẽ thấy lý do này."
         >
-          <FiUserX aria-hidden="true" />
-        </ActionButton>
+          <p>Người này mất quyền thành viên và mọi vai trò ngay lập tức.</p>
+        </ReasonAction>
       ) : null}
     </div>
   );

@@ -6,6 +6,7 @@ import type { FormState } from "@/lib/account";
 import { authedFetch } from "@/lib/auth";
 import type { ApiResult } from "@/lib/backend";
 import { failureState, textValue } from "@/lib/forms";
+import { reasonOrUndefined } from "@/lib/moderationReasons";
 import { getFeed } from "@/lib/postApi";
 import { parseTags, postPath, renameIssueField } from "@/lib/posts";
 
@@ -113,13 +114,17 @@ export async function publishDraft(
 }
 
 // A draft is removed for good. A published post goes to the trash of its organization.
+// A moderator deleting someone else's post sends a reason; open pages of it show it.
 export async function deletePost(
   slug: string,
   postId: string,
   next: string,
+  reason?: string,
 ): Promise<FormState> {
+  const sent = reasonOrUndefined(reason);
   const result = await authedFetch(`/posts/${encodeURIComponent(postId)}`, {
     method: "DELETE",
+    ...(sent ? { body: { reason: sent } } : {}),
   });
   if (!result.ok) {
     return failureState(result.code, result.issues);
@@ -144,14 +149,17 @@ export async function setPinned(
   return { success: pinned ? "Đã ghim bài." : "Đã bỏ ghim." };
 }
 
+// Hiding needs a reason (open pages of the post show it); bringing it back does not.
 export async function setHidden(
   slug: string,
   postId: string,
   hidden: boolean,
+  reason?: string,
 ): Promise<FormState> {
   const verb = hidden ? "hide" : "unhide";
   const result = await authedFetch(
     `/posts/${encodeURIComponent(postId)}/${verb}`,
+    hidden ? { body: { reason: reasonOrUndefined(reason) } } : undefined,
   );
   if (!result.ok) {
     return failureState(result.code, result.issues);

@@ -28,6 +28,8 @@ export class RealtimeClient {
   private socket: WebSocket | null = null;
   private status: RealtimeStatus = "idle";
   private started = false;
+  // Set once the session is over; the socket never opens again in this page.
+  private ended = false;
   private connecting = false;
   private opens = 0;
   private attempt = 0;
@@ -77,7 +79,7 @@ export class RealtimeClient {
   }
 
   start(): void {
-    if (this.started || typeof window === "undefined") {
+    if (this.started || this.ended || typeof window === "undefined") {
       return;
     }
     this.started = true;
@@ -96,6 +98,13 @@ export class RealtimeClient {
     this.socket?.close(1000);
     this.socket = null;
     this.setStatus("idle");
+  }
+
+  // The account was locked: close for good, so the revokes that follow cannot reload pages
+  // whose session is gone. Frames already on the wire are dropped by the browser.
+  end(): void {
+    this.ended = true;
+    this.stop();
   }
 
   private setStatus(status: RealtimeStatus): void {

@@ -19,7 +19,7 @@ import {
 import { useTimeZone } from "../TimeZoneContext";
 
 function iconFor(type: string): IconType {
-  if (type === "membership_requested") {
+  if (type === "membership_requested" || type === "member_joined") {
     return FiUserPlus;
   }
   if (type === "member_left") {

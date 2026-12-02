@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FiArrowLeft } from "react-icons/fi";
+import { MY_ORGANIZATION_EVENTS } from "@/lib/liveEvents";
 import { getDeletedOrganizations } from "@/lib/organizationApi";
+import { ME } from "@/lib/realtime";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import DeletedOrganizations from "../../_components/organizations/DeletedOrganizations";
+import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import { mutedText, neutralButton } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Tổ chức đã xóa | AmigoACT" };
@@ -33,6 +36,7 @@ export default function TrashPage() {
         </Link>
       </div>
       <h1 className="text-2xl font-extrabold tracking-tight">Tổ chức đã xóa</h1>
+      <LiveRefresh topic={ME} types={MY_ORGANIZATION_EVENTS} />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <TrashContent />
       </Suspense>

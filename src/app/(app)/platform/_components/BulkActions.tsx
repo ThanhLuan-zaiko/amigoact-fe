@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { FiCheckSquare, FiLayers } from "react-icons/fi";
+import { FiCheckSquare, FiLayers, FiSliders } from "react-icons/fi";
 import { type BulkState, bulkModerate } from "@/app/_actions/platformExtra";
 import ConfirmDialog from "@/app/_components/ConfirmDialog";
-import {
-  inputField,
-  mutedText,
-  neutralButton,
-  panel,
-} from "@/app/_components/ui";
+import SelectMenu from "@/app/_components/SelectMenu";
+import { inputField, mutedText, neutralButton } from "@/app/_components/ui";
 import {
   BULK_ACTIONS,
   HIDE_REASONS,
@@ -103,7 +99,9 @@ export default function BulkActions({
         setResult(undefined);
         setOpen(true);
       }}
-      className={`${panel} flex flex-col gap-3 p-3 sm:flex-row sm:flex-wrap sm:items-center`}
+      // Opaque, so rows scrolling underneath do not show through (the plain panel is
+      // translucent in dark mode). It stays under the header while the table scrolls.
+      className="sticky top-16 z-[8] flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:flex-wrap sm:items-center dark:border-slate-800 dark:bg-slate-900"
     >
       <button type="button" onClick={toggleAll} className={neutralButton}>
         <FiCheckSquare aria-hidden="true" />
@@ -113,18 +111,18 @@ export default function BulkActions({
         Đã chọn {selected.length}
         {selected.length > MAX_BULK ? ` (tối đa ${MAX_BULK} mỗi lần)` : ""}
       </span>
-      <select
+      <SelectMenu
+        label="Thao tác hàng loạt"
+        hideLabel
+        icon={<FiSliders />}
         value={action}
-        onChange={(event) => setAction(event.currentTarget.value)}
-        aria-label="Thao tác hàng loạt"
-        className={`${inputField} sm:w-56`}
-      >
-        {actions.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.label}
-          </option>
-        ))}
-      </select>
+        onChange={setAction}
+        options={actions.map((item) => ({
+          value: item.value,
+          label: item.label,
+        }))}
+        className="sm:w-60"
+      />
       <button
         type="submit"
         disabled={selected.length === 0 || selected.length > MAX_BULK}

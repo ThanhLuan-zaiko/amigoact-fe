@@ -20,6 +20,7 @@ import { ME } from "@/lib/realtime";
 import { useRealtimeOpen, useTopics } from "../realtime/hooks";
 import { iconButton } from "../ui";
 import NotificationPanel from "./NotificationPanel";
+import NotificationToast from "./NotificationToast";
 
 type BellProps = {
   initialUnread: number;
@@ -41,6 +42,8 @@ export default function NotificationBell({ initialUnread }: BellProps) {
   const [loading, setLoading] = useState(false);
   const [ringing, setRinging] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [toast, setToast] = useState<NotificationItem | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
   const ref = useRef<HTMLDivElement>(null);
   const ringTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -85,6 +88,7 @@ export default function NotificationBell({ initialUnread }: BellProps) {
         setAnnouncement(
           `Thông báo mới: ${describeNotification(frame.item).text}`,
         );
+        setToast(frame.item);
         setRinging(true);
         clearTimeout(ringTimer.current);
         ringTimer.current = setTimeout(() => setRinging(false), RING_MS);
@@ -150,6 +154,7 @@ export default function NotificationBell({ initialUnread }: BellProps) {
       markNotificationRead(item.id).catch(() => {});
     }
     setOpen(false);
+    setToast(null);
     if (href) {
       router.push(href);
     }
@@ -203,6 +208,14 @@ export default function NotificationBell({ initialUnread }: BellProps) {
           onChoose={choose}
           onReadAll={readAll}
           onClose={() => setOpen(false)}
+        />
+      ) : null}
+      {toast && !open ? (
+        <NotificationToast
+          key={toast.id}
+          item={toast}
+          onOpen={choose}
+          onClose={closeToast}
         />
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FiDownload, FiFilter, FiX } from "react-icons/fi";
+import SelectMenu from "@/app/_components/SelectMenu";
 import {
   inputField,
   mutedText,
@@ -36,7 +37,7 @@ export default function AuditFilters({
     <div className="flex flex-col gap-3">
       <form
         action={BASE}
-        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto_auto]"
+        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_11rem_auto_auto]"
       >
         {["org_id", "actor_id"].map((key) =>
           params.get(key) ? (
@@ -48,19 +49,20 @@ export default function AuditFilters({
             />
           ) : null,
         )}
-        <select
+        <SelectMenu
           name="action"
-          aria-label="Loại thao tác"
+          label="Loại thao tác"
+          hideLabel
           defaultValue={params.get("action") ?? ""}
-          className={`${inputField} sm:col-span-2 lg:col-span-1`}
-        >
-          <option value="">Mọi thao tác</option>
-          {AUDIT_ACTIONS.map((action) => (
-            <option key={action} value={action}>
-              {auditActionLabel(action)}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: "Mọi thao tác" },
+            ...AUDIT_ACTIONS.map((action) => ({
+              value: action,
+              label: auditActionLabel(action),
+            })),
+          ]}
+          className="sm:col-span-2 lg:col-span-1"
+        />
         <input
           type="date"
           name="from"
@@ -77,16 +79,17 @@ export default function AuditFilters({
           defaultValue={params.get("to") ?? ""}
           className={inputField}
         />
-        <select
+        <SelectMenu
           name="result"
-          aria-label="Kết quả"
+          label="Kết quả"
+          hideLabel
           defaultValue={params.get("result") ?? ""}
-          className={inputField}
-        >
-          <option value="">Mọi kết quả</option>
-          <option value="allowed">Thành công</option>
-          <option value="denied">Bị từ chối quyền</option>
-        </select>
+          options={[
+            { value: "", label: "Mọi kết quả" },
+            { value: "allowed", label: "Thành công" },
+            { value: "denied", label: "Bị từ chối quyền" },
+          ]}
+        />
         <button type="submit" className={primaryButton}>
           <FiFilter aria-hidden="true" /> Lọc
         </button>

@@ -15,12 +15,15 @@ import { getMyCertificates } from "@/lib/certificateApi";
 import { certificateSeries } from "@/lib/certificateSeries";
 import { CERTIFICATE_STATUS_LABELS } from "@/lib/certificates";
 import { periodLabel, periodTitle } from "@/lib/hoursStats";
+import { MY_CERTIFICATE_EVENTS } from "@/lib/liveEvents";
 import { formatDate } from "@/lib/organizations";
+import { ME } from "@/lib/realtime";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import ColumnChart from "../../_components/charts/ColumnChart";
 import EmptyState from "../../_components/EmptyState";
 import IconStat from "../../_components/IconStat";
 import PageHeader from "../../_components/PageHeader";
+import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import {
   iconButton,
   mutedText,
@@ -132,6 +135,7 @@ export default function MyCertificatesPage() {
         icon={FiAward}
         tone="amber"
       />
+      <LiveRefresh topic={ME} types={MY_CERTIFICATE_EVENTS} />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <MyCertificatesContent />
       </Suspense>

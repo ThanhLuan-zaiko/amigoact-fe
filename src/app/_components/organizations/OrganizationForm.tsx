@@ -7,6 +7,7 @@ import {
   ORG_TYPE_LABELS,
   type OrganizationDetail,
 } from "@/lib/organizations";
+import { optionsFrom } from "@/lib/selectMenu";
 import {
   FormMessage,
   FormSection,
@@ -16,7 +17,7 @@ import {
 } from "../account/FormParts";
 import { RequiredLegend } from "../account/RequiredMarks";
 import { useAccountForm } from "../account/useAccountForm";
-import SelectMenu, { optionsFrom } from "../SelectMenu";
+import SelectMenu from "../SelectMenu";
 import { fieldLabel, mutedText, panel } from "../ui";
 import CreateGalleryField from "./CreateGalleryField";
 import OrganizationLegalFields from "./OrganizationLegalFields";

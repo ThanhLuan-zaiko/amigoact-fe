@@ -9,7 +9,9 @@ import {
   type InboxFilter,
   totalUnread,
 } from "@/lib/messenger";
+import type { SelectOption } from "@/lib/selectMenu";
 import { type TypingMap, typingText } from "@/lib/typing";
+import SelectMenu from "../SelectMenu";
 import {
   iconButton,
   inputField,
@@ -32,6 +34,24 @@ type ChatListProps = {
   onOpenDm: (slug: string, userId: string) => Promise<ChatResult>;
   onCreatedChannel: (roomId: string) => void;
 };
+
+// "Mọi tổ chức", then the organizations the viewer owns and the ones joined, each under a heading.
+function orgOptions(orgs: ChatOrgAccess[]): SelectOption[] {
+  const entry = (org: ChatOrgAccess, group: string) => ({
+    value: org.id,
+    label: org.name,
+    group,
+  });
+  return [
+    { value: "", label: "Mọi tổ chức" },
+    ...orgs
+      .filter((org) => org.viewer_is_owner)
+      .map((org) => entry(org, "Tổ chức của tôi")),
+    ...orgs
+      .filter((org) => !org.viewer_is_owner)
+      .map((org) => entry(org, "Đã tham gia")),
+  ];
+}
 
 // The left column: search, filters, and every conversation, newest activity first.
 export default function ChatList({
@@ -115,36 +135,15 @@ export default function ChatList({
           ) : null}
         </div>
         {orgs.length > 1 ? (
-          <select
+          <SelectMenu
+            label="Lọc theo tổ chức"
+            hideLabel
+            compact
+            icon={<FiHash />}
             value={orgId ?? ""}
-            onChange={(event) => setOrgId(event.target.value || null)}
-            aria-label="Lọc theo tổ chức"
-            className={`${inputField} py-1.5 text-sm`}
-          >
-            <option value="">Mọi tổ chức</option>
-            {orgs.some((org) => org.viewer_is_owner) ? (
-              <optgroup label="Tổ chức của tôi">
-                {orgs
-                  .filter((org) => org.viewer_is_owner)
-                  .map((org) => (
-                    <option key={org.id} value={org.id}>
-                      {org.name}
-                    </option>
-                  ))}
-              </optgroup>
-            ) : null}
-            {orgs.some((org) => !org.viewer_is_owner) ? (
-              <optgroup label="Đã tham gia">
-                {orgs
-                  .filter((org) => !org.viewer_is_owner)
-                  .map((org) => (
-                    <option key={org.id} value={org.id}>
-                      {org.name}
-                    </option>
-                  ))}
-              </optgroup>
-            ) : null}
-          </select>
+            onChange={(next) => setOrgId(next || null)}
+            options={orgOptions(orgs)}
+          />
         ) : null}
         <div
           role="tablist"

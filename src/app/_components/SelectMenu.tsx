@@ -1,47 +1,69 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { FiCheck, FiChevronDown } from "react-icons/fi";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { FiChevronDown } from "react-icons/fi";
+import {
+  openingIndex,
+  opensUpward,
+  type SelectOption,
+  stepIndex,
+} from "@/lib/selectMenu";
+import SelectMenuList from "./SelectMenuList";
+import { clipBounds } from "./selectMenuDom";
 import { fieldLabel, inputField } from "./ui";
-
-export type SelectOption = { value: string; label: string; disabled?: boolean };
 
 type SelectMenuProps = {
   label: string;
   // Sent with the form when set. The menu is not a native field, so it needs a hidden input.
   name?: string;
-  defaultValue: string;
+  // Uncontrolled: the menu keeps the choice and a form reset puts this value back.
+  defaultValue?: string;
+  // Controlled: pass both. The menu then shows `value` and reports a pick through `onChange`.
+  value?: string;
+  onChange?: (value: string) => void;
   options: SelectOption[];
   className?: string;
+  // Keeps the label for screen readers only, for a menu that sits in a toolbar.
+  hideLabel?: boolean;
+  // A small icon before the chosen text.
+  icon?: ReactNode;
+  // A shorter button, for crowded rows.
+  compact?: boolean;
 };
-
-// Turns a { value: label } map, such as ORG_TYPE_LABELS, into menu options.
-export function optionsFrom(labels: Record<string, string>): SelectOption[] {
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
-}
 
 // Keyboard: arrows move, Enter or Space picks, Escape closes. Focus stays on the button.
 export default function SelectMenu({
   label,
   name,
-  defaultValue,
+  defaultValue = "",
+  value: controlled,
+  onChange,
   options,
   className = "",
+  hideLabel = false,
+  icon,
+  compact = false,
 }: SelectMenuProps) {
   const id = useId();
   const buttonId = `${id}-button`;
   const listId = `${id}-list`;
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [value, setValue] = useState(defaultValue);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [own, setOwn] = useState(defaultValue);
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const [highlight, setHighlight] = useState(0);
 
+  const value = controlled ?? own;
   const selected = options.find((option) => option.value === value);
-
-  function optionId(index: number): string {
-    return `${id}-option-${index}`;
-  }
 
   // A press outside the menu closes it, as a native select does.
   useEffect(() => {
@@ -58,9 +80,37 @@ export default function SelectMenu({
       document.removeEventListener("pointerdown", closeOnOutsidePress);
   }, [open]);
 
+  // A form reset (the form clears itself after a save) puts an uncontrolled menu back.
+  useEffect(() => {
+    const form = rootRef.current?.closest("form");
+    const reset = () => setOwn(defaultValue);
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, [defaultValue]);
+
+  // Keep the highlighted option in view while the arrows scroll a long list.
+  useEffect(() => {
+    if (open) {
+      document
+        .getElementById(`${id}-option-${highlight}`)
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, highlight, id]);
+
   function openMenu() {
-    const current = options.findIndex((option) => option.value === value);
-    setHighlight(current >= 0 ? current : 0);
+    const button = buttonRef.current;
+    if (button) {
+      const box = button.getBoundingClientRect();
+      const room = clipBounds(button);
+      const height = (listRef.current?.offsetHeight ?? 0) + 8;
+      setUp(opensUpward(room.bottom - box.bottom, box.top - room.top, height));
+    }
+    setHighlight(
+      openingIndex(
+        options,
+        options.findIndex((option) => option.value === value),
+      ),
+    );
     setOpen(true);
   }
 
@@ -69,7 +119,8 @@ export default function SelectMenu({
     if (!option || option.disabled) {
       return;
     }
-    setValue(option.value);
+    setOwn(option.value);
+    onChange?.(option.value);
     setOpen(false);
     // A mouse pick moves focus to the option, so hand it back to the button.
     buttonRef.current?.focus();
@@ -86,11 +137,11 @@ export default function SelectMenu({
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
-        setHighlight((index) => Math.min(index + 1, options.length - 1));
+        setHighlight((index) => stepIndex(options, index, 1));
         break;
       case "ArrowUp":
         event.preventDefault();
-        setHighlight((index) => Math.max(index - 1, 0));
+        setHighlight((index) => stepIndex(options, index, -1));
         break;
       case "Enter":
       case " ":
@@ -106,7 +157,7 @@ export default function SelectMenu({
 
   return (
     <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
-      <label htmlFor={buttonId} className={fieldLabel}>
+      <label htmlFor={buttonId} className={hideLabel ? "sr-only" : fieldLabel}>
         {label}
       </label>
       <div ref={rootRef} className="relative">
@@ -118,7 +169,7 @@ export default function SelectMenu({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={listId}
-          aria-activedescendant={open ? optionId(highlight) : undefined}
+          aria-activedescendant={open ? `${id}-option-${highlight}` : undefined}
           onClick={(event) => {
             // Keyboard activation is handled in onKeyDown. Only mouse clicks reach here.
             if (event.detail === 0) {
@@ -131,47 +182,36 @@ export default function SelectMenu({
             }
           }}
           onKeyDown={onKeyDown}
-          className={`${inputField} flex items-center justify-between gap-2 text-left`}
+          className={`${inputField} flex items-center gap-2 bg-white text-left hover:border-slate-400 dark:bg-slate-900 dark:hover:border-slate-500 ${compact ? "py-1.5" : ""} ${open ? "border-teal-700 dark:border-teal-400" : ""}`}
         >
-          <span className="truncate">{selected?.label ?? ""}</span>
+          {icon ? (
+            <span
+              aria-hidden="true"
+              className="shrink-0 text-slate-500 dark:text-slate-400"
+            >
+              {icon}
+            </span>
+          ) : null}
+          <span className="min-w-0 flex-1 truncate">
+            {selected?.label ?? ""}
+          </span>
           <FiChevronDown
             aria-hidden="true"
-            className={`shrink-0 text-slate-500 transition-transform duration-200 ease-out motion-reduce:transition-none dark:text-slate-400 ${open ? "rotate-180" : ""}`}
+            className={`shrink-0 text-slate-500 transition-transform duration-200 ease-out motion-reduce:transition-none dark:text-slate-400 ${open ? "rotate-180 text-teal-700 dark:text-teal-400" : ""}`}
           />
         </button>
-        <div
-          id={listId}
-          role="listbox"
-          aria-labelledby={buttonId}
-          className={`absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-slate-200 bg-white p-1 shadow-sm transition-[opacity,transform,visibility] duration-150 ease-out motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"}`}
-        >
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-            const isHighlighted = index === highlight;
-            return (
-              // biome-ignore lint/a11y/useKeyWithClickEvents: keys are handled on the combobox button.
-              <div
-                key={option.value}
-                id={optionId(index)}
-                role="option"
-                tabIndex={-1}
-                aria-selected={isSelected}
-                aria-disabled={option.disabled || undefined}
-                onClick={() => choose(index)}
-                onMouseEnter={() => setHighlight(index)}
-                className={`flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm transition-colors duration-100 ${option.disabled ? "cursor-not-allowed text-slate-400 dark:text-slate-500" : "cursor-pointer text-slate-700 dark:text-slate-200"} ${isHighlighted && !option.disabled ? "bg-slate-100 dark:bg-slate-800" : ""}`}
-              >
-                <span className="truncate">{option.label}</span>
-                {isSelected ? (
-                  <FiCheck
-                    aria-hidden="true"
-                    className="shrink-0 text-teal-700 dark:text-teal-400"
-                  />
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+        <SelectMenuList
+          id={id}
+          buttonId={buttonId}
+          listRef={listRef}
+          options={options}
+          value={value}
+          highlight={highlight}
+          open={open}
+          up={up}
+          onChoose={choose}
+          onPoint={setHighlight}
+        />
         {name ? <input type="hidden" name={name} value={value} /> : null}
       </div>
     </div>

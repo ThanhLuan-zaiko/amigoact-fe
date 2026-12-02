@@ -15,6 +15,7 @@ import {
 } from "@/app/_actions/platformAdmin";
 import ConfirmDialog from "@/app/_components/ConfirmDialog";
 import ReasonPicker from "@/app/_components/ReasonPicker";
+import SelectMenu from "@/app/_components/SelectMenu";
 import { inputField, neutralButton, primaryButton } from "@/app/_components/ui";
 import type { FormState } from "@/lib/account";
 import { PLATFORM_REVOKE_REASONS, reasonReady } from "@/lib/moderationReasons";
@@ -44,30 +45,26 @@ export function GrantAdminForm() {
           Tài khoản phải đã đăng ký và xác minh email.
         </span>
       </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">Vai trò nền tảng</span>
-        <select
-          name="role"
-          className={inputField}
-          defaultValue="platform_moderator"
-        >
-          <option value="platform_moderator">Kiểm duyệt viên nền tảng</option>
-          <option value="platform_admin">Quản trị viên nền tảng</option>
-        </select>
-      </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">Thời hạn</span>
-        <select name="expiry" className={inputField} defaultValue="never">
-          {EXPIRY_CHOICES.map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+      <SelectMenu
+        name="role"
+        label="Vai trò nền tảng"
+        defaultValue="platform_moderator"
+        options={[
+          { value: "platform_moderator", label: "Kiểm duyệt viên nền tảng" },
+          { value: "platform_admin", label: "Quản trị viên nền tảng" },
+        ]}
+      />
+      <div className="flex flex-col gap-1">
+        <SelectMenu
+          name="expiry"
+          label="Thời hạn"
+          defaultValue="never"
+          options={EXPIRY_CHOICES.map(([value, label]) => ({ value, label }))}
+        />
         <span className="text-xs text-slate-500 dark:text-slate-400">
           Hết hạn thì quyền tự mất, không cần thu hồi.
         </span>
-      </label>
+      </div>
       {failureOf(state) ? (
         <p className={errorText}>{failureOf(state)}</p>
       ) : null}

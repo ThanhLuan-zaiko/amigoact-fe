@@ -32,6 +32,7 @@ Chuông thông báo nằm trên header, cạnh nút đổi giao diện. Backend 
 
 - Có thông báo chưa đọc thì chuông có viền teal và badge số (`99+` khi lớn hơn 99).
 - Thông báo mới tới thì chuông rung khoảng 2,4 giây (tắt khi hệ thống bật giảm chuyển động) và trình đọc màn hình đọc nội dung qua `aria-live`.
+- Đồng thời hiện toast giữa đáy màn hình (`NotificationToast`) trong 5 giây: trên điện thoại nằm trên thanh điều hướng dưới, từ `md` cách đáy 1,5rem. Bấm vào mở trang của thông báo và đánh dấu đã đọc; nút X đóng toast. Thông báo mới thay thông báo đang hiện. Toast không hiện khi bảng chuông đang mở.
 - Mở bảng chính là hành động đọc: số badge về 0 ngay khi danh sách tải xong, còn lệnh đánh dấu đã đọc gửi lên server khi bảng đóng lại — nhờ vậy khung `read_all` phát lại không xóa tô sáng của các dòng chưa đọc trong lúc đang đọc, nên vẫn nhận ra cái nào mới. Đóng tab trình duyệt mà không đóng bảng thì chưa đánh dấu, lần mở sau sẽ đánh dấu. Chỉ lần tải do mở bảng mới đánh dấu; tải lại nền (nối lại socket, `resync`) thì không, vì người xem chưa nhìn. Bấm một thông báo vẫn đánh dấu đã đọc riêng và mở trang liên quan. Nút dấu tích đánh dấu tất cả đã đọc giữ cho trường hợp thông báo tới lúc bảng đang mở.
 - Điện thoại: bảng trải ngang màn hình dưới header. Từ `sm`: bảng rộng 24rem treo dưới chuông.
 - Trên điện thoại chỉ hiện chữ "A" của logo, để chuông vừa hàng nút trên header.
@@ -58,6 +59,7 @@ Các trang tự làm mới (duyệt yêu cầu, thành viên, nút tham gia) kh�
 | `membership_requested` | "{tên} xin vào {tổ chức}", kèm lý do | `/org/{slug}/applications` |
 | `membership_approved`, `membership_rejected` | Kết quả yêu cầu vào tổ chức | `/org/{slug}` |
 | `registration_*`, `activity_cancelled`, `appeal_*` | Kết quả đăng ký, hủy hoạt động, khiếu nại | `/org/{slug}/activities/{id}`; thông báo cũ không có `organization_slug` vẫn giữ `/activities/{id}` và proxy chuyển hướng |
+| `member_joined` | "{tên} đã tham gia {tổ chức}" | `/org/{slug}/members` |
 | `member_left` | "{tên} đã rời {tổ chức}" | `/org/{slug}/members` |
 | `membership_removed` | "Bạn đã bị xóa khỏi {tổ chức}" | `/org/{slug}` |
 | `hours_awarded` | Số giờ được ghi | `/hours` |

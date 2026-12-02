@@ -11,12 +11,15 @@ import {
 } from "react-icons/fi";
 import StackedBarChart from "@/app/_components/charts/StackedBarChart";
 import VerticalBarChart from "@/app/_components/charts/VerticalBarChart";
+import { MY_ORGANIZATION_EVENTS } from "@/lib/liveEvents";
 import { getMyOrganizations } from "@/lib/organizationApi";
 import { MAX_OWNED_ORGANIZATIONS } from "@/lib/organizations";
+import { ME } from "@/lib/realtime";
 import { memberBars, ownedOrgGroups } from "@/lib/summaryCharts";
 import EmptyState from "../../_components/EmptyState";
 import OwnedOrganizationCard from "../../_components/organizations/OwnedOrganizationCard";
 import PageHeader from "../../_components/PageHeader";
+import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import { mutedText, panel, primaryButton } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Tổ chức của tôi | AmigoACT" };
@@ -137,6 +140,7 @@ export default function OrganizationsPage() {
           </>
         }
       />
+      <LiveRefresh topic={ME} types={MY_ORGANIZATION_EVENTS} />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <OwnedOrganizations />
       </Suspense>

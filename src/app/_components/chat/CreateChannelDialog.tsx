@@ -10,6 +10,7 @@ import {
 } from "@/lib/chat";
 import { foldText } from "@/lib/messenger";
 import DialogCloseButton from "../DialogCloseButton";
+import SelectMenu from "../SelectMenu";
 import {
   fieldLabel,
   inputField,
@@ -124,23 +125,15 @@ export default function CreateChannelDialog({
         <DialogCloseButton onClick={onClose} />
       </div>
       <div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
-        <label className="flex flex-col gap-1">
-          <span className={fieldLabel}>Tổ chức</span>
-          <select
-            value={slug}
-            onChange={(event) => {
-              setSlug(event.target.value);
-              setMembers([]);
-            }}
-            className={inputField}
-          >
-            {allowed.map((org) => (
-              <option key={org.id} value={org.slug}>
-                {org.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectMenu
+          label="Tổ chức"
+          value={slug}
+          onChange={(next) => {
+            setSlug(next);
+            setMembers([]);
+          }}
+          options={allowed.map((org) => ({ value: org.slug, label: org.name }))}
+        />
         <label className="flex flex-col gap-1">
           <span className={fieldLabel}>Tên kênh</span>
           <input
@@ -161,19 +154,15 @@ export default function CreateChannelDialog({
             className={inputField}
           />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className={fieldLabel}>Loại kênh</span>
-          <select
-            value={visibility}
-            onChange={(event) =>
-              setVisibility(event.target.value as "open" | "restricted")
-            }
-            className={inputField}
-          >
-            <option value="open">Kênh mở</option>
-            <option value="restricted">Kênh giới hạn</option>
-          </select>
-        </label>
+        <SelectMenu
+          label="Loại kênh"
+          value={visibility}
+          onChange={(next) => setVisibility(next as "open" | "restricted")}
+          options={[
+            { value: "open", label: "Kênh mở" },
+            { value: "restricted", label: "Kênh giới hạn" },
+          ]}
+        />
         {visibility === "restricted" ? (
           <div className="flex min-h-0 flex-col gap-2">
             <span className={fieldLabel}>Thành viên ban đầu</span>

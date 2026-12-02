@@ -18,7 +18,8 @@ Trình duyệt không gọi API backend, và token chỉ nằm trong cookie http
 | `src/app/_components/realtime/client.ts` | Socket, đếm người nghe theo topic, ping, nối lại. Có test với socket giả |
 | `src/app/_components/realtime/hooks.ts` | `useTopics`, `useRealtimeOpen`, `useRealtimeStatus`, `useLiveRefresh` |
 | `src/app/_components/realtime/LiveRefresh.tsx` | Component cho trang server: tải lại trang khi có sự kiện |
-| `src/lib/realtime.ts` | Tên topic, đọc khung, địa chỉ socket, `wantsRefresh`. Có test |
+| `src/lib/realtime.ts` | Tên topic (`orgTopic`, `managersTopic`, `roomTopic`, `postTopic`, `activityTopic`), đọc khung, địa chỉ socket, `wantsRefresh`. Có test |
+| `src/lib/liveEvents.ts` | Sự kiện làm tải lại từng loại trang. Có test |
 
 ## Cách dùng
 
@@ -66,3 +67,13 @@ useTopics([roomTopic(roomId)], ({ kind, data }) => { ... });
 | Trang Thành viên | `org:<id>` | `members.changed` |
 | Nút tham gia, chờ duyệt, rời tổ chức (`MembershipAction`) | `ME`, lọc theo tổ chức | `membership.changed` |
 | Mọi trang `/platform` (`LiveRefresh` trong `platform/layout.tsx`) | `PLATFORM_TOPIC` (`platform:` + UUID rỗng) | `platform.changed` |
+| Mọi trang của tổ chức (`LiveRefresh` trong `org/[slug]/layout.tsx`, chỉ khi người xem là thành viên) | `org:<id>` | `ORG_HOME_EVENTS`: `organization.changed`, `activities.changed`, `posts.changed`. Đầu trang, trang chủ, danh sách hoạt động, bài viết, bản nháp và thùng rác cùng tải lại |
+| Như trên, chỉ khi người xem có quyền quản trị (`viewer.can_manage`) | `org-managers:<id>` | `MANAGER_EVENTS`: `hours.changed`, `certificates.changed` (thống kê giờ, chỉnh giờ, mẫu và chứng nhận) |
+| Trang hoạt động và các trang quản lý của nó (`org/[slug]/activities/[id]/layout.tsx`: đăng ký, điểm danh, khiếu nại, giờ, sửa) | `activity:<id>` | `ACTIVITY_EVENTS`: `activity.changed`, `attendance.changed`, `certificates.changed`. Id lấy từ địa chỉ nên nghe được ngay |
+| Trang bài viết và trang sửa (`org/[slug]/posts/[postId]/layout.tsx`) | `post:<id>` | `POST_EVENTS`: `post.changed`, `comments.changed`. Luồng trả lời đang mở đọc lại khi số trả lời đổi (`CommentReplies`) |
+| Hoạt động của tôi (`/activities`) | `ME` | `registrations.changed` |
+| Giờ tình nguyện (`/hours`) | `ME` | `hours.changed` |
+| Chứng nhận của tôi (`/certificates`) | `ME` | `certificates.changed` |
+| Tổ chức của tôi (`/organizations`) và Tổ chức đã xóa (`/trash`) | `ME` | `organizations.changed` |
+
+Danh sách sự kiện của từng trang nằm trong `src/lib/liveEvents.ts`; `liveEvents.test.ts` giữ nó khớp với các tín hiệu backend gửi. Danh sách hoạt động và bài viết công khai ở trang chủ chưa tự tải lại, vì khách không có socket và chưa có topic chung cho chúng.

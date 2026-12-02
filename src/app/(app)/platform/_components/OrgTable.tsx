@@ -15,6 +15,7 @@ import {
   VISIBILITY_TONES,
 } from "@/lib/platformView";
 import { BULK_FORM } from "./BulkActions";
+import RowLinks from "./RowLinks";
 import SortHeader from "./SortHeader";
 
 const PATH = "/platform/organizations";
@@ -63,8 +64,9 @@ export default function OrgTable({
   const type = (org: PlatformOrganization) =>
     ORG_TYPE_LABELS[org.org_type as OrgType] ?? org.org_type;
   const header = { current: sort, path: PATH, params };
+  const pickable = (org: PlatformOrganization) => selectable && !org.deleted_at;
   const pick = (org: PlatformOrganization) =>
-    selectable && !org.deleted_at ? (
+    pickable(org) ? (
       <input
         type="checkbox"
         name="org_id"
@@ -82,9 +84,12 @@ export default function OrgTable({
         {items.map((org) => (
           <li key={org.id} className="flex items-start">
             {selectable ? (
-              <span className="flex min-h-11 items-center pt-3 pl-4">
+              // biome-ignore lint/a11y/noLabelWithoutControl: the box comes from pick(), empty for a deleted organization.
+              <label
+                className={`flex min-h-11 items-start self-stretch pt-4 pr-2 pl-4 ${pickable(org) ? "cursor-pointer" : ""}`}
+              >
                 {pick(org)}
-              </span>
+              </label>
             ) : null}
             <Link
               href={link(org.id)}
@@ -102,6 +107,7 @@ export default function OrgTable({
           </li>
         ))}
       </ul>
+      <RowLinks />
       <div className={`${panel} hidden overflow-x-auto md:block`}>
         <table className="w-full text-sm">
           <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -142,10 +148,16 @@ export default function OrgTable({
             {items.map((org) => (
               <tr
                 key={org.id}
-                className="transition-colors hover:bg-violet-50 dark:hover:bg-violet-950/40"
+                data-row-link=""
+                className="cursor-pointer transition-colors hover:bg-violet-50 has-checked:bg-violet-100 dark:hover:bg-violet-950/40 dark:has-checked:bg-violet-950/70"
               >
                 {selectable ? (
-                  <td className="px-3 py-2.5">{pick(org)}</td>
+                  <td className="p-0">
+                    {/* biome-ignore lint/a11y/noLabelWithoutControl: the box comes from pick(), empty for a deleted organization. */}
+                    <label className="flex h-full min-h-14 items-center px-3">
+                      {pick(org)}
+                    </label>
+                  </td>
                 ) : null}
                 <td className="max-w-72 px-3 py-2.5">
                   <Link

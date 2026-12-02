@@ -3,12 +3,8 @@ import { Suspense } from "react";
 import { FiFilter } from "react-icons/fi";
 import EmptyState from "@/app/_components/EmptyState";
 import PageLinks from "@/app/_components/organizations/PageLinks";
-import {
-  inputField,
-  mutedText,
-  panel,
-  primaryButton,
-} from "@/app/_components/ui";
+import SelectMenu from "@/app/_components/SelectMenu";
+import { mutedText, panel, primaryButton } from "@/app/_components/ui";
 import { formatDate } from "@/lib/organizations";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { getPlatformAccess } from "@/lib/platformAdmin";
@@ -20,6 +16,7 @@ import {
   USER_STATUS_TONES,
 } from "@/lib/platformInsights";
 import { CHIP_TONES, PLATFORM_ROLE_LABELS } from "@/lib/platformView";
+import { optionsFrom } from "@/lib/selectMenu";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import LiveSearchInput from "../_components/LiveSearchInput";
 import { RowsSkeleton } from "../_components/Skeleton";
@@ -96,19 +93,17 @@ async function UserList({ searchParams }: PageProps<"/platform/users">) {
           placeholder="Họ tên, email hoặc số điện thoại"
           className="sm:flex-1"
         />
-        <select
+        <SelectMenu
           name="state"
+          label="Trạng thái"
+          hideLabel
           defaultValue={state || "all"}
-          aria-label="Trạng thái"
-          className={inputField}
-        >
-          <option value="all">Mọi trạng thái</option>
-          {Object.entries(USER_STATUS_LABELS).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "all", label: "Mọi trạng thái" },
+            ...optionsFrom(USER_STATUS_LABELS),
+          ]}
+          className="sm:w-52"
+        />
         <button type="submit" className={primaryButton}>
           <FiFilter aria-hidden="true" /> Lọc
         </button>

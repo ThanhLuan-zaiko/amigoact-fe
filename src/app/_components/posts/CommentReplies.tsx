@@ -52,6 +52,14 @@ export default function CommentReplies({
     }
   }, [version]);
 
+  // A live refresh brings a new reply count: an open thread reads its replies again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the count matters here.
+  useEffect(() => {
+    if (open) {
+      read();
+    }
+  }, [count]);
+
   if (count === 0 && !open) {
     return null;
   }

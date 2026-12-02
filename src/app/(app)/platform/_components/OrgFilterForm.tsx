@@ -1,4 +1,5 @@
 import { FiDownload, FiFilter } from "react-icons/fi";
+import SelectMenu from "@/app/_components/SelectMenu";
 import {
   fieldLabel,
   inputField,
@@ -14,7 +15,8 @@ import {
 } from "@/lib/platformView";
 import LiveSearchInput from "./LiveSearchInput";
 
-function Select({
+// A filter menu; the "all" entry is the default, so an empty value shows it.
+function Menu({
   name,
   label,
   value,
@@ -26,16 +28,12 @@ function Select({
   options: [string, string][];
 }) {
   return (
-    <label className="flex flex-col gap-1">
-      <span className={fieldLabel}>{label}</span>
-      <select name={name} defaultValue={value || "all"} className={inputField}>
-        {options.map(([key, title]) => (
-          <option key={key} value={key}>
-            {title}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SelectMenu
+      name={name}
+      label={label}
+      defaultValue={value || "all"}
+      options={options.map(([key, title]) => ({ value: key, label: title }))}
+    />
   );
 }
 
@@ -83,7 +81,7 @@ export default function OrgFilterForm({ params }: { params: URLSearchParams }) {
           Bộ lọc chi tiết
         </summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Select
+          <Menu
             name="state"
             label="Trạng thái"
             value={get("state")}
@@ -92,13 +90,13 @@ export default function OrgFilterForm({ params }: { params: URLSearchParams }) {
               ...Object.entries(ORG_STATE_LABELS),
             ]}
           />
-          <Select
+          <Menu
             name="legal_status"
             label="Pháp lý"
             value={get("legal_status")}
             options={[["all", "Mọi pháp lý"], ...Object.entries(LEGAL_LABELS)]}
           />
-          <Select
+          <Menu
             name="visibility"
             label="Hiển thị"
             value={get("visibility")}
@@ -107,7 +105,7 @@ export default function OrgFilterForm({ params }: { params: URLSearchParams }) {
               ...Object.entries(VISIBILITY_LABELS),
             ]}
           />
-          <Select
+          <Menu
             name="org_type"
             label="Loại tổ chức"
             value={get("org_type")}
@@ -131,7 +129,7 @@ export default function OrgFilterForm({ params }: { params: URLSearchParams }) {
               className={inputField}
             />
           </label>
-          <Select
+          <Menu
             name="size"
             label="Số dòng mỗi trang"
             value={get("size") || "20"}

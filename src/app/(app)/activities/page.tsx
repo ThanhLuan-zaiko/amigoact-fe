@@ -19,6 +19,8 @@ import { getMyRegistrations } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { requireUser } from "@/lib/auth";
+import { MY_REGISTRATION_EVENTS } from "@/lib/liveEvents";
+import { ME } from "@/lib/realtime";
 import {
   registrationStatusSlices,
   registrationsByOrg,
@@ -30,6 +32,7 @@ import EmptyState from "../../_components/EmptyState";
 import IconStat from "../../_components/IconStat";
 import ActionButton from "../../_components/organizations/ActionButton";
 import PageHeader from "../../_components/PageHeader";
+import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import {
   iconButton,
   mutedText,
@@ -193,6 +196,7 @@ export default function ActivitiesPage() {
           </>
         }
       />
+      <LiveRefresh topic={ME} types={MY_REGISTRATION_EVENTS} />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <MyActivities />
       </Suspense>

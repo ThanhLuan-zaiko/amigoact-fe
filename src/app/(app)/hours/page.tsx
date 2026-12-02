@@ -4,6 +4,8 @@ import { FiClock, FiUsers } from "react-icons/fi";
 import { getMyHourStats, getMyHours } from "@/lib/attendanceApi";
 import { requireUser } from "@/lib/auth";
 import { organizationRows, readBucket, readRange } from "@/lib/hoursStats";
+import { MY_HOUR_EVENTS } from "@/lib/liveEvents";
+import { ME } from "@/lib/realtime";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import EmptyState from "../../_components/EmptyState";
 import BreakdownSection from "../../_components/hours/BreakdownSection";
@@ -12,6 +14,7 @@ import HoursSummary from "../../_components/hours/HoursSummary";
 import StatsFilters from "../../_components/hours/StatsFilters";
 import TrendSection from "../../_components/hours/TrendSection";
 import PageHeader from "../../_components/PageHeader";
+import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import { mutedText } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Giờ tình nguyện | AmigoACT" };
@@ -76,6 +79,7 @@ export default function HoursPage(props: PageProps<"/hours">) {
         icon={FiClock}
         tone="green"
       />
+      <LiveRefresh topic={ME} types={MY_HOUR_EVENTS} />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <HoursContent {...props} />
       </Suspense>

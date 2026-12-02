@@ -14,6 +14,7 @@ import {
   getPlatformAccess,
   getPlatformOrganization,
 } from "@/lib/platformAdmin";
+import { recentAuditLogs } from "@/lib/platformData";
 import {
   CHIP_TONES,
   formatHours,
@@ -29,7 +30,10 @@ import {
   VISIBILITY_TONES,
 } from "@/lib/platformView";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
+import LegalChecklistCard from "../../_components/LegalChecklistCard";
 import ModerationPanel from "../../_components/ModerationPanel";
+import RecentActivity from "../../_components/RecentActivity";
+import { RowsSkeleton } from "../../_components/Skeleton";
 
 type Value = string | number | null | undefined;
 
@@ -72,6 +76,10 @@ async function OrganizationDetail({
   if (!org) {
     notFound();
   }
+  const permissions = access?.permissions ?? [];
+  const history = permissions.includes("platform.audit.read")
+    ? await recentAuditLogs(8, org.id)
+    : null;
   const from = typeof query.from === "string" ? query.from : undefined;
   const back = keepParams(from, ORG_LIST_FILTERS);
   const state = orgState(org);
@@ -176,7 +184,24 @@ async function OrganizationDetail({
             </p>
           ) : null}
         </section>
-        <ModerationPanel org={org} permissions={access?.permissions ?? []} />
+        <div className="flex flex-col gap-4">
+          <ModerationPanel org={org} permissions={permissions} />
+          <LegalChecklistCard
+            checklist={org.deleted_at ? null : org.legal_checklist}
+            openReports={org.open_reports ?? 0}
+            orgId={org.id}
+            canReadReports={permissions.includes("platform.reports.read")}
+          />
+          {history ? (
+            <RecentActivity
+              title="Lịch sử kiểm duyệt"
+              logs={history.items}
+              timeZone={timeZone}
+              moreHref={`/platform/audit-logs?org_id=${org.id}`}
+              sticky={false}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -186,7 +211,7 @@ export default function PlatformOrganizationPage(
   props: PageProps<"/platform/organizations/[id]">,
 ) {
   return (
-    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+    <Suspense fallback={<RowsSkeleton />}>
       <OrganizationDetail {...props} />
     </Suspense>
   );

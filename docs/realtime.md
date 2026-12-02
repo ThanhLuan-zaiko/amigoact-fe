@@ -61,3 +61,4 @@ useTopics([roomTopic(roomId)], ({ kind, data }) => { ... });
 | Trang duyệt yêu cầu | `org-managers:<id>` | `applications.changed` |
 | Trang Thành viên | `org:<id>` | `members.changed` |
 | Nút tham gia, chờ duyệt, rời tổ chức (`MembershipAction`) | `ME`, lọc theo tổ chức | `membership.changed` |
+| Mọi trang `/platform` (`LiveRefresh` trong `platform/layout.tsx`) | `PLATFORM_TOPIC` (`platform:` + UUID rỗng) | `platform.changed` |

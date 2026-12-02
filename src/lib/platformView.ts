@@ -2,6 +2,8 @@
 // which moderation actions make sense, and readable audit details.
 // Text shown to users stays in Vietnamese.
 
+import { REPORT_REASON_LABELS, REPORT_TARGET_LABELS } from "./platformInsights";
+
 export type OrgState = "active" | "suspended" | "deleted";
 export type OrgVisibility = "public" | "hidden" | "unlisted";
 
@@ -139,6 +141,11 @@ export function formatHours(value: number | null | undefined): string {
   return HOURS.format(value ?? 0);
 }
 
+const EXPORT_KIND_LABELS: Record<string, string> = {
+  organizations: "Danh sách tổ chức",
+  audit_logs: "Nhật ký kiểm soát",
+};
+
 // Also the display order: the database stores JSON keys in its own order.
 const META_LABELS: Record<string, string> = {
   from: "Trước",
@@ -149,6 +156,13 @@ const META_LABELS: Record<string, string> = {
   fields: "Trường đã đổi",
   reason: "Lý do",
   note: "Ghi chú",
+  report_reason: "Lý do báo cáo",
+  target_type: "Đối tượng",
+  closed: "Số báo cáo đã đóng",
+  expires_at: "Hết hạn",
+  kind: "Dữ liệu",
+  rows: "Số dòng",
+  permission: "Quyền còn thiếu",
 };
 const META_ORDER = Object.keys(META_LABELS);
 
@@ -166,6 +180,9 @@ const FIELD_LABELS: Record<string, string> = {
 function metaValue(key: string, value: unknown): string {
   const one = (item: unknown): string => {
     const text = String(item);
+    if (key === "report_reason") return REPORT_REASON_LABELS[text] ?? text;
+    if (key === "target_type") return REPORT_TARGET_LABELS[text] ?? text;
+    if (key === "kind") return EXPORT_KIND_LABELS[text] ?? text;
     return (
       LEGAL_LABELS[text] ??
       PLATFORM_ROLE_LABELS[text] ??
@@ -207,6 +224,12 @@ export const AUDIT_ACTIONS: readonly string[] = [
   "organization.verification.request",
   "organization.verification.withdraw",
   "organization.verification.reset",
+  "platform.user.suspend",
+  "platform.user.unsuspend",
+  "platform.report.resolve",
+  "platform.report.dismiss",
+  "platform.export",
+  "platform.access.denied",
 ];
 
 // Keeps only the list filters from a query, so a "back" link cannot carry anything else.
@@ -228,6 +251,12 @@ export const ORG_LIST_FILTERS = [
   "state",
   "legal_status",
   "visibility",
+  "org_type",
+  "created_from",
+  "created_to",
+  "sort",
+  "dir",
+  "size",
   "page",
 ] as const;
 
@@ -248,6 +277,7 @@ export function nextDay(value: string): string {
 
 export const AUDIT_FILTERS = [
   "action",
+  "result",
   "org_id",
   "actor_id",
   "from",

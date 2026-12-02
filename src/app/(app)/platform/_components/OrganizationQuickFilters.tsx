@@ -3,6 +3,16 @@ import { segmentIdle, segmentItem, segmentList } from "@/app/_components/ui";
 import { DOMAIN_ACTIVE_BOX, DOMAIN_TEXT } from "@/lib/domainPalette";
 import { getPlatformStats } from "@/lib/platformAdmin";
 
+const NARROWING = [
+  "q",
+  "state",
+  "legal_status",
+  "visibility",
+  "org_type",
+  "created_from",
+  "created_to",
+];
+
 const active = `${DOMAIN_ACTIVE_BOX.violet} ${DOMAIN_TEXT.violet}`;
 
 type Filter = { label: string; key?: string; value?: string; count?: number };
@@ -41,15 +51,16 @@ export default async function OrganizationQuickFilters({
       count: stats?.organizations_deleted,
     },
   ];
-  const narrowed = ["q", "state", "legal_status", "visibility"].some((key) =>
-    current.has(key),
+  // Sorting and paging do not narrow the list; these keys do.
+  const narrowing = [...current.keys()].filter((key) =>
+    NARROWING.includes(key),
   );
+  const narrowed = narrowing.length > 0;
   return (
     <nav className={segmentList} aria-label="Lọc nhanh tổ chức">
       {filters.map((filter) => {
         const selected = filter.key
-          ? current.get(filter.key) === filter.value &&
-            [...current.keys()].filter((key) => key !== "page").length === 1
+          ? current.get(filter.key) === filter.value && narrowing.length === 1
           : !narrowed;
         const href = filter.key
           ? `/platform/organizations?${filter.key}=${filter.value}`

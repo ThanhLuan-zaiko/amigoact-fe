@@ -4,8 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FiArrowLeft } from "react-icons/fi";
 import { DOMAIN_ACTIVE_BOX, DOMAIN_TEXT } from "@/lib/domainPalette";
+import {
+  CHIP_TONES,
+  PLATFORM_ROLE_LABELS,
+  PLATFORM_ROLE_TONES,
+} from "@/lib/platformView";
 import { isActivePlatformPath } from "./navigation";
-import { visiblePlatformNavItems } from "./platformNavigation";
+import {
+  type PlatformCounts,
+  visiblePlatformNavItems,
+} from "./platformNavigation";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:focus-visible:outline-violet-400";
@@ -19,9 +27,15 @@ const itemClass = (active: boolean) =>
 
 type PlatformSideNavProps = {
   permissions: string[];
+  roles?: string[];
+  counts?: PlatformCounts;
 };
 
-export default function PlatformSideNav({ permissions }: PlatformSideNavProps) {
+export default function PlatformSideNav({
+  permissions,
+  roles = [],
+  counts,
+}: PlatformSideNavProps) {
   const pathname = usePathname();
   const items = visiblePlatformNavItems(permissions);
 
@@ -31,7 +45,19 @@ export default function PlatformSideNav({ permissions }: PlatformSideNavProps) {
       className="flex flex-col text-[15px]"
     >
       <div className="flex flex-col gap-1">
-        {items.map(({ label, href, icon: Icon, description }) => {
+        <p className="mb-2 flex flex-wrap items-center gap-1 px-3 text-xs text-slate-500 dark:text-slate-400">
+          Vai trò:
+          {roles.map((role) => (
+            <span
+              key={role}
+              className={CHIP_TONES[PLATFORM_ROLE_TONES[role] ?? "slate"]}
+            >
+              {PLATFORM_ROLE_LABELS[role] ?? role}
+            </span>
+          ))}
+        </p>
+        {items.map(({ label, href, icon: Icon, description, count }) => {
+          const waiting = count && counts ? counts[count] : 0;
           const active = isActivePlatformPath(pathname, href);
           return (
             <Link
@@ -45,7 +71,15 @@ export default function PlatformSideNav({ permissions }: PlatformSideNavProps) {
                 className={`mt-0.5 shrink-0 ${DOMAIN_TEXT.violet}`}
               />
               <span className="min-w-0">
-                <span className="block font-semibold">{label}</span>
+                <span className="flex items-center gap-2 font-semibold">
+                  {label}
+                  {waiting > 0 ? (
+                    <span className="rounded-full bg-violet-700 px-1.5 text-xs font-semibold text-white dark:bg-violet-400 dark:text-violet-950">
+                      {waiting > 99 ? "99+" : waiting}
+                      <span className="sr-only"> việc đang chờ</span>
+                    </span>
+                  ) : null}
+                </span>
                 <span className="block text-xs text-slate-500 dark:text-slate-400">
                   {description}
                 </span>

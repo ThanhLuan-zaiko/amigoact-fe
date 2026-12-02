@@ -5,6 +5,7 @@ import type { FormState } from "@/lib/account";
 import { authedFetch } from "@/lib/auth";
 import type { ApiResult } from "@/lib/backend";
 import { failureState, textValue } from "@/lib/forms";
+import { expiryFromChoice } from "@/lib/platformInsights";
 
 function finish(result: ApiResult<unknown>): FormState {
   if (!result.ok) {
@@ -82,8 +83,9 @@ export async function grantPlatformAdmin(
 ): Promise<FormState> {
   const email = textValue(formData, "email");
   const role = textValue(formData, "role");
+  const expiry = expiryFromChoice(textValue(formData, "expiry"), new Date());
   const result = await authedFetch("/platform/admins", {
-    body: { email, role },
+    body: { email, role, ...(expiry ? { expires_at: expiry } : {}) },
   });
   if (!result.ok) {
     return failureState(result.code, result.issues);

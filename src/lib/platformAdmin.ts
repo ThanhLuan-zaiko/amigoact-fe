@@ -20,6 +20,8 @@ export type PlatformStats = {
   users_total: number;
   activities_total: number;
   posts_total: number;
+  users_suspended: number;
+  reports_open: number;
 };
 
 export type PlatformOrganization = {
@@ -53,8 +55,18 @@ export type PlatformOrganization = {
   legal_rep_position?: string | null;
   verified_by?: string | null;
   verified_by_name?: string | null;
+  legal_checklist?: LegalChecklist | null;
+  open_reports?: number;
   open_activity_count?: number;
   volunteer_hours?: number;
+};
+
+export type LegalChecklist = {
+  legal_name: boolean;
+  identifier: boolean;
+  representative: boolean;
+  tax_code_free: boolean;
+  ready: boolean;
 };
 
 export type OrganizationPage = {
@@ -71,6 +83,7 @@ export type PlatformAdmin = {
   bootstrap: boolean;
   granted_at: string | null;
   expires_at: string | null;
+  last_login_at?: string | null;
 };
 
 export type AuditLog = {

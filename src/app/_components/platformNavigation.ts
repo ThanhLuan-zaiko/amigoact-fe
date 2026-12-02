@@ -1,5 +1,16 @@
 import type { IconType } from "react-icons";
-import { FiActivity, FiFileText, FiShield, FiUsers } from "react-icons/fi";
+import {
+  FiActivity,
+  FiBriefcase,
+  FiFileText,
+  FiFlag,
+  FiServer,
+  FiShield,
+  FiUsers,
+} from "react-icons/fi";
+
+// Work waiting in a section, shown as a number beside its name.
+export type PlatformCounts = { pending: number; reports: number };
 
 export type PlatformNavItem = {
   label: string;
@@ -7,6 +18,7 @@ export type PlatformNavItem = {
   icon: IconType;
   description: string;
   permission: string;
+  count?: keyof PlatformCounts;
 };
 
 export const PLATFORM_NAV_ITEMS: PlatformNavItem[] = [
@@ -14,15 +26,31 @@ export const PLATFORM_NAV_ITEMS: PlatformNavItem[] = [
     label: "Tổng quan",
     href: "/platform",
     icon: FiActivity,
-    description: "Số liệu hệ thống",
+    description: "Việc cần làm, xu hướng",
     permission: "platform.organizations.read",
   },
   {
     label: "Tổ chức",
     href: "/platform/organizations",
-    icon: FiUsers,
+    icon: FiBriefcase,
     description: "Kiểm duyệt, pháp lý",
     permission: "platform.organizations.read",
+    count: "pending",
+  },
+  {
+    label: "Báo cáo vi phạm",
+    href: "/platform/reports",
+    icon: FiFlag,
+    description: "Hàng đợi xử lý",
+    permission: "platform.reports.read",
+    count: "reports",
+  },
+  {
+    label: "Người dùng",
+    href: "/platform/users",
+    icon: FiUsers,
+    description: "Tài khoản, khóa",
+    permission: "platform.users.read",
   },
   {
     label: "Quản trị viên",
@@ -37,6 +65,13 @@ export const PLATFORM_NAV_ITEMS: PlatformNavItem[] = [
     icon: FiFileText,
     description: "Thao tác quản trị",
     permission: "platform.audit.read",
+  },
+  {
+    label: "Hệ thống",
+    href: "/platform/system",
+    icon: FiServer,
+    description: "Tình trạng máy chủ",
+    permission: "platform.system.read",
   },
 ];
 

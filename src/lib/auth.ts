@@ -50,6 +50,7 @@ type AuthedOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   form?: FormData;
+  raw?: boolean;
 };
 
 // For Server Actions. Every action authorizes itself: the backend checks the token on each call.

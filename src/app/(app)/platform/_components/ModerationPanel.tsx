@@ -17,6 +17,11 @@ import {
 } from "@/app/_actions/platformAdmin";
 import { mutedText, neutralButton, panel } from "@/app/_components/ui";
 import type { PlatformOrganization } from "@/lib/platformAdmin";
+import {
+  HIDE_REASONS,
+  REJECT_REASONS,
+  SUSPEND_REASONS,
+} from "@/lib/platformInsights";
 import { moderationOptions } from "@/lib/platformView";
 import ModerationAction from "./ModerationAction";
 
@@ -33,9 +38,7 @@ export default function ModerationPanel({
     ([key, value]) => key !== "verifyBlocked" && value,
   );
   return (
-    <aside
-      className={`${panel} flex h-fit flex-col gap-3 p-4 xl:sticky xl:top-24`}
-    >
+    <aside className={`${panel} flex h-fit flex-col gap-3 p-4`}>
       <h2 className="font-bold text-slate-900 dark:text-slate-100">
         Hành động kiểm duyệt
       </h2>
@@ -74,6 +77,7 @@ export default function ModerationPanel({
           title="Từ chối yêu cầu xác minh"
           confirmLabel="Từ chối"
           textLabel="Lý do"
+          presets={REJECT_REASONS}
           action={updateVerification.bind(null, org.id, "none")}
         >
           Chủ sở hữu nhận thông báo kèm lý do và có thể gửi lại sau khi sửa hồ
@@ -87,6 +91,8 @@ export default function ModerationPanel({
           title="Gỡ dấu xác minh"
           confirmLabel="Gỡ xác minh"
           textLabel="Lý do"
+          danger
+          presets={REJECT_REASONS}
           action={updateVerification.bind(null, org.id, "none")}
         >
           Dấu xác minh công khai sẽ bị gỡ và chủ sở hữu nhận thông báo.
@@ -112,6 +118,9 @@ export default function ModerationPanel({
           confirmLabel="Đình chỉ"
           textLabel="Lý do"
           requireText
+          danger
+          typeToConfirm={org.slug}
+          presets={SUSPEND_REASONS}
           action={suspendOrganization.bind(null, org.id)}
         >
           Tổ chức sẽ không còn truy cập được như một tổ chức đang hoạt động.
@@ -139,6 +148,7 @@ export default function ModerationPanel({
           confirmLabel="Ẩn"
           textLabel="Lý do"
           requireText
+          presets={HIDE_REASONS}
           action={hideOrganization.bind(null, org.id)}
         >
           Trang trực tiếp vẫn còn, nhưng tổ chức không xuất hiện trong danh mục.

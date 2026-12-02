@@ -7,6 +7,7 @@ import {
   FiPhone,
   FiUser,
 } from "react-icons/fi";
+import { getAccessToken } from "@/lib/auth";
 import { getGallery, getOrganization } from "@/lib/organizationApi";
 import { formatDate } from "@/lib/organizations";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
@@ -16,6 +17,7 @@ import {
   PinnedPosts,
   RecentActivities,
 } from "../../../_components/organizations/OrgHighlights";
+import ReportButton from "../../../_components/ReportButton";
 import { mutedText, panel } from "../../../_components/ui";
 
 const linkClass =
@@ -28,7 +30,11 @@ async function OrganizationAbout({
 }) {
   const { slug } = await params;
   const organization = await getOrganization(slug);
-  const timeZone = await viewerTimeZone();
+  const [timeZone, token] = await Promise.all([
+    viewerTimeZone(),
+    getAccessToken(),
+  ]);
+  const signedIn = Boolean(token);
   // The layout already shows the not-found page for an unknown organization.
   if (!organization) {
     return null;
@@ -83,6 +89,12 @@ async function OrganizationAbout({
           </IconStat>
         ) : null}
       </div>
+      {/* Signed-in people who do not own it may report the organization. */}
+      {signedIn && organization.viewer.role !== "owner" ? (
+        <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+          <ReportButton targetType="organization" targetId={organization.id} />
+        </div>
+      ) : null}
     </section>
   );
 }

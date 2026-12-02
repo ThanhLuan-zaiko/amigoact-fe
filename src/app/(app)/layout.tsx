@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
-import { getPlatformAccess } from "@/lib/platformAdmin";
+import { getPlatformAccess, getPlatformStats } from "@/lib/platformAdmin";
 import AppHeader from "../_components/AppHeader";
 import NavChatBadge from "../_components/chat/NavChatBadge";
 import MobileNav from "../_components/MobileNav";
@@ -12,7 +12,19 @@ import TimeZoneCheck from "../_components/TimeZoneCheck";
 async function SideNavigation() {
   const user = await getCurrentUser();
   const access = user ? await getPlatformAccess() : null;
-  return <SideNav platformPermissions={access?.permissions ?? []} />;
+  // Only platform staff pay for the queue counts beside their navigation.
+  const stats = access ? await getPlatformStats() : null;
+  return (
+    <SideNav
+      platformPermissions={access?.permissions ?? []}
+      platformRoles={access?.roles ?? []}
+      platformCounts={
+        stats
+          ? { pending: stats.verification_pending, reports: stats.reports_open }
+          : undefined
+      }
+    />
+  );
 }
 
 // Shell for every page: header, side navigation and mobile navigation.

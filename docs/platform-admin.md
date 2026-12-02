@@ -8,13 +8,33 @@ Khu vực `/platform` dành cho đội vận hành AmigoACT. Quy tắc và API n
 - Thanh điều hướng (`PlatformSideNav`, `PlatformSectionNav`) lọc mục theo quyền. Trang con còn kiểm tra quyền riêng; backend kiểm tra lại mọi request.
 - Nút kiểm duyệt hiện theo trạng thái tổ chức và quyền của người xem, tính bằng `moderationOptions` trong `src/lib/platformView.ts`. Ví dụ: tổ chức chờ xác minh có "Duyệt xác minh" và "Từ chối yêu cầu", tổ chức đã xác minh chỉ có "Gỡ xác minh", tổ chức đã xóa không có nút nào. Thiếu tên pháp lý hoặc mã định danh thì nút "Xác minh" bị khóa kèm lý do.
 
+## Khung trang
+
+- Thanh điều hướng trái hiện vai trò của người xem và số việc đang chờ cạnh "Tổ chức" (hồ sơ chờ xác minh) và "Báo cáo vi phạm" (báo cáo đang mở). `(app)/layout.tsx` chỉ đọc `/platform/stats` khi người xem có quyền nền tảng.
+- `LiveRefresh` trong `platform/layout.tsx` nghe `PLATFORM_TOPIC`, nên thao tác của quản trị viên khác tải lại mọi trang `/platform` đang mở.
+- Tìm nhanh (`PlatformSearch`): nút ở đầu trang hoặc phím Ctrl K (Cmd K). Kết quả hiện ngay từ ký tự đầu tiên (chờ 150 ms sau phím cuối) cho tổ chức và, nếu có `platform.users.read`, tài khoản; tên các mục điều hướng cũng lọc theo chữ gõ. Mũi tên lên xuống để chọn, Enter để mở.
+- Ô tìm kiếm của danh sách tổ chức và người dùng (`LiveSearchInput`) tìm ngay khi gõ: 200 ms sau phím cuối, địa chỉ `?q=` đổi tại chỗ bằng `router.replace` (về trang 1), ô nhập giữ nguyên con trỏ và hiện biểu tượng xoay khi đang tải. Các bộ lọc chọn (trạng thái, loại, ngày) vẫn áp dụng bằng nút.
+- Khi đang tải, trang hiện khung giữ chỗ (`Skeleton.tsx`) thay cho chữ "Đang tải". `error.tsx` và `not-found.tsx` riêng cho `/platform`.
+
 ## Trang
 
-- `/platform`: bốn ô "Cần xử lý" (chờ xác minh, đình chỉ, bị nền tảng ẩn, đã xác minh), mỗi ô là link tới danh sách đã lọc; biểu đồ trạng thái và quy mô.
-- `/platform/organizations`: bộ lọc nhanh có số đếm (`OrganizationQuickFilters`), tìm kiếm và ba bộ lọc chi tiết. Form xếp một cột trên điện thoại, hai cột từ `sm`, một hàng từ `lg`. Link vào chi tiết mang `from=` để nút "Danh sách tổ chức" quay về đúng bộ lọc và trang; `keepParams` chỉ giữ các khóa lọc đã biết.
-- `/platform/organizations/[id]`: hồ sơ chia ba phần (pháp lý, hồ sơ, quy mô), ngày xác minh và người xác minh, link tới trang công khai khi tổ chức đang vận hành, và `ModerationPanel`.
-- `/platform/admins`: danh sách quản trị viên với vai trò, nguồn cấp, ngày cấp. Ai có `platform.admins.manage` thấy form cấp quyền và, với người khác mình, nút đổi vai trò và thu hồi, cả hai có hộp thoại xác nhận và hiện lỗi. Quản trị viên bootstrap không có nút, vì quyền của họ đến từ `.env`.
-- `/platform/audit-logs`: tổng hợp 30 ngày (theo cùng bộ lọc tổ chức hoặc người thực hiện), bộ lọc theo loại thao tác và khoảng ngày (`from`, `to` trên đồng hồ của người xem, `to` gồm cả ngày đó), chip bộ lọc tổ chức và người thực hiện có nút bỏ. Mỗi dòng hiện người thực hiện (link lọc theo người đó), người bị tác động, tổ chức (link tới chi tiết) và chi tiết đã dịch bằng `auditDetails`.
+- `/platform`: hàng "Cần xử lý" (chờ xác minh kèm tuổi hồ sơ cũ nhất, báo cáo đang mở, tổ chức đình chỉ, bị nền tảng ẩn, tài khoản bị khóa), mỗi ô dẫn tới danh sách đã lọc. Ô xu hướng so người dùng, tổ chức, hoạt động mới với kỳ trước (`trendChange`), chọn 7/30/90 ngày qua `?days=`; hai biểu đồ đường theo ngày; dải quy mô bốn con số (không vẽ chung một trục vì khác đơn vị). Cột phải là 8 thao tác mới nhất nếu có `platform.audit.read`.
+- `/platform/organizations`: bộ lọc nhanh có số đếm (`OrganizationQuickFilters`), tìm kiếm, nút xuất CSV và "Bộ lọc chi tiết" (trạng thái, pháp lý, hiển thị, loại, khoảng ngày tạo, số dòng mỗi trang 20/50/100). Từ `md` danh sách là bảng (`OrgTable`); bấm tiêu đề cột Tổ chức, Thành viên, Hoạt động, Ngày tạo để sắp xếp (`SortHeader`, `nextSort`: cột mới bắt đầu theo thứ tự tự nhiên, bấm lại thì đảo). Điện thoại giữ dạng dòng xếp chồng. Form xếp một cột trên điện thoại, hai cột từ `sm`, một hàng từ `lg`. Link vào chi tiết mang `from=` để nút "Danh sách tổ chức" quay về đúng bộ lọc và trang; `keepParams` chỉ giữ các khóa lọc đã biết.
+- `/platform/organizations/[id]`: hồ sơ chia ba phần (pháp lý, hồ sơ, quy mô), ngày xác minh và người xác minh, link tới trang công khai khi tổ chức đang vận hành. Cột phải: `ModerationPanel`, `LegalChecklistCard` (danh sách kiểm tra từ `legal_checklist` của backend, cảnh báo amber khi có báo cáo đang mở) và "Lịch sử kiểm duyệt" (8 dòng nhật ký mới nhất của tổ chức).
+  - Hộp thoại kiểm duyệt có lý do mẫu dạng chip, đếm ký tự và báo còn thiếu bao nhiêu ký tự. "Đình chỉ" và "Gỡ xác minh" có nút đỏ; đình chỉ phải gõ lại đường dẫn tổ chức.
+- `/platform/admins`: danh sách quản trị viên với vai trò, nguồn cấp, ngày cấp. Ai có `platform.admins.manage` thấy form cấp quyền và, với người khác mình, nút đổi vai trò và thu hồi, cả hai có hộp thoại xác nhận và hiện lỗi. Quản trị viên bootstrap không có nút, vì quyền của họ đến từ `.env`. Form cấp quyền có "Thời hạn" (không hết hạn, 7, 30, 90 ngày, `expiryFromChoice`). Mỗi dòng hiện lần đăng nhập cuối và ngày hết hạn; còn 7 ngày trở xuống thì chữ màu amber. Cột phải có bảng "Quyền theo vai trò" (`RoleMatrix`, `roleCan`), khớp với seed trong backend.
+- `/platform/audit-logs`: tổng hợp 30 ngày (theo cùng bộ lọc tổ chức hoặc người thực hiện), bộ lọc theo loại thao tác và khoảng ngày (`from`, `to` trên đồng hồ của người xem, `to` gồm cả ngày đó), chip bộ lọc tổ chức và người thực hiện có nút bỏ. Mỗi dòng hiện người thực hiện (link lọc theo người đó), người bị tác động, tổ chức (link tới chi tiết) và chi tiết đã dịch bằng `auditDetails`. Lọc thêm theo kết quả (thành công hoặc bị từ chối quyền). Nút CSV tải nhật ký theo đúng bộ lọc.
+- `/platform/reports`: hàng đợi báo cáo vi phạm, tab Đang mở (cũ nhất trước), Đã xử lý, Đã bỏ qua, Tất cả; lọc theo tổ chức qua `?org_id=`. Mỗi báo cáo hiện đối tượng (link tới trang kiểm duyệt tổ chức hoặc bài viết), lý do, mô tả, người báo cáo, số báo cáo cùng nội dung. Ai có `platform.reports.manage` thấy "Đã xử lý" và "Bỏ qua"; mỗi nút đóng mọi báo cáo đang mở về cùng nội dung.
+- `/platform/users` và `/platform/users/[id]`: tìm tài khoản theo họ tên, email, số điện thoại; lọc trạng thái; bảng sắp xếp theo tên, lần đăng nhập cuối, ngày tạo. Trang chi tiết hiện hồ sơ, phiên đăng nhập, tổ chức sở hữu hoặc tham gia, và nút khóa (lý do mẫu, gõ lại email để xác nhận) hoặc mở khóa. Người đang có quyền nền tảng không có nút khóa.
+- `/platform/system`: database (độ trễ, dung lượng, phiên bản), realtime, SMTP, phiên bản ứng dụng và thời gian chạy. Chỉ `platform.system.read`.
+
+## Báo cáo vi phạm từ người dùng
+
+- `ReportButton` (`src/app/_components/ReportButton.tsx`) nằm cuối phần giới thiệu ở trang tổ chức (người đăng nhập, không phải chủ sở hữu) và dưới bài viết (người đăng nhập, không sửa được bài). Hộp thoại chọn một lý do (`REPORT_REASONS`) và mô tả không bắt buộc, gọi Server Action `fileReport`.
+
+## Xuất CSV
+
+- `/platform/organizations/export` và `/platform/audit-logs/export` là Route Handler: gọi backend bằng `authedFetch(..., { raw: true })`, đổi dòng tiêu đề sang tiếng Việt bằng `translateCsvHeader` và trả file tải về. Trình duyệt không gọi backend trực tiếp.
 
 ## Nhãn và màu
 

@@ -20,6 +20,7 @@ import {
 import ChatUnreadBadge from "./chat/ChatUnreadBadge";
 import { isActivePath } from "./navigation";
 import PlatformSideNav from "./PlatformSideNav";
+import type { PlatformCounts } from "./platformNavigation";
 
 type NavItem = {
   label: string;
@@ -53,15 +54,27 @@ export const navItems: NavItem[] = [
 
 type SideNavProps = {
   platformPermissions?: string[];
+  platformRoles?: string[];
+  platformCounts?: PlatformCounts;
 };
 
-export default function SideNav({ platformPermissions = [] }: SideNavProps) {
+export default function SideNav({
+  platformPermissions = [],
+  platformRoles = [],
+  platformCounts,
+}: SideNavProps) {
   const pathname = usePathname();
   if (
     platformPermissions.length > 0 &&
     (pathname === "/platform" || pathname.startsWith("/platform/"))
   ) {
-    return <PlatformSideNav permissions={platformPermissions} />;
+    return (
+      <PlatformSideNav
+        permissions={platformPermissions}
+        roles={platformRoles}
+        counts={platformCounts}
+      />
+    );
   }
   return (
     <nav

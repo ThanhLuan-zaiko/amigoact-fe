@@ -13,6 +13,8 @@ type RequestOptions = {
   // Multipart uploads. The browser sets the Content-Type with its boundary.
   form?: FormData;
   token?: string;
+  // Return the body as text instead of parsing JSON, for file downloads.
+  raw?: boolean;
 };
 
 type ValidationItem = { loc?: unknown[]; type?: unknown };
@@ -35,7 +37,7 @@ function parseFailure(status: number, payload: unknown): ApiResult<never> {
 // Calls the backend from the server. The browser never talks to it directly.
 export async function backendFetch<T>(
   path: string,
-  { method = "POST", body, form, token }: RequestOptions = {},
+  { method = "POST", body, form, token, raw = false }: RequestOptions = {},
 ): Promise<ApiResult<T>> {
   const incoming = await headers();
   const outgoing = new Headers(internalKeyHeaders());
@@ -65,6 +67,9 @@ export async function backendFetch<T>(
   }
 
   const text = await response.text();
+  if (raw && response.ok) {
+    return { ok: true, data: text as T };
+  }
   let payload: unknown = null;
   try {
     payload = text ? JSON.parse(text) : null;

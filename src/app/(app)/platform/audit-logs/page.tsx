@@ -17,6 +17,7 @@ import { AUDIT_FILTERS, isDateOnly, nextDay } from "@/lib/platformView";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import AuditFilters from "../_components/AuditFilters";
 import AuditLogRow from "../_components/AuditLogRow";
+import { RowsSkeleton } from "../_components/Skeleton";
 import StatTile from "../_components/StatTile";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -29,6 +30,7 @@ function readFilters(query: Record<string, string | string[] | undefined>) {
     if (!value) continue;
     if ((key === "org_id" || key === "actor_id") && !UUID.test(value)) continue;
     if ((key === "from" || key === "to") && !isDateOnly(value)) continue;
+    if (key === "result" && value !== "denied" && value !== "allowed") continue;
     params.set(key, value);
   }
   return params;
@@ -117,7 +119,7 @@ async function AuditLogList({
 }) {
   const timeZone = await viewerTimeZone();
   const fetchParams = new URLSearchParams();
-  for (const key of ["action", "org_id", "actor_id"]) {
+  for (const key of ["action", "result", "org_id", "actor_id"]) {
     const value = filters.get(key);
     if (value) fetchParams.set(key, value);
   }
@@ -128,6 +130,8 @@ async function AuditLogList({
   const until = to ? fromLocalInput(`${nextDay(to)}T00:00`, timeZone) : null;
   if (since) fetchParams.set("since", since);
   if (until) fetchParams.set("until", until);
+  // The export takes the same filters, already turned into moments.
+  const exportHref = `/platform/audit-logs/export${fetchParams.size ? `?${fetchParams}` : ""}`;
   fetchParams.set("limit", String(PAGE_SIZE));
   fetchParams.set("offset", String((page - 1) * PAGE_SIZE));
   const orgId = filters.get("org_id");
@@ -143,6 +147,7 @@ async function AuditLogList({
         params={filters}
         orgName={org?.name ?? null}
         actorName={actor ? actor.actor_name || actor.actor_email : null}
+        exportHref={exportHref}
       />
       {logs === null ? (
         <EmptyState
@@ -194,7 +199,7 @@ async function AuditArea({ searchParams }: PageProps<"/platform/audit-logs">) {
       <Suspense>
         <AuditSummary filters={filters} />
       </Suspense>
-      <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+      <Suspense fallback={<RowsSkeleton />}>
         <AuditLogList filters={filters} page={page} />
       </Suspense>
     </div>
@@ -205,7 +210,7 @@ export default function AuditLogsPage(
   props: PageProps<"/platform/audit-logs">,
 ) {
   return (
-    <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
+    <Suspense fallback={<RowsSkeleton />}>
       <AuditArea {...props} />
     </Suspense>
   );

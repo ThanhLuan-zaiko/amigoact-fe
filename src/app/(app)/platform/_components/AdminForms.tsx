@@ -16,6 +16,7 @@ import {
 import ConfirmDialog from "@/app/_components/ConfirmDialog";
 import { inputField, neutralButton, primaryButton } from "@/app/_components/ui";
 import type { FormState } from "@/lib/account";
+import { EXPIRY_CHOICES } from "@/lib/platformInsights";
 import { PLATFORM_ROLE_LABELS } from "@/lib/platformView";
 
 const initial: FormState = {};
@@ -51,6 +52,19 @@ export function GrantAdminForm() {
           <option value="platform_moderator">Kiểm duyệt viên nền tảng</option>
           <option value="platform_admin">Quản trị viên nền tảng</option>
         </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-semibold">Thời hạn</span>
+        <select name="expiry" className={inputField} defaultValue="never">
+          {EXPIRY_CHOICES.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          Hết hạn thì quyền tự mất, không cần thu hồi.
+        </span>
       </label>
       {failureOf(state) ? (
         <p className={errorText}>{failureOf(state)}</p>

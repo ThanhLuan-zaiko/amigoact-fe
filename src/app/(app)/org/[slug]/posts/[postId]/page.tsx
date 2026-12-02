@@ -13,6 +13,7 @@ import OrgOtherPosts from "../../../../../_components/posts/OrgOtherPosts";
 import PostActions from "../../../../../_components/posts/PostActions";
 import PostActivityPanel from "../../../../../_components/posts/PostActivityPanel";
 import PostSideTabs from "../../../../../_components/posts/PostSideTabs";
+import ReportButton from "../../../../../_components/ReportButton";
 import { mutedText, panel } from "../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Bài viết | AmigoACT" };
@@ -52,7 +53,15 @@ async function PostContent({ params, searchParams }: Props) {
         post={post}
         linked={false}
         showActivity={draft}
-        actions={<PostActions post={post} />}
+        actions={
+          <>
+            <PostActions post={post} />
+            {/* Readers who cannot edit the post may report it. */}
+            {token && !draft && !post.viewer.can_edit ? (
+              <ReportButton targetType="post" targetId={post.id} />
+            ) : null}
+          </>
+        }
         timeZone={timeZone}
       />
       {draft ? (

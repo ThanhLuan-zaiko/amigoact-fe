@@ -11,12 +11,15 @@ export default function StatTile({
   icon,
   tone,
   href,
+  hint,
 }: {
   label: string;
   value: number;
   icon: Parameters<typeof IconTile>[0]["icon"];
   tone: DomainTone;
   href?: string;
+  // A second line under the number, such as how long the oldest item waited.
+  hint?: string;
 }) {
   const body = (
     <>
@@ -28,6 +31,11 @@ export default function StatTile({
         <div className="text-xl font-bold text-slate-900 dark:text-slate-100">
           {value.toLocaleString("vi-VN")}
         </div>
+        {hint ? (
+          <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+            {hint}
+          </div>
+        ) : null}
       </div>
     </>
   );

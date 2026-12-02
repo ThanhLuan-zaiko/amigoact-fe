@@ -62,6 +62,7 @@ Các trang tự làm mới (duyệt yêu cầu, thành viên, nút tham gia) kh�
 | `membership_removed` | "Bạn đã bị xóa khỏi {tổ chức}" | `/org/{slug}` |
 | `hours_awarded` | Số giờ được ghi | `/hours` |
 | `certificate_issued`, `certificate_revoked` | Chứng nhận được cấp hoặc thu hồi, kèm lý do | `/certificates` |
+| `platform_role_expiring` | Vai trò quản trị nền tảng có thời hạn sắp hết, kèm số ngày còn lại | `/platform` |
 
 Mã lạ hiện "Bạn có thông báo mới", để backend mới hơn không làm hỏng chuông.
 

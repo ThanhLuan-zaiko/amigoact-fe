@@ -64,6 +64,7 @@ export type PlatformReport = {
   target_id: string;
   target_label: string | null;
   target_available: boolean;
+  context_id: string | null;
   org_id: string | null;
   organization_name: string | null;
   organization_slug: string | null;

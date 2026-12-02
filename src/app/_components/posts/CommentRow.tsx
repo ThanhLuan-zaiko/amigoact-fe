@@ -9,6 +9,7 @@ import {
 import type { CommentApi } from "@/lib/posts";
 import ActionButton from "../organizations/ActionButton";
 import ProfilePreviewButton from "../profiles/ProfilePreviewButton";
+import ReportButton from "../ReportButton";
 import { mutedText } from "../ui";
 import { CommentAvatar, CommentLike, CommentTime } from "./CommentBits";
 import CommentForm from "./CommentForm";
@@ -102,6 +103,10 @@ export default function CommentRow({
             >
               Xóa
             </ActionButton>
+          ) : null}
+          {/* Signed-in readers report comments they cannot edit. */}
+          {signedIn && !comment.can_edit && !comment.deleted ? (
+            <ReportButton targetType="comment" targetId={comment.id} meta />
           ) : null}
           {comment.can_restore ? (
             <ActionButton

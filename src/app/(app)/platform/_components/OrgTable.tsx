@@ -14,6 +14,7 @@ import {
   VISIBILITY_LABELS,
   VISIBILITY_TONES,
 } from "@/lib/platformView";
+import { BULK_FORM } from "./BulkActions";
 import SortHeader from "./SortHeader";
 
 const PATH = "/platform/organizations";
@@ -47,28 +48,47 @@ export default function OrgTable({
   params,
   from,
   timeZone,
+  selectable = false,
 }: {
   items: PlatformOrganization[];
   sort: SortState;
   params: URLSearchParams;
   from: URLSearchParams;
   timeZone: string;
+  // Row checkboxes for the bulk actions, when the viewer may moderate.
+  selectable?: boolean;
 }) {
   const link = (id: string) =>
     `${PATH}/${id}${from.size ? `?from=${encodeURIComponent(from.toString())}` : ""}`;
   const type = (org: PlatformOrganization) =>
     ORG_TYPE_LABELS[org.org_type as OrgType] ?? org.org_type;
   const header = { current: sort, path: PATH, params };
+  const pick = (org: PlatformOrganization) =>
+    selectable && !org.deleted_at ? (
+      <input
+        type="checkbox"
+        name="org_id"
+        value={org.id}
+        form={BULK_FORM}
+        aria-label={`Chọn ${org.name}`}
+        className="h-4 w-4 accent-violet-700 dark:accent-violet-400"
+      />
+    ) : null;
   return (
     <>
       <ul
         className={`${panel} divide-y divide-slate-200 md:hidden dark:divide-slate-800`}
       >
         {items.map((org) => (
-          <li key={org.id}>
+          <li key={org.id} className="flex items-start">
+            {selectable ? (
+              <span className="flex min-h-11 items-center pt-3 pl-4">
+                {pick(org)}
+              </span>
+            ) : null}
             <Link
               href={link(org.id)}
-              className="flex flex-col gap-2 p-4 transition-colors hover:bg-violet-50 dark:hover:bg-violet-950/40"
+              className="flex min-w-0 flex-1 flex-col gap-2 p-4 transition-colors hover:bg-violet-50 dark:hover:bg-violet-950/40"
             >
               <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {org.name}
@@ -86,6 +106,11 @@ export default function OrgTable({
         <table className="w-full text-sm">
           <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <tr>
+              {selectable ? (
+                <th scope="col" className="w-10 px-3 py-2.5">
+                  <span className="sr-only">Chọn</span>
+                </th>
+              ) : null}
               <SortHeader label="Tổ chức" column="name" {...header} />
               <th scope="col" className="px-3 py-2.5 text-left font-semibold">
                 Trạng thái
@@ -119,6 +144,9 @@ export default function OrgTable({
                 key={org.id}
                 className="transition-colors hover:bg-violet-50 dark:hover:bg-violet-950/40"
               >
+                {selectable ? (
+                  <td className="px-3 py-2.5">{pick(org)}</td>
+                ) : null}
                 <td className="max-w-72 px-3 py-2.5">
                   <Link
                     href={link(org.id)}

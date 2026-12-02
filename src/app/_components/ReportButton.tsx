@@ -3,7 +3,11 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { FiFlag, FiSend } from "react-icons/fi";
 import { fileReport } from "@/app/_actions/platformExtra";
-import { REPORT_REASON_LABELS, REPORT_REASONS } from "@/lib/platformInsights";
+import {
+  REPORT_REASON_LABELS,
+  REPORT_REASONS,
+  type ReportTargetType,
+} from "@/lib/platformInsights";
 import {
   inputField,
   mutedText,
@@ -13,14 +17,24 @@ import {
 } from "./ui";
 
 // Lets a signed-in person report an organization or a post to the platform team.
+const WHAT: Record<ReportTargetType, string> = {
+  organization: "tổ chức này",
+  post: "bài viết này",
+  comment: "bình luận này",
+  user: "hồ sơ này",
+};
+
 export default function ReportButton({
   targetType,
   targetId,
   compact = false,
+  meta = false,
 }: {
-  targetType: "organization" | "post";
+  targetType: ReportTargetType;
   targetId: string;
   compact?: boolean;
+  // A small text button for a row of comment actions.
+  meta?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -29,7 +43,7 @@ export default function ReportButton({
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
   const [pending, startTransition] = useTransition();
-  const what = targetType === "organization" ? "tổ chức này" : "bài viết này";
+  const what = WHAT[targetType];
 
   function open() {
     setError(undefined);
@@ -66,11 +80,13 @@ export default function ReportButton({
         className={
           compact
             ? "inline-flex h-10 w-10 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-red-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-red-400"
-            : "inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-red-700 dark:text-slate-400 dark:hover:text-red-400"
+            : meta
+              ? "font-semibold transition-colors hover:text-red-700 dark:hover:text-red-400"
+              : "inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-red-700 dark:text-slate-400 dark:hover:text-red-400"
         }
       >
-        <FiFlag aria-hidden="true" />
-        {compact ? null : "Báo cáo vi phạm"}
+        {meta ? null : <FiFlag aria-hidden="true" />}
+        {compact ? null : meta ? "Báo cáo" : "Báo cáo vi phạm"}
       </button>
       <dialog
         ref={dialogRef}

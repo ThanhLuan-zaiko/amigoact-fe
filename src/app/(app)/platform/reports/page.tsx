@@ -13,7 +13,11 @@ import { DOMAIN_ACTIVE_BOX, DOMAIN_TEXT } from "@/lib/domainPalette";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { getPlatformAccess } from "@/lib/platformAdmin";
 import { listPlatformReports } from "@/lib/platformData";
-import { formatCount, REPORT_STATUS_LABELS } from "@/lib/platformInsights";
+import {
+  formatCount,
+  REPORT_STATUS_LABELS,
+  REPORT_TARGET_LABELS,
+} from "@/lib/platformInsights";
 import { CHIP_TONES } from "@/lib/platformView";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import ReportRow from "../_components/ReportRow";
@@ -45,7 +49,11 @@ async function ReportQueue({ searchParams }: PageProps<"/platform/reports">) {
     1,
     Number(typeof query.page === "string" ? query.page : "") || 1,
   );
+  const rawType =
+    typeof query.target_type === "string" ? query.target_type : "";
+  const targetType = rawType in REPORT_TARGET_LABELS ? rawType : null;
   const params = new URLSearchParams({ state });
+  if (targetType) params.set("target_type", targetType);
   if (orgId) params.set("org_id", orgId);
   const fetchParams = new URLSearchParams(params);
   fetchParams.set("limit", String(PAGE_SIZE));
@@ -71,6 +79,27 @@ async function ReportQueue({ searchParams }: PageProps<"/platform/reports">) {
               className={`${segmentItem} ${value === state ? active : segmentIdle}`}
             >
               {value === "all" ? "Tất cả" : REPORT_STATUS_LABELS[value]}
+            </Link>
+          );
+        })}
+      </nav>
+      <nav className={segmentList} aria-label="Loại nội dung bị báo cáo">
+        {[
+          ["", "Mọi loại"] as [string, string],
+          ...Object.entries(REPORT_TARGET_LABELS),
+        ].map(([value, label]) => {
+          const next = new URLSearchParams(params);
+          if (value) next.set("target_type", value);
+          else next.delete("target_type");
+          const current = (targetType ?? "") === value;
+          return (
+            <Link
+              key={value || "all"}
+              href={`${PATH}?${next}`}
+              aria-current={current ? "page" : undefined}
+              className={`${segmentItem} ${current ? active : segmentIdle}`}
+            >
+              {label}
             </Link>
           );
         })}

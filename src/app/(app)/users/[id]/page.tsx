@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FiUser, FiUsers } from "react-icons/fi";
+import { getCurrentUser } from "@/lib/auth";
 import { getPublicProfile } from "@/lib/profileApi";
 import { toPublicProfile } from "@/lib/profiles";
 import EmptyState from "../../../_components/EmptyState";
@@ -12,6 +13,7 @@ import {
   ProfileOrganizations,
   ProfileStatsRow,
 } from "../../../_components/profiles/ProfilePanels";
+import ReportButton from "../../../_components/ReportButton";
 import {
   mutedText,
   panel,
@@ -29,7 +31,10 @@ async function ProfileContent({
   params: PageProps<"/users/[id]">["params"];
 }) {
   const { id } = await params;
-  const data = await getPublicProfile(id);
+  const [data, viewer] = await Promise.all([
+    getPublicProfile(id),
+    getCurrentUser(),
+  ]);
   if (!data) {
     return (
       <EmptyState
@@ -47,6 +52,12 @@ async function ProfileContent({
         <ProfileIdentity profile={profile} size="lg" />
         {profile.detailsVisible ? <ProfileStatsRow profile={profile} /> : null}
         {profile.detailsVisible ? <ProfileEmail profile={profile} /> : null}
+        {/* Signed-in people may report a public profile that is not their own. */}
+        {viewer && viewer.id !== id && profile.detailsVisible ? (
+          <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+            <ReportButton targetType="user" targetId={id} />
+          </div>
+        ) : null}
       </section>
       {profile.detailsVisible ? (
         <div className="grid w-full grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

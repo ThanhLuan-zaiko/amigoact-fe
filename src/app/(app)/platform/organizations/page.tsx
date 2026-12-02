@@ -2,10 +2,15 @@ import { Suspense } from "react";
 import EmptyState from "@/app/_components/EmptyState";
 import PageLinks from "@/app/_components/organizations/PageLinks";
 import { mutedText } from "@/app/_components/ui";
-import { listPlatformOrganizations } from "@/lib/platformAdmin";
+import { BULK_ACTIONS } from "@/lib/platformActions";
+import {
+  getPlatformAccess,
+  listPlatformOrganizations,
+} from "@/lib/platformAdmin";
 import { formatCount, pageSize, sortParam } from "@/lib/platformInsights";
 import { isDateOnly } from "@/lib/platformView";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
+import BulkActions from "../_components/BulkActions";
 import OrganizationQuickFilters from "../_components/OrganizationQuickFilters";
 import OrgFilterForm from "../_components/OrgFilterForm";
 import OrgTable from "../_components/OrgTable";
@@ -52,10 +57,15 @@ async function OrganizationList({
   fetchParams.delete("size");
   fetchParams.set("limit", String(size));
   fetchParams.set("offset", String((page - 1) * size));
-  const [result, timeZone] = await Promise.all([
+  const [result, timeZone, access] = await Promise.all([
     listPlatformOrganizations(fetchParams),
     viewerTimeZone(),
+    getPlatformAccess(),
   ]);
+  const permissions = access?.permissions ?? [];
+  const selectable = BULK_ACTIONS.some((item) =>
+    permissions.includes(item.permission),
+  );
   // The detail page links back to this exact list, page included.
   const from = new URLSearchParams(params);
   if (page > 1) from.set("page", String(page));
@@ -84,7 +94,9 @@ async function OrganizationList({
             {formatCount((page - 1) * size + result.items.length)} trên{" "}
             {formatCount(result.total)} tổ chức
           </p>
+          {selectable ? <BulkActions permissions={permissions} /> : null}
           <OrgTable
+            selectable={selectable}
             items={result.items}
             sort={sort}
             params={params}

@@ -6,12 +6,12 @@ import { suspendUser, unsuspendUser } from "@/app/_actions/platformExtra";
 import EmptyState from "@/app/_components/EmptyState";
 import { mutedText, panel } from "@/app/_components/ui";
 import { formatDateTime } from "@/lib/activities";
+import { LOCK_REASONS } from "@/lib/platformActions";
 import { getPlatformAccess } from "@/lib/platformAdmin";
 import { getPlatformUser } from "@/lib/platformData";
 import {
   ACCOUNT_TYPE_LABELS,
   formatCount,
-  LOCK_REASONS,
   USER_STATUS_LABELS,
   USER_STATUS_TONES,
 } from "@/lib/platformInsights";

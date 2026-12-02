@@ -1,6 +1,6 @@
 import { FiCheck, FiMinus } from "react-icons/fi";
 import { panel } from "@/app/_components/ui";
-import { PLATFORM_PERMISSIONS, roleCan } from "@/lib/platformInsights";
+import { PLATFORM_PERMISSIONS, roleCan } from "@/lib/platformActions";
 import { PLATFORM_ROLE_LABELS } from "@/lib/platformView";
 
 const ROLES = ["platform_moderator", "platform_admin"];

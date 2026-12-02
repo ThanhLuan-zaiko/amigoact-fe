@@ -16,12 +16,12 @@ import {
   updateVerification,
 } from "@/app/_actions/platformAdmin";
 import { mutedText, neutralButton, panel } from "@/app/_components/ui";
-import type { PlatformOrganization } from "@/lib/platformAdmin";
 import {
   HIDE_REASONS,
   REJECT_REASONS,
   SUSPEND_REASONS,
-} from "@/lib/platformInsights";
+} from "@/lib/platformActions";
+import type { PlatformOrganization } from "@/lib/platformAdmin";
 import { moderationOptions } from "@/lib/platformView";
 import ModerationAction from "./ModerationAction";
 

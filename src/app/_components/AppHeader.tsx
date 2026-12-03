@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FiPlus } from "react-icons/fi";
 import HeaderAccount from "./account/HeaderAccount";
-import { HeaderSearchForm, HeaderSearchLink } from "./HeaderSearch";
+import { HeaderSearchButton, HeaderSearchForm } from "./HeaderSearch";
 import HeaderBell from "./notifications/HeaderBell";
 import ComposeMenu from "./posts/ComposeMenu";
 import ThemeToggle from "./ThemeToggle";
@@ -36,7 +36,7 @@ export default function AppHeader() {
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <Suspense fallback={null}>
-          <HeaderSearchLink />
+          <HeaderSearchButton />
         </Suspense>
         <Suspense
           fallback={

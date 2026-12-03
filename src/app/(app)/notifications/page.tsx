@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FiBell, FiSettings } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import { requireUser } from "@/lib/auth";
 import { getNotificationPage } from "@/lib/notificationApi";
 import { NOTIFICATION_EVENTS } from "@/lib/notificationTypes";
@@ -14,7 +15,7 @@ import NotificationList from "../../_components/notifications/NotificationList";
 import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import { TimeZoneProvider } from "../../_components/TimeZoneContext";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   panel,
   segmentActive,
@@ -124,9 +125,10 @@ export default function NotificationsPage(props: PageProps<"/notifications">) {
           href="/account/notifications"
           aria-label="Cài đặt thông báo"
           title="Cài đặt thông báo"
-          className={iconButton}
+          className={captionButton}
         >
           <FiSettings aria-hidden="true" />
+          <Caption>Cài đặt</Caption>
         </Link>
       </div>
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>

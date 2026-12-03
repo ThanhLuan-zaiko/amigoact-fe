@@ -9,10 +9,11 @@ import {
   POST_HIDE_REASONS,
 } from "@/lib/moderationReasons";
 import { postPath } from "@/lib/posts";
+import Caption from "../Caption";
 import ActionButton from "../organizations/ActionButton";
 import ReasonAction from "../ReasonAction";
 import type { Post } from "../types";
-import { iconButton } from "../ui";
+import { captionButton, iconButton } from "../ui";
 import ConfirmAction from "./ConfirmAction";
 
 // The controls of a post. Each one shows only when the backend says this viewer
@@ -36,6 +37,11 @@ export default function PostActions({
   }
   const back = isDraft ? `${postPath(post.slug)}/drafts` : postPath(post.slug);
 
+  // Words under the icons on the post page; a list card keeps bare icons.
+  const button = inline ? iconButton : captionButton;
+  const caption = (word: string) => (inline ? null : <Caption>{word}</Caption>);
+  const word = (text: string) => (inline ? undefined : text);
+
   return (
     <div
       className={
@@ -49,35 +55,41 @@ export default function PostActions({
           href={`${postPath(post.slug, post.id)}/edit`}
           aria-label="Sửa bài"
           title="Sửa bài"
-          className={iconButton}
+          className={button}
         >
           <FiEdit2 aria-hidden="true" />
+          {caption("Sửa")}
         </Link>
       ) : null}
       {viewer.can_pin ? (
         <ActionButton
           action={setPinned.bind(null, post.slug, post.id, !post.pinned)}
           label={post.pinned ? "Bỏ ghim" : "Ghim bài"}
+          className={button}
         >
           {post.pinned ? (
             <TbPinnedOff aria-hidden="true" />
           ) : (
             <TbPin aria-hidden="true" />
           )}
+          {caption(post.pinned ? "Bỏ ghim" : "Ghim")}
         </ActionButton>
       ) : null}
       {viewer.can_hide && post.hidden ? (
         <ActionButton
           action={setHidden.bind(null, post.slug, post.id, false)}
           label="Hiện lại bài"
+          className={button}
         >
           <FiEye aria-hidden="true" />
+          {caption("Hiện lại")}
         </ActionButton>
       ) : null}
       {viewer.can_hide && !post.hidden ? (
         <ReasonAction
           action={setHidden.bind(null, post.slug, post.id, true)}
           label="Ẩn khỏi bảng tin"
+          caption={word("Ẩn")}
           icon={<FiEyeOff aria-hidden="true" />}
           title="Ẩn bài khỏi bảng tin?"
           confirmLabel="Ẩn bài"
@@ -93,6 +105,7 @@ export default function PostActions({
         <ReasonAction
           action={deletePost.bind(null, post.slug, post.id, back)}
           label="Xóa bài"
+          caption={word("Xóa")}
           icon={<FiTrash2 aria-hidden="true" />}
           title="Chuyển bài của thành viên vào thùng rác?"
           confirmLabel="Chuyển vào thùng rác"
@@ -109,6 +122,7 @@ export default function PostActions({
         <ConfirmAction
           action={deletePost.bind(null, post.slug, post.id, back)}
           label="Xóa bài"
+          caption={word("Xóa")}
           icon={<FiTrash2 aria-hidden="true" />}
           title={isDraft ? "Xóa bản nháp?" : "Chuyển bài vào thùng rác?"}
           confirmLabel={isDraft ? "Xóa vĩnh viễn" : "Chuyển vào thùng rác"}

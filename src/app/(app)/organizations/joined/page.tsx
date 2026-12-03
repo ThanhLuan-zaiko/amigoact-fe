@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FiCompass, FiUsers } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import DonutChart from "@/app/_components/charts/DonutChart";
 import VerticalBarChart from "@/app/_components/charts/VerticalBarChart";
 import EmptyState from "@/app/_components/EmptyState";
 import JoinedOrganizationCard from "@/app/_components/organizations/JoinedOrganizationCard";
 import PageHeader from "@/app/_components/PageHeader";
-import { mutedText, panel } from "@/app/_components/ui";
+import { mutedText, panel, wideWord, wordLink } from "@/app/_components/ui";
 import { getMyOrganizations } from "@/lib/organizationApi";
 import { memberBars, orgTypeSlices } from "@/lib/summaryCharts";
 
@@ -81,19 +82,21 @@ export default function JoinedOrganizationsPage() {
               href="/organizations"
               aria-label="Tổ chức của tôi"
               title="Tổ chức của tôi"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+              className={wordLink}
             >
               <FiUsers aria-hidden="true" />
-              <span className="hidden sm:inline">Tổ chức của tôi</span>
+              <Caption>Của tôi</Caption>
+              <span className={wideWord}>Tổ chức của tôi</span>
             </Link>
             <Link
               href="/?tab=orgs"
               aria-label="Khám phá tổ chức"
               title="Khám phá tổ chức"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+              className={wordLink}
             >
               <FiCompass aria-hidden="true" />
-              <span className="hidden sm:inline">Khám phá</span>
+              <Caption>Khám phá</Caption>
+              <span className={wideWord}>Khám phá</span>
             </Link>
           </>
         }

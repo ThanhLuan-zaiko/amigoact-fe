@@ -6,6 +6,7 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { deleteRole, reorderRoles, updateRole } from "@/app/_actions/roles";
+import Caption from "@/app/_components/Caption";
 import {
   hasPermission,
   movedOrder,
@@ -15,7 +16,7 @@ import {
 } from "@/lib/roles";
 import IconStat from "../IconStat";
 import ActionButton from "../organizations/ActionButton";
-import { mutedText } from "../ui";
+import { captionButton, mutedText } from "../ui";
 import RoleDot from "./RoleDot";
 import RoleForm from "./RoleForm";
 
@@ -57,25 +58,31 @@ export default function RoleDetail({
             <ActionButton
               action={reorderRoles.bind(null, slug, up)}
               label="Đưa lên"
+              className={captionButton}
             >
               <FiArrowUp aria-hidden="true" />
+              <Caption>Lên</Caption>
             </ActionButton>
           ) : null}
           {down ? (
             <ActionButton
               action={reorderRoles.bind(null, slug, down)}
               label="Đưa xuống"
+              className={captionButton}
             >
               <FiArrowDown aria-hidden="true" />
+              <Caption>Xuống</Caption>
             </ActionButton>
           ) : null}
           {canDelete ? (
             <ActionButton
               action={deleteRole.bind(null, slug, role.id)}
               label="Xóa vai trò"
+              className={captionButton}
               confirmLabel="Xóa vai trò?"
             >
               <FiTrash2 aria-hidden="true" />
+              <Caption>Xóa</Caption>
             </ActionButton>
           ) : null}
         </div>

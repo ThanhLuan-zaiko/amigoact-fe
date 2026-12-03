@@ -1,9 +1,7 @@
-import Form from "next/form";
-import { FiSearch } from "react-icons/fi";
 import { listOtherOrganizations } from "@/lib/organizationApi";
 import { pageOffset } from "@/lib/organizations";
 import { listQuery } from "@/lib/tagLinks";
-import { iconButton, inputField, mutedText } from "../ui";
+import { mutedText } from "../ui";
 import OrganizationCard from "./OrganizationCard";
 import PageLinks from "./PageLinks";
 
@@ -14,6 +12,7 @@ type DirectoryProps = {
 
 // The home page's "Tổ chức" tab: every organization the viewer does not own.
 // The viewer's own organizations live on /organizations.
+// The header search finds them, on phones too, and leads here with ?q=.
 export default async function OrganizationDirectory({
   search,
   page: pageParam,
@@ -24,30 +23,6 @@ export default async function OrganizationDirectory({
   const path = `/${listQuery({ tab: "orgs", q: search })}`;
   return (
     <section className="flex min-w-0 flex-col gap-3">
-      {/* Phones have no header input. Wider screens use the one in the header. */}
-      <Form action="/" className="flex gap-2 md:hidden">
-        <input type="hidden" name="tab" value="orgs" />
-        <label className="min-w-0 flex-1">
-          <span className="sr-only">Tìm tổ chức</span>
-          <input
-            id="org-search"
-            type="search"
-            name="q"
-            defaultValue={search}
-            maxLength={100}
-            placeholder="Tìm tổ chức"
-            className={inputField}
-          />
-        </label>
-        <button
-          type="submit"
-          aria-label="Tìm"
-          title="Tìm"
-          className={iconButton}
-        >
-          <FiSearch aria-hidden="true" />
-        </button>
-      </Form>
       {page === null ? (
         <p className={mutedText}>Không tải được danh sách. Vui lòng thử lại.</p>
       ) : others.length === 0 ? (

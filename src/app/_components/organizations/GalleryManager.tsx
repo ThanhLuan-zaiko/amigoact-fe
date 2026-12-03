@@ -6,6 +6,7 @@ import {
   addGalleryItem,
   removeGalleryItem,
 } from "@/app/_actions/organizations";
+import Caption from "@/app/_components/Caption";
 import { focusClass } from "@/lib/focus";
 import { uploadMessage } from "@/lib/forms";
 import type { GalleryItem } from "@/lib/organizations";
@@ -18,7 +19,13 @@ import {
 } from "@/lib/pictureRules";
 import ConfirmDialog from "../ConfirmDialog";
 import FocusButton from "../FocusButton";
-import { fieldLabel, iconButton, mutedText, panel, sectionTitle } from "../ui";
+import {
+  captionButton,
+  fieldLabel,
+  mutedText,
+  panel,
+  sectionTitle,
+} from "../ui";
 import GalleryRoleButtons from "./GalleryRoleButtons";
 
 type Upload = { name: string; error?: string };
@@ -199,9 +206,10 @@ export default function GalleryManager({
                   aria-label="Xóa khỏi bộ sưu tập"
                   title="Xóa khỏi bộ sưu tập"
                   onClick={() => setRemoving(item)}
-                  className={`${iconButton} ml-auto`}
+                  className={`${captionButton} ml-auto`}
                 >
                   <FiTrash2 aria-hidden="true" />
+                  <Caption>Xóa</Caption>
                 </button>
               </div>
             </li>

@@ -18,6 +18,7 @@ import {
   seatsText,
 } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
+import { canIssueCertificates } from "@/lib/certificates";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import ManageActions from "../../../../../_components/activities/ManageActions";
 import RegisterControls from "../../../../../_components/activities/RegisterControls";
@@ -125,7 +126,7 @@ async function ActivityContent({
         {activity.viewer.can_manage ? (
           <ManageActions activity={activity} />
         ) : null}
-        {activity.viewer.can_manage && activity.status === "completed" ? (
+        {activity.viewer.can_manage && canIssueCertificates(activity.status) ? (
           <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
             <CertificatePanel
               activityId={activity.id}

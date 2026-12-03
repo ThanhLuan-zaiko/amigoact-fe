@@ -15,6 +15,7 @@ import {
   markAttended,
   verifyRecord,
 } from "@/app/_actions/attendance";
+import Caption from "@/app/_components/Caption";
 import { formatDateTime } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
@@ -27,6 +28,7 @@ import EmptyState from "../../../../../../../_components/EmptyState";
 import IconStat from "../../../../../../../_components/IconStat";
 import ActionButton from "../../../../../../../_components/organizations/ActionButton";
 import {
+  captionButton,
   mutedText,
   panel,
   primaryButton,
@@ -48,8 +50,10 @@ function RosterActions({
       <ActionButton
         action={markAttended.bind(null, sessionId, entry.registration_id)}
         label="Điểm danh hộ"
+        className={captionButton}
       >
         <FiUserCheck aria-hidden="true" />
+        <Caption>Điểm danh</Caption>
       </ActionButton>
     );
   }
@@ -62,14 +66,17 @@ function RosterActions({
           className={primaryButton}
         >
           <FiCheck aria-hidden="true" />
+          <span className="sm:hidden">Xác nhận</span>
         </ActionButton>
       )}
       <ActionButton
         action={deleteRecord.bind(null, entry.record_id)}
         label={entry.verified ? "Bỏ điểm danh" : "Từ chối mã"}
         confirmLabel={entry.verified ? "Bỏ điểm danh?" : "Từ chối mã?"}
+        className={captionButton}
       >
         <FiX aria-hidden="true" />
+        <Caption>{entry.verified ? "Bỏ" : "Từ chối"}</Caption>
       </ActionButton>
     </div>
   );

@@ -3,7 +3,13 @@ import type { IconType } from "react-icons";
 import { FiBell, FiBookmark, FiList, FiMessageCircle } from "react-icons/fi";
 import type { FeedFilter } from "@/lib/posts";
 import { listQuery } from "@/lib/tagLinks";
-import { segmentActive, segmentIdle, segmentItem, segmentList } from "../ui";
+import {
+  segmentActive,
+  segmentIcon,
+  segmentIdle,
+  segmentItemCompact,
+  segmentList,
+} from "../ui";
 
 const FILTERS: { value: FeedFilter; label: string; icon: IconType }[] = [
   { value: "all", label: "Tất cả", icon: FiList },
@@ -34,10 +40,10 @@ export default function FeedFilters({
             aria-label={label}
             title={label}
             aria-current={active ? "page" : undefined}
-            className={`${segmentItem} ${active ? segmentActive : segmentIdle}`}
+            className={`${segmentItemCompact} ${active ? segmentActive : segmentIdle}`}
           >
-            <Icon aria-hidden="true" />
-            <span className={active ? "" : "hidden sm:inline"}>{label}</span>
+            <Icon aria-hidden="true" className={segmentIcon} />
+            <span className="whitespace-nowrap">{label}</span>
           </Link>
         );
       })}

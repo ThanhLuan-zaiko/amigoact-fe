@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FiCalendar, FiEdit2, FiEye, FiEyeOff, FiPlus } from "react-icons/fi";
 import { setTemplateActive } from "@/app/_actions/certificates";
+import Caption from "@/app/_components/Caption";
 import { requireUser } from "@/lib/auth";
 import { getTemplates } from "@/lib/certificateApi";
 import { getOrganization } from "@/lib/organizationApi";
@@ -14,7 +15,7 @@ import EmptyState from "../../../../_components/EmptyState";
 import IconStat from "../../../../_components/IconStat";
 import ActionButton from "../../../../_components/organizations/ActionButton";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   panel,
   primaryButton,
@@ -93,9 +94,10 @@ async function TemplatesContent({
                     href={`${base}/${template.id}`}
                     aria-label="Sửa mẫu"
                     title="Sửa mẫu"
-                    className={iconButton}
+                    className={captionButton}
                   >
                     <FiEdit2 aria-hidden="true" />
+                    <Caption>Sửa</Caption>
                   </Link>
                   <ActionButton
                     action={setTemplateActive.bind(
@@ -104,12 +106,14 @@ async function TemplatesContent({
                       !template.is_active,
                     )}
                     label={template.is_active ? "Tắt mẫu" : "Bật lại mẫu"}
+                    className={captionButton}
                   >
                     {template.is_active ? (
                       <FiEyeOff aria-hidden="true" />
                     ) : (
                       <FiEye aria-hidden="true" />
                     )}
+                    <Caption>{template.is_active ? "Tắt" : "Bật lại"}</Caption>
                   </ActionButton>
                 </div>
               </div>

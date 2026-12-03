@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { FiCheckCircle } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import type { NotificationItem } from "@/lib/notifications";
-import { iconButton, mutedText } from "../ui";
+import { captionButton, mutedText } from "../ui";
 import NotificationRow from "./NotificationRow";
 
 type PanelProps = {
@@ -40,9 +41,10 @@ export default function NotificationPanel({
           disabled={unread === 0}
           aria-label="Đánh dấu tất cả đã đọc"
           title="Đánh dấu tất cả đã đọc"
-          className={`${iconButton} h-8 w-8 disabled:opacity-40`}
+          className={`${captionButton} disabled:opacity-40`}
         >
           <FiCheckCircle aria-hidden="true" />
+          <Caption>Đọc hết</Caption>
         </button>
       </header>
       {items === null ? (

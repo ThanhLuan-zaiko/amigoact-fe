@@ -6,12 +6,19 @@ import {
   joinOrganization,
   leaveOrganization,
 } from "@/app/_actions/organizations";
+import Caption from "@/app/_components/Caption";
 import { formatDate, type OrganizationDetail } from "@/lib/organizations";
 import { ME } from "@/lib/realtime";
 import { FormMessage, SubmitButton, TextAreaField } from "../account/FormParts";
 import { useAccountForm } from "../account/useAccountForm";
 import LiveRefresh from "../realtime/LiveRefresh";
-import { mutedText, primaryButton, secondaryButton, tagChip } from "../ui";
+import {
+  captionButton,
+  mutedText,
+  primaryButton,
+  secondaryButton,
+  tagChip,
+} from "../ui";
 import ActionButton from "./ActionButton";
 
 function JoinForm({
@@ -77,9 +84,11 @@ export default function MembershipAction({
         <ActionButton
           action={leaveOrganization.bind(null, slug)}
           label="Rời tổ chức"
+          className={captionButton}
           confirmLabel="Rời tổ chức?"
         >
           <FiLogOut aria-hidden="true" />
+          <Caption>Rời</Caption>
         </ActionButton>
       </>
     );
@@ -96,8 +105,10 @@ export default function MembershipAction({
         <ActionButton
           action={leaveOrganization.bind(null, slug)}
           label="Rút yêu cầu"
+          className={captionButton}
         >
           <FiX aria-hidden="true" />
+          <Caption>Rút yêu cầu</Caption>
         </ActionButton>
       </div>
     );

@@ -44,13 +44,23 @@ function NavTab({ label, href, icon: Icon, tone, badge }: MobileItem) {
       aria-label={label}
       title={label}
       aria-current={active ? "page" : undefined}
-      className={`relative flex h-10 w-12 items-center justify-center rounded-md border transition-colors ${
+      className={`relative flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-md border px-1 transition-colors ${
         active
           ? `${DOMAIN_ACTIVE_BOX[tone]} ${DOMAIN_TEXT[tone]}`
           : `border-transparent ${DOMAIN_TEXT[tone]}`
       }`}
     >
       <Icon aria-hidden="true" className="text-xl" />
+      <span
+        aria-hidden="true"
+        className={`whitespace-nowrap text-[10px] leading-3 ${
+          active
+            ? "font-semibold"
+            : "font-medium text-slate-500 dark:text-slate-400"
+        }`}
+      >
+        {label}
+      </span>
       {badge === "chat" ? <ChatUnreadBadge variant="corner" /> : null}
     </Link>
   );
@@ -59,6 +69,7 @@ function NavTab({ label, href, icon: Icon, tone, badge }: MobileItem) {
 // Four tabs with the check-in button in the center, the one prominent action
 // of the bar: a filled teal square leading to /checkin. Scanning itself happens
 // in the mobile app or with the phone camera; the web page takes the typed code.
+// Each tab carries its word under the icon: a phone shows no title tooltip.
 export default function MobileNav() {
   const middle = Math.ceil(mobileItems.length / 2);
   return (
@@ -73,9 +84,15 @@ export default function MobileNav() {
         href="/checkin"
         aria-label="Điểm danh"
         title="Điểm danh"
-        className="flex h-11 w-11 items-center justify-center rounded-lg border border-teal-700 bg-teal-700 text-white transition-colors hover:bg-teal-800 dark:border-teal-400 dark:bg-teal-400 dark:text-teal-950 dark:hover:bg-teal-300"
+        className="flex h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-lg border border-teal-700 bg-teal-700 px-1 text-white transition-colors hover:bg-teal-800 dark:border-teal-400 dark:bg-teal-400 dark:text-teal-950 dark:hover:bg-teal-300"
       >
         <BsQrCode aria-hidden="true" className="text-xl" />
+        <span
+          aria-hidden="true"
+          className="whitespace-nowrap text-[10px] font-semibold leading-3"
+        >
+          Điểm danh
+        </span>
       </Link>
       {mobileItems.slice(middle).map((item) => (
         <NavTab key={item.href} {...item} />

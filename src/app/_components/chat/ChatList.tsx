@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FiEdit, FiHash, FiMessageCircle, FiSearch, FiX } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import type { ChatOrgAccess, ChatResult, ChatRoom } from "@/lib/chat";
 import {
   filterRooms,
@@ -13,7 +14,7 @@ import type { SelectOption } from "@/lib/selectMenu";
 import { type TypingMap, typingText } from "@/lib/typing";
 import SelectMenu from "../SelectMenu";
 import {
-  iconButton,
+  captionButton,
   inputField,
   mutedText,
   segmentActive,
@@ -94,9 +95,10 @@ export default function ChatList({
               onClick={() => setCreating(true)}
               aria-label="Tạo kênh"
               title="Tạo kênh"
-              className={iconButton}
+              className={captionButton}
             >
               <FiHash aria-hidden="true" />
+              <Caption>Tạo kênh</Caption>
             </button>
           ) : null}
           <button
@@ -104,9 +106,10 @@ export default function ChatList({
             onClick={() => setComposing(true)}
             aria-label="Tin nhắn mới"
             title="Tin nhắn mới"
-            className={iconButton}
+            className={captionButton}
           >
             <FiEdit aria-hidden="true" />
+            <Caption>Tin mới</Caption>
           </button>
         </div>
         <div className="relative">

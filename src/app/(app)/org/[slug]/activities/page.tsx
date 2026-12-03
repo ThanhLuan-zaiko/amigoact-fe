@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FiFileText, FiPlus, FiTrash2 } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import { listOrganizationActivities } from "@/lib/activityApi";
 import {
   activityFilter,
@@ -20,7 +21,7 @@ import EmptyState from "../../../../_components/EmptyState";
 import PageLinks from "../../../../_components/organizations/PageLinks";
 import TagFilterBar from "../../../../_components/posts/TagFilterBar";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   primaryButton,
 } from "../../../../_components/ui";
@@ -56,37 +57,43 @@ async function OrganizationActivities({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">
+      {/* Two rows on a phone, where the filter needs the width; one from sm. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="sm:min-w-0 sm:flex-1">
           <ActivityFilters slug={slug} current={filter} tag={tag} />
         </div>
         {canManage ? (
-          <>
+          <div className="flex items-center gap-2">
             <Link
               href={`${base}/drafts`}
               aria-label="Hoạt động nháp"
               title="Hoạt động nháp"
-              className={iconButton}
+              className={captionButton}
             >
               <FiFileText aria-hidden="true" />
+              <Caption>Nháp</Caption>
             </Link>
             {hasPermission(viewer, "activities.delete") ? (
               <Link
                 href={`${base}/trash`}
                 aria-label="Thùng rác hoạt động"
                 title="Thùng rác hoạt động"
-                className={iconButton}
+                className={captionButton}
               >
                 <FiTrash2 aria-hidden="true" />
+                <Caption>Thùng rác</Caption>
               </Link>
             ) : null}
             {hasPermission(viewer, "activities.create") ? (
-              <Link href={`${base}/new`} className={primaryButton}>
+              <Link
+                href={`${base}/new`}
+                className={`${primaryButton} ml-auto sm:ml-0`}
+              >
                 <FiPlus aria-hidden="true" />
                 Tạo hoạt động
               </Link>
             ) : null}
-          </>
+          </div>
         ) : null}
       </div>
       {tag ? (

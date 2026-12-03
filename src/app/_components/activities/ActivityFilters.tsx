@@ -2,7 +2,13 @@ import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FiCheckCircle, FiClock, FiList, FiXCircle } from "react-icons/fi";
 import { type ActivityFilter, activityFilterHref } from "@/lib/activityList";
-import { segmentActive, segmentIdle, segmentItem, segmentList } from "../ui";
+import {
+  segmentActive,
+  segmentIcon,
+  segmentIdle,
+  segmentItemCompact,
+  segmentList,
+} from "../ui";
 
 const FILTERS: { value: ActivityFilter; label: string; icon: IconType }[] = [
   { value: "all", label: "Tất cả", icon: FiList },
@@ -32,10 +38,10 @@ export default function ActivityFilters({
             aria-label={label}
             title={label}
             aria-current={active ? "page" : undefined}
-            className={`${segmentItem} ${active ? segmentActive : segmentIdle}`}
+            className={`${segmentItemCompact} ${active ? segmentActive : segmentIdle}`}
           >
-            <Icon aria-hidden="true" />
-            <span className={active ? "" : "hidden sm:inline"}>{label}</span>
+            <Icon aria-hidden="true" className={segmentIcon} />
+            <span className="whitespace-nowrap">{label}</span>
           </Link>
         );
       })}

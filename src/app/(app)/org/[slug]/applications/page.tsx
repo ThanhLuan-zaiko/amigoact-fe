@@ -5,6 +5,7 @@ import {
   approveApplication,
   rejectApplication,
 } from "@/app/_actions/organizations";
+import Caption from "@/app/_components/Caption";
 import { requireUser } from "@/lib/auth";
 import { getApplications, getOrganization } from "@/lib/organizationApi";
 import { formatDate, initials, pageOffset } from "@/lib/organizations";
@@ -16,6 +17,7 @@ import ActionButton from "../../../../_components/organizations/ActionButton";
 import PageLinks from "../../../../_components/organizations/PageLinks";
 import LiveRefresh from "../../../../_components/realtime/LiveRefresh";
 import {
+  captionButton,
   mutedText,
   panel,
   primaryButton,
@@ -103,13 +105,16 @@ async function ApplicationList({
                 className={primaryButton}
               >
                 <FiCheck aria-hidden="true" />
+                <span className="sm:hidden">Duyệt</span>
               </ActionButton>
               <ActionButton
                 action={rejectApplication.bind(null, slug, application.user_id)}
                 label="Từ chối"
+                className={captionButton}
                 confirmLabel="Từ chối?"
               >
                 <FiX aria-hidden="true" />
+                <Caption>Từ chối</Caption>
               </ActionButton>
             </div>
           </li>

@@ -1,3 +1,4 @@
+import { SAMPLE_ISSUER, SAMPLE_VERIFY_URL } from "@/lib/certificateFrame";
 import {
   type Layout,
   PAGE_HEIGHT,
@@ -6,6 +7,7 @@ import {
   type PlacementKey,
   pagePoint,
 } from "@/lib/certificates";
+import CertificateFrame from "./CertificateFrame";
 
 const SAMPLE_TEXT: Record<PlacementKey, string> = {
   name: "Nguyễn Văn A",
@@ -21,16 +23,22 @@ type CertificatePreviewProps = {
   label: string;
   // The real texts of an issued certificate. Without them, sample texts are shown.
   texts?: Record<PlacementKey, string>;
+  // Shown by the built-in frame of a page without a background picture.
+  issuer?: string;
+  verifyUrl?: string;
 };
 
 // The certificate page drawn as SVG, so each text sits at its x/y percentage without
 // inline styles. The page is A4 landscape in points, so font sizes match the printout.
 // The paper stays white in dark mode, because it shows what gets printed.
+// Without a background picture the page gets the built-in frame, as in the PDF.
 export default function CertificatePreview({
   layout,
   backgroundUrl,
   label,
   texts = SAMPLE_TEXT,
+  issuer = SAMPLE_ISSUER,
+  verifyUrl = SAMPLE_VERIFY_URL,
 }: CertificatePreviewProps) {
   return (
     <svg
@@ -47,7 +55,13 @@ export default function CertificatePreview({
           height={PAGE_HEIGHT}
           preserveAspectRatio="xMidYMid slice"
         />
-      ) : null}
+      ) : (
+        <CertificateFrame
+          layout={layout}
+          issuer={issuer}
+          verifyUrl={verifyUrl}
+        />
+      )}
       {PLACEMENT_KEYS.map((key) => {
         const placement = layout[key];
         const point = pagePoint(placement);

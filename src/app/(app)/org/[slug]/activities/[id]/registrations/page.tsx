@@ -7,6 +7,7 @@ import {
   approveRegistration,
   rejectRegistration,
 } from "@/app/_actions/activities";
+import Caption from "@/app/_components/Caption";
 import {
   formatDateTime,
   REGISTRATION_STATUS_LABELS,
@@ -23,6 +24,7 @@ import IconStat from "../../../../../../_components/IconStat";
 import ActionButton from "../../../../../../_components/organizations/ActionButton";
 import PageLinks from "../../../../../../_components/organizations/PageLinks";
 import {
+  captionButton,
   mutedText,
   neutralButton,
   panel,
@@ -141,15 +143,18 @@ async function RegistrationList({
                     className={primaryButton}
                   >
                     <FiCheck aria-hidden="true" />
+                    <span className="sm:hidden">Duyệt</span>
                   </ActionButton>
                 ) : null}
                 {ACTIVE.includes(registration.status) ? (
                   <ActionButton
                     action={rejectRegistration.bind(null, registration.id)}
                     label="Từ chối"
+                    className={captionButton}
                     confirmLabel="Từ chối?"
                   >
                     <FiX aria-hidden="true" />
+                    <Caption>Từ chối</Caption>
                   </ActionButton>
                 ) : null}
               </li>

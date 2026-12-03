@@ -13,6 +13,7 @@ Giao diện cho cơ chế phân quyền giống Discord. Quy tắc và API nằm
 | ---- | ---- |
 | Mục "Cài đặt" và trang `/settings` | `organization.update` |
 | Mục "Yêu cầu" | `applications.review` |
+| Mở hồ sơ thành viên từ danh sách thành viên | `members.remove` hoặc `applications.review` (`canReadMemberProfiles`) |
 | Mục "Chứng nhận", trang `/certificates` | `certificates.templates` (mục hiện khi có bất kỳ quyền chứng nhận nào) |
 | Danh sách hoạt động: bản nháp | bất kỳ quyền `activities.*` |
 | Nút "Tạo hoạt động" và trang `/activities/new` | `activities.create` |

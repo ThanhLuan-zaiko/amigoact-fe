@@ -8,13 +8,14 @@ import {
   FiUserPlus,
 } from "react-icons/fi";
 import { reinstateCertificate } from "@/app/_actions/certificates";
+import Caption from "@/app/_components/Caption";
 import { hoursText } from "@/lib/attendance";
 import { getActivityCertificates, getTemplates } from "@/lib/certificateApi";
 import { CERTIFICATE_STATUS_LABELS } from "@/lib/certificates";
 import { formatDate } from "@/lib/organizations";
 import IconStat from "../IconStat";
 import ActionButton from "../organizations/ActionButton";
-import { iconButton, mutedText, panel, sectionTitle, tagChip } from "../ui";
+import { captionButton, mutedText, panel, sectionTitle, tagChip } from "../ui";
 import IssueForm from "./IssueForm";
 import RevokeButton from "./RevokeButton";
 
@@ -24,7 +25,8 @@ type CertificatePanelProps = {
   timeZone: string;
 };
 
-// For managers of a completed activity: issue certificates to everyone who attended,
+// For managers of a finished or cancelled activity: issue certificates to everyone
+// who attended,
 // then revoke or reinstate one. Render it behind a Suspense boundary.
 export default async function CertificatePanel({
   activityId,
@@ -104,9 +106,10 @@ export default async function CertificatePanel({
                   href={`/certificates/verify/${encodeURIComponent(item.serial_no)}`}
                   aria-label="Xem trang xác minh"
                   title="Xem trang xác minh"
-                  className={iconButton}
+                  className={captionButton}
                 >
                   <FiExternalLink aria-hidden="true" />
+                  <Caption>Xác minh</Caption>
                 </Link>
                 {item.status === "issued" ? (
                   <RevokeButton id={item.id} />
@@ -114,9 +117,11 @@ export default async function CertificatePanel({
                   <ActionButton
                     action={reinstateCertificate.bind(null, item.id)}
                     label="Hoàn tác thu hồi"
+                    className={captionButton}
                     confirmLabel="Cho chứng nhận có hiệu lực lại?"
                   >
                     <FiRotateCcw aria-hidden="true" />
+                    <Caption>Hoàn tác</Caption>
                   </ActionButton>
                 )}
               </div>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FiCalendar, FiCheck, FiClock, FiList, FiX } from "react-icons/fi";
 import { approveAppeal, rejectAppeal } from "@/app/_actions/attendance";
+import Caption from "@/app/_components/Caption";
 import { getActivity } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
@@ -14,6 +15,7 @@ import EmptyState from "../../../../../../_components/EmptyState";
 import IconStat from "../../../../../../_components/IconStat";
 import ActionButton from "../../../../../../_components/organizations/ActionButton";
 import {
+  captionButton,
   mutedText,
   panel,
   primaryButton,
@@ -106,9 +108,11 @@ async function AppealsContent({
                       <ActionButton
                         action={rejectAppeal.bind(null, appeal.id)}
                         label="Từ chối"
+                        className={captionButton}
                         confirmLabel="Từ chối khiếu nại?"
                       >
                         <FiX aria-hidden="true" />
+                        <Caption>Từ chối</Caption>
                       </ActionButton>
                     </div>
                   ) : null}

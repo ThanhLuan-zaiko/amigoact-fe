@@ -1,11 +1,12 @@
 import { FiCalendar, FiRotateCcw, FiTrash2 } from "react-icons/fi";
 import { purgeActivity, restoreActivity } from "@/app/_actions/activities";
+import Caption from "@/app/_components/Caption";
 import { formatDateTime } from "@/lib/activities";
 import type { ActivityTrashItem } from "@/lib/activityList";
 import IconStat from "../IconStat";
 import ActionButton from "../organizations/ActionButton";
 import ConfirmAction from "../posts/ConfirmAction";
-import { mutedText, splitList, splitRow } from "../ui";
+import { captionButton, mutedText, splitList, splitRow } from "../ui";
 
 // Restoring is safe, so it runs at once and the activity comes back as a draft.
 // Removing for good needs the title typed again, and only the owner sees it.
@@ -41,13 +42,16 @@ export default function ActivityTrashList({
             <ActionButton
               action={restoreActivity.bind(null, slug, item.id)}
               label="Khôi phục"
+              className={captionButton}
             >
               <FiRotateCcw aria-hidden="true" />
+              <Caption>Khôi phục</Caption>
             </ActionButton>
             {item.can_purge ? (
               <ConfirmAction
                 action={purgeActivity.bind(null, slug, item.id)}
                 label="Xóa vĩnh viễn"
+                caption="Xóa hẳn"
                 icon={<FiTrash2 aria-hidden="true" />}
                 title="Xóa vĩnh viễn hoạt động?"
                 confirmLabel="Xóa vĩnh viễn"

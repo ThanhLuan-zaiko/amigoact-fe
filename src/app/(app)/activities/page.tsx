@@ -3,15 +3,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BsQrCode } from "react-icons/bs";
 import {
+  FiAward,
   FiCalendar,
   FiCheck,
   FiClock,
   FiCompass,
+  FiDownload,
   FiFlag,
   FiMapPin,
   FiX,
 } from "react-icons/fi";
 import { cancelRegistration } from "@/app/_actions/activities";
+import Caption from "@/app/_components/Caption";
 import BarListChart from "@/app/_components/charts/BarListChart";
 import DonutChart from "@/app/_components/charts/DonutChart";
 import { formatDateTime } from "@/lib/activities";
@@ -19,7 +22,11 @@ import { getMyRegistrations } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { requireUser } from "@/lib/auth";
-import { MY_REGISTRATION_EVENTS } from "@/lib/liveEvents";
+import { certificateHref, certificatePdfHref } from "@/lib/certificates";
+import {
+  MY_CERTIFICATE_EVENTS,
+  MY_REGISTRATION_EVENTS,
+} from "@/lib/liveEvents";
 import { ME } from "@/lib/realtime";
 import {
   registrationStatusSlices,
@@ -34,7 +41,7 @@ import ActionButton from "../../_components/organizations/ActionButton";
 import PageHeader from "../../_components/PageHeader";
 import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   panel,
   primaryButton,
@@ -46,6 +53,12 @@ import {
 export const metadata: Metadata = {
   title: "Hoạt động của tôi | AmigoACT",
 };
+
+// A registration changed, or a certificate was issued or revoked.
+const MY_ACTIVITY_EVENTS = [
+  ...MY_REGISTRATION_EVENTS,
+  ...MY_CERTIFICATE_EVENTS,
+] as const;
 
 async function MyActivities() {
   await requireUser("/activities");
@@ -152,6 +165,28 @@ async function MyActivities() {
                 {APPEAL_STATUS_LABELS[registration.appeal_status]}
               </span>
             ) : null}
+            {registration.certificate_serial ? (
+              <>
+                <Link
+                  href={certificateHref(registration.certificate_serial)}
+                  aria-label="Xem chứng nhận"
+                  title="Xem chứng nhận"
+                  className={captionButton}
+                >
+                  <FiAward aria-hidden="true" />
+                  <Caption>Chứng nhận</Caption>
+                </Link>
+                <a
+                  href={certificatePdfHref(registration.certificate_serial)}
+                  aria-label="Tải PDF chứng nhận"
+                  title="Tải PDF chứng nhận"
+                  className={captionButton}
+                >
+                  <FiDownload aria-hidden="true" />
+                  <Caption>Tải PDF</Caption>
+                </a>
+              </>
+            ) : null}
             {registration.can_appeal ? (
               <AppealButton registrationId={registration.id} />
             ) : null}
@@ -159,9 +194,11 @@ async function MyActivities() {
               <ActionButton
                 action={cancelRegistration.bind(null, registration.id)}
                 label="Hủy đăng ký"
+                className={captionButton}
                 confirmLabel="Hủy đăng ký?"
               >
                 <FiX aria-hidden="true" />
+                <Caption>Hủy đăng ký</Caption>
               </ActionButton>
             ) : null}
           </li>
@@ -185,9 +222,10 @@ export default function ActivitiesPage() {
               href="/hours"
               aria-label="Giờ tình nguyện"
               title="Giờ tình nguyện"
-              className={iconButton}
+              className={captionButton}
             >
               <FiClock aria-hidden="true" />
+              <Caption>Giờ</Caption>
             </Link>
             <Link href="/checkin" className={primaryButton}>
               <BsQrCode aria-hidden="true" />
@@ -196,7 +234,7 @@ export default function ActivitiesPage() {
           </>
         }
       />
-      <LiveRefresh topic={ME} types={MY_REGISTRATION_EVENTS} />
+      <LiveRefresh topic={ME} types={MY_ACTIVITY_EVENTS} />
       <Suspense fallback={<p className={mutedText}>Đang tải…</p>}>
         <MyActivities />
       </Suspense>

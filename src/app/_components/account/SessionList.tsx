@@ -44,9 +44,11 @@ export default async function SessionList() {
                 <button
                   type="submit"
                   aria-label="Đăng xuất thiết bị này"
+                  title="Đăng xuất thiết bị này"
                   className={secondaryButton}
                 >
                   <FiXCircle aria-hidden="true" />
+                  <span className="sm:hidden">Đăng xuất</span>
                 </button>
               </form>
             )}

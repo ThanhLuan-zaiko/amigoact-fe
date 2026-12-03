@@ -8,6 +8,7 @@ import {
   FiExternalLink,
   FiUsers,
 } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import { activityHref } from "@/lib/activityRoutes";
 import { hoursText } from "@/lib/attendance";
 import { requireUser } from "@/lib/auth";
@@ -25,7 +26,7 @@ import IconStat from "../../_components/IconStat";
 import PageHeader from "../../_components/PageHeader";
 import LiveRefresh from "../../_components/realtime/LiveRefresh";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   panel,
   splitList,
@@ -115,9 +116,10 @@ async function MyCertificatesContent() {
               href={`/certificates/verify/${encodeURIComponent(certificate.serial_no)}`}
               aria-label="Xem và in"
               title="Xem và in"
-              className={iconButton}
+              className={captionButton}
             >
               <FiExternalLink aria-hidden="true" />
+              <Caption>Xem, in</Caption>
             </Link>
           </li>
         ))}

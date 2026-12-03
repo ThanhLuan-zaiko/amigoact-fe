@@ -16,7 +16,13 @@ import {
 import type { ViewerMembership } from "@/lib/organizations";
 import { orgBase } from "@/lib/orgRoutes";
 import { hasModule, hasPermission } from "@/lib/roles";
-import { segmentActive, segmentIdle, segmentItem, segmentList } from "../ui";
+import {
+  segmentActive,
+  segmentIcon,
+  segmentIdle,
+  segmentItemCompact,
+  segmentList,
+} from "../ui";
 
 type OrgNavProps = {
   slug: string;
@@ -95,11 +101,11 @@ export default function OrgNav({ slug, viewer }: OrgNavProps) {
               aria-label={label}
               title={label}
               aria-current={active ? "page" : undefined}
-              className={`${segmentItem} ${active ? segmentActive : segmentIdle}`}
+              className={`${segmentItemCompact} ${active ? segmentActive : segmentIdle}`}
             >
-              <Icon aria-hidden="true" />
+              <Icon aria-hidden="true" className={segmentIcon} />
               {/* On a phone only the current section keeps its word. */}
-              <span className={active ? "" : "hidden sm:inline"}>{label}</span>
+              <span className="whitespace-nowrap">{label}</span>
             </Link>
           );
         })}

@@ -1,74 +1,89 @@
 "use client";
 
-import Form from "next/form";
-import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { FiSearch } from "react-icons/fi";
+import { QUICK_SEARCH_LABEL } from "@/lib/quickSearch";
+import QuickSearchBox from "./search/QuickSearchBox";
 import { iconButton } from "./ui";
 
 const HOME_PATH = "/";
 
-// The home page's "Tổ chức" tab searches organizations. Every other page searches
-// activities on the home page's "Hoạt động" tab. On one of those two tabs the
-// header shows the words being searched.
+// On the home page's "Tổ chức" or "Tất cả" activity tab, the box starts with the
+// words being searched there, and Enter stays on that tab.
 function useSearchScope() {
   const pathname = usePathname();
-  const tab = useSearchParams().get("tab");
-  const onHome = pathname === HOME_PATH;
-  return tab === "orgs" && onHome
-    ? {
-        tab: "orgs",
-        label: "Tìm tổ chức",
-        // Phones have no header input, so the link jumps to the one in the page.
-        mobileHref: `${HOME_PATH}?tab=orgs#org-search`,
-        showsQuery: true,
-      }
-    : {
-        tab: "activities",
-        label: "Tìm hoạt động, thành phố",
-        mobileHref: `${HOME_PATH}?tab=activities#activity-search`,
-        showsQuery: onHome && tab === "activities",
-      };
-}
-
-export function HeaderSearchForm() {
-  const { tab, label, showsQuery } = useSearchScope();
   const params = useSearchParams();
+  const onHome = pathname === HOME_PATH;
+  const tab = params.get("tab");
+  const organizationsTab = onHome && tab === "orgs";
   // The activity tab reads an old ?city= link as its search, so the box shows it.
   const query =
     params.get("q") || (tab === "activities" ? params.get("city") : "") || "";
-  const value = showsQuery ? query : "";
+  const showsQuery = onHome && (tab === "orgs" || tab === "activities");
+  return { organizationsTab, value: showsQuery ? query : "" };
+}
+
+// The header search box from md: activities, cities and organizations as the
+// viewer types (see QuickSearchBox).
+export function HeaderSearchForm() {
+  const { organizationsTab, value } = useSearchScope();
   return (
-    <Form
-      action={HOME_PATH}
-      className="hidden h-10 max-w-xl flex-1 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm text-slate-500 transition-colors focus-within:border-teal-700 md:flex dark:border-slate-800 dark:focus-within:border-teal-400"
-    >
-      <FiSearch aria-hidden="true" className="shrink-0" />
-      <input type="hidden" name="tab" value={tab} />
-      <input
-        key={`${tab}:${value}`}
-        type="search"
-        name="q"
-        defaultValue={value}
-        maxLength={100}
-        aria-label={label}
-        placeholder={label}
-        className="w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-500 dark:text-slate-100"
+    <div className="hidden max-w-xl flex-1 md:flex">
+      <QuickSearchBox
+        key={`${organizationsTab}:${value}`}
+        mode="bar"
+        initialValue={value}
+        organizationsTab={organizationsTab}
       />
-    </Form>
+    </div>
   );
 }
 
-export function HeaderSearchLink() {
-  const { label, mobileHref } = useSearchScope();
+// Phones have no room for the box in the header: the magnifier opens the same
+// search on a screen of its own, over the page and the bottom bar.
+export function HeaderSearchButton() {
+  const { organizationsTab, value } = useSearchScope();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // A result opens another page; the screen closes with the move.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on navigation only.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   return (
-    <Link
-      href={mobileHref}
-      aria-label={label}
-      title={label}
-      className={`${iconButton} md:hidden`}
-    >
-      <FiSearch aria-hidden="true" />
-    </Link>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={QUICK_SEARCH_LABEL}
+        title={QUICK_SEARCH_LABEL}
+        aria-haspopup="dialog"
+        className={`${iconButton} md:hidden`}
+      >
+        <FiSearch aria-hidden="true" />
+      </button>
+      {open
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={QUICK_SEARCH_LABEL}
+              className="fixed inset-0 z-40 flex flex-col bg-white md:hidden dark:bg-slate-950"
+            >
+              <QuickSearchBox
+                mode="sheet"
+                initialValue={value}
+                organizationsTab={organizationsTab}
+                onDone={() => setOpen(false)}
+              />
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }

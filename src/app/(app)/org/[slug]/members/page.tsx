@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FiCalendar } from "react-icons/fi";
 import { requireUser } from "@/lib/auth";
+import { canReadMemberProfiles, memberProfilePath } from "@/lib/memberProfile";
 import { getMembers, getOrganization, getRoles } from "@/lib/organizationApi";
 import { formatDate, initials, pageOffset } from "@/lib/organizations";
+import { orgBase } from "@/lib/orgRoutes";
 import { orgTopic } from "@/lib/realtime";
 import { viewerTimeZone } from "@/lib/viewerTimeZone";
 import IconStat from "../../../../_components/IconStat";
@@ -46,6 +49,10 @@ async function MemberList({
     );
   }
 
+  // Those who manage members open each member's profile from the list.
+  const profileBase = canReadMemberProfiles(organization.viewer)
+    ? orgBase(slug, organization.viewer.role === "owner")
+    : null;
   return (
     <section className={`${panel} flex flex-col gap-3 p-4 sm:p-6`}>
       <LiveRefresh topic={orgTopic(organization.id)} types={MEMBER_EVENTS} />
@@ -60,9 +67,18 @@ async function MemberList({
               {initials(member.full_name)}
             </div>
             <div className="min-w-0 flex-1 basis-40">
-              <p className="truncate text-sm font-semibold">
-                {member.full_name}
-              </p>
+              {profileBase ? (
+                <Link
+                  href={memberProfilePath(profileBase, member.user_id)}
+                  className="block truncate text-sm font-semibold transition-colors hover:text-teal-700 dark:hover:text-teal-400"
+                >
+                  {member.full_name}
+                </Link>
+              ) : (
+                <p className="truncate text-sm font-semibold">
+                  {member.full_name}
+                </p>
+              )}
               <IconStat icon={FiCalendar} label="Ngày tham gia">
                 {formatDate(member.joined_at, timeZone)}
               </IconStat>

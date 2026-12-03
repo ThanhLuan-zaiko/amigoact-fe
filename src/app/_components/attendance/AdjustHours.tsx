@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FiEdit2, FiSave, FiX } from "react-icons/fi";
 import { adjustHours } from "@/app/_actions/attendance";
+import Caption from "@/app/_components/Caption";
 import {
   FormMessage,
   SubmitButton,
@@ -10,7 +11,7 @@ import {
   TextField,
 } from "../account/FormParts";
 import { useAccountForm } from "../account/useAccountForm";
-import { iconButton } from "../ui";
+import { captionButton, iconButton } from "../ui";
 
 function AdjustForm({
   activityId,
@@ -83,9 +84,10 @@ export default function AdjustHours({
       aria-label="Điều chỉnh giờ"
       title="Điều chỉnh giờ"
       onClick={() => setOpen(true)}
-      className={iconButton}
+      className={captionButton}
     >
       <FiEdit2 aria-hidden="true" />
+      <Caption>Điều chỉnh</Caption>
     </button>
   );
 }

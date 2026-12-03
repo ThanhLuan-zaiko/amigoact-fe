@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { FiCheck, FiCrosshair, FiX } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import {
   DEFAULT_FOCUS,
   type Focus,
@@ -14,7 +15,7 @@ import { sizedSrc } from "@/lib/pictureSizes";
 import { type FocusResult, setMediaFocus } from "../_actions/media";
 import DialogCloseButton from "./DialogCloseButton";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   primaryButton,
   secondaryButton,
@@ -110,9 +111,10 @@ export default function FocusButton({
         onClick={start}
         aria-label="Chọn điểm lấy nét"
         title="Chọn điểm lấy nét"
-        className={iconButton}
+        className={captionButton}
       >
         <FiCrosshair aria-hidden="true" />
+        <Caption>Lấy nét</Caption>
       </button>
       <dialog
         ref={dialogRef}

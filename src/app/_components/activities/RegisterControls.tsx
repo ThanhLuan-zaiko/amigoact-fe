@@ -3,6 +3,7 @@ import {
   cancelRegistration,
   registerForActivity,
 } from "@/app/_actions/activities";
+import Caption from "@/app/_components/Caption";
 import {
   type ActivityDetail,
   formatTimeRange,
@@ -11,7 +12,12 @@ import {
 } from "@/lib/activities";
 import IconStat from "../IconStat";
 import ActionButton from "../organizations/ActionButton";
-import { primaryButton, secondaryButton, sectionTitle } from "../ui";
+import {
+  captionButton,
+  primaryButton,
+  secondaryButton,
+  sectionTitle,
+} from "../ui";
 import RegistrationBadge from "./RegistrationBadge";
 
 // What the viewer can do for one seat: the whole activity, or one shift of it.
@@ -45,9 +51,11 @@ function SeatControl({
         <ActionButton
           action={cancelRegistration.bind(null, registration.id)}
           label="Hủy đăng ký"
+          className={captionButton}
           confirmLabel="Hủy đăng ký?"
         >
           <FiX aria-hidden="true" />
+          <Caption>Hủy đăng ký</Caption>
         </ActionButton>
       ) : null}
       {!registration && activity.registration_open ? (

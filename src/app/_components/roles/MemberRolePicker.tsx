@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { FiSave, FiTag } from "react-icons/fi";
 import { setMemberRoles } from "@/app/_actions/roles";
+import Caption from "@/app/_components/Caption";
 import { DEMOTE_REASONS, removesRole } from "@/lib/moderationReasons";
 import type { RoleBadge, RoleInfo } from "@/lib/roles";
 import { FormMessage, SubmitButton } from "../account/FormParts";
 import { useAccountForm } from "../account/useAccountForm";
 import ReasonPicker from "../ReasonPicker";
-import { iconButton } from "../ui";
+import { captionButton } from "../ui";
 import RoleDot from "./RoleDot";
 
 type MemberRolePickerProps = {
@@ -47,9 +48,10 @@ export default function MemberRolePicker({
       <summary
         aria-label="Gán vai trò"
         title="Gán vai trò"
-        className={`${iconButton} cursor-pointer list-none`}
+        className={`${captionButton} cursor-pointer list-none`}
       >
         <FiTag aria-hidden="true" />
+        <Caption>Vai trò</Caption>
       </summary>
       <form
         {...formProps}

@@ -10,6 +10,7 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import { type ChatMessage, type MessageRights, QUICK_EMOJI } from "@/lib/chat";
+import Caption from "../Caption";
 
 type MessageToolsProps = {
   message: ChatMessage;
@@ -26,10 +27,16 @@ type MessageToolsProps = {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400";
 
+// On a phone each tool carries a short word under its icon (see Caption).
+const toolBox =
+  "inline-flex h-10 min-w-10 flex-col items-center justify-center gap-0.5 rounded-md px-2 sm:h-8 sm:w-8 sm:min-w-8 sm:px-0";
+
 export const toolButton = `inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:border-teal-700 hover:text-teal-700 ${focusRing} dark:border-slate-800 dark:text-slate-400 dark:hover:border-teal-400 dark:hover:text-teal-400`;
 
+const toolCaptionButton = `${toolBox} border border-slate-200 text-slate-600 transition-colors hover:border-teal-700 hover:text-teal-700 ${focusRing} dark:border-slate-800 dark:text-slate-400 dark:hover:border-teal-400 dark:hover:text-teal-400`;
+
 // Red only on the delete button, the one action here that cannot be undone.
-const deleteButton = `inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-red-700 transition-colors hover:border-red-700 ${focusRing} dark:border-slate-800 dark:text-red-400 dark:hover:border-red-400`;
+const deleteButton = `${toolBox} border border-slate-200 text-red-700 transition-colors hover:border-red-700 ${focusRing} dark:border-slate-800 dark:text-red-400 dark:hover:border-red-400`;
 
 function chipClass(mine: boolean): string {
   return `inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-sm transition-colors disabled:cursor-default ${focusRing} ${
@@ -43,10 +50,12 @@ function Tool({
   label,
   icon: Icon,
   onClick,
-  className = toolButton,
+  caption,
+  className = toolCaptionButton,
   pressed,
 }: {
   label: string;
+  caption: string;
   icon: IconType;
   onClick: () => void;
   className?: string;
@@ -62,6 +71,7 @@ function Tool({
       className={className}
     >
       <Icon aria-hidden="true" />
+      <Caption>{caption}</Caption>
     </button>
   );
 }
@@ -107,22 +117,34 @@ export default function MessageTools({
         className={`${open ? "flex" : "hidden"} flex-wrap items-center gap-1.5`}
       >
         {rights.reply ? (
-          <Tool label="Trả lời" icon={FiCornerUpLeft} onClick={onReply} />
+          <Tool
+            label="Trả lời"
+            caption="Trả lời"
+            icon={FiCornerUpLeft}
+            onClick={onReply}
+          />
         ) : null}
         {rights.react ? (
           <Tool
             label="Chọn cảm xúc"
+            caption="Cảm xúc"
             icon={FiSmile}
             pressed={picking}
             onClick={() => setPicking((value) => !value)}
           />
         ) : null}
         {rights.edit ? (
-          <Tool label="Sửa tin nhắn" icon={FiEdit2} onClick={onEdit} />
+          <Tool
+            label="Sửa tin nhắn"
+            caption="Sửa"
+            icon={FiEdit2}
+            onClick={onEdit}
+          />
         ) : null}
         {rights.pin ? (
           <Tool
             label={pinLabel}
+            caption={message.pinned ? "Bỏ ghim" : "Ghim"}
             icon={FiBookmark}
             pressed={message.pinned}
             onClick={onPin}
@@ -131,6 +153,7 @@ export default function MessageTools({
         {rights.delete ? (
           <Tool
             label="Xóa tin nhắn"
+            caption="Xóa"
             icon={FiTrash2}
             onClick={onDelete}
             className={deleteButton}

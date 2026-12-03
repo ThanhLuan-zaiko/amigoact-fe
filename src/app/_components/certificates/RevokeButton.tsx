@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { FiSlash, FiX } from "react-icons/fi";
 import { revokeCertificate } from "@/app/_actions/certificates";
+import Caption from "@/app/_components/Caption";
 import { reasonError } from "@/lib/certificates";
 import { FormMessage, SubmitButton, TextAreaField } from "../account/FormParts";
 import { useAccountForm } from "../account/useAccountForm";
-import { iconButton, neutralButton } from "../ui";
+import { captionButton, iconButton, neutralButton } from "../ui";
 
 function RevokeForm({ id, onClose }: { id: string; onClose: () => void }) {
   const { state, pending, formProps } = useAccountForm(
@@ -67,9 +68,10 @@ export default function RevokeButton({ id }: { id: string }) {
       aria-label="Thu hồi chứng nhận"
       title="Thu hồi chứng nhận"
       onClick={() => setOpen(true)}
-      className={iconButton}
+      className={captionButton}
     >
       <FiSlash aria-hidden="true" />
+      <Caption>Thu hồi</Caption>
     </button>
   );
 }

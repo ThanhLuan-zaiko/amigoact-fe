@@ -1,3 +1,4 @@
+import type { MemberProfile } from "./memberProfile";
 import "server-only";
 import { getAccessToken } from "./auth";
 import { backendFetch } from "./backend";
@@ -120,6 +121,19 @@ export async function getMembers(
 ): Promise<MemberPage | null> {
   const result = await backendFetch<MemberPage>(
     `${organizationPath(slug)}/members?limit=${PAGE_SIZE}&offset=${offset}`,
+    { method: "GET", token: await getAccessToken() },
+  );
+  return result.ok ? result.data : null;
+}
+
+// Contact details and work in the organization, for those who manage members.
+// Null when the viewer may not read it or the person is not a member.
+export async function getMember(
+  slug: string,
+  userId: string,
+): Promise<MemberProfile | null> {
+  const result = await backendFetch<MemberProfile>(
+    `${organizationPath(slug)}/members/${encodeURIComponent(userId)}`,
     { method: "GET", token: await getAccessToken() },
   );
   return result.ok ? result.data : null;

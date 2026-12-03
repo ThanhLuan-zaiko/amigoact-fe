@@ -9,6 +9,7 @@ import {
   FiUserCheck,
   FiUsers,
 } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import StackedBarChart from "@/app/_components/charts/StackedBarChart";
 import VerticalBarChart from "@/app/_components/charts/VerticalBarChart";
 import { MY_ORGANIZATION_EVENTS } from "@/lib/liveEvents";
@@ -20,7 +21,13 @@ import EmptyState from "../../_components/EmptyState";
 import OwnedOrganizationCard from "../../_components/organizations/OwnedOrganizationCard";
 import PageHeader from "../../_components/PageHeader";
 import LiveRefresh from "../../_components/realtime/LiveRefresh";
-import { mutedText, panel, primaryButton } from "../../_components/ui";
+import {
+  mutedText,
+  panel,
+  primaryButton,
+  wideWord,
+  wordLink,
+} from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Tổ chức của tôi | AmigoACT" };
 
@@ -96,37 +103,41 @@ export default function OrganizationsPage() {
               href="/drafts"
               aria-label="Bản nháp"
               title="Bản nháp"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+              className={wordLink}
             >
               <FiFileText aria-hidden="true" />
-              <span className="hidden sm:inline">Bản nháp</span>
+              <Caption>Nháp</Caption>
+              <span className={wideWord}>Bản nháp</span>
             </Link>
             <Link
               href="/organizations/joined"
               aria-label="Tổ chức đã tham gia"
               title="Tổ chức đã tham gia"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+              className={wordLink}
             >
               <FiUserCheck aria-hidden="true" />
-              <span className="hidden sm:inline">Đã tham gia</span>
+              <Caption>Đã tham gia</Caption>
+              <span className={wideWord}>Đã tham gia</span>
             </Link>
             <Link
               href="/?tab=orgs"
               aria-label="Khám phá tổ chức"
               title="Khám phá tổ chức"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+              className={wordLink}
             >
               <FiCompass aria-hidden="true" />
-              <span className="hidden sm:inline">Khám phá</span>
+              <Caption>Khám phá</Caption>
+              <span className={wideWord}>Khám phá</span>
             </Link>
             <Link
               href="/trash"
               aria-label="Tổ chức đã xóa"
               title="Tổ chức đã xóa"
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-semibold transition-colors hover:border-teal-700 hover:text-teal-700 dark:border-slate-800 dark:hover:border-teal-400 dark:hover:text-teal-400"
+              className={wordLink}
             >
               <FiTrash2 aria-hidden="true" />
-              <span className="hidden sm:inline">Tổ chức đã xóa</span>
+              <Caption>Đã xóa</Caption>
+              <span className={wideWord}>Tổ chức đã xóa</span>
             </Link>
             <Link
               href="/organizations/new"
@@ -135,7 +146,7 @@ export default function OrganizationsPage() {
               className={primaryButton}
             >
               <FiPlus aria-hidden="true" />
-              <span className="hidden sm:inline">Tạo tổ chức</span>
+              Tạo tổ chức
             </Link>
           </>
         }

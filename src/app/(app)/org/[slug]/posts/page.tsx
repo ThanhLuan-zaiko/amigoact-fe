@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FiEdit3, FiFileText, FiTrash2 } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import { getOrganization } from "@/lib/organizationApi";
 import { getOrgPosts } from "@/lib/postApi";
 import { feedFilter, postPath } from "@/lib/posts";
@@ -16,7 +17,7 @@ import FeedFilters, {
 } from "../../../../_components/posts/FeedFilters";
 import TagFilterBar from "../../../../_components/posts/TagFilterBar";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   primaryButton,
 } from "../../../../_components/ui";
@@ -49,6 +50,7 @@ async function OrganizationFeed({
   }
   const base = postPath(slug);
   const isMember = organization.viewer.status === "active";
+  const canModerate = hasPermission(organization.viewer, "posts.moderate");
   const kind = filter === "all" ? null : filter;
   const more = page?.nextBefore
     ? `${base}${listQuery({ filter: kind, tag, before: page.nextBefore })}`
@@ -56,35 +58,45 @@ async function OrganizationFeed({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1">
+      {/* Two rows on a phone, where the filter needs the width; one from sm. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="sm:min-w-0 sm:flex-1">
           <FeedFilters path={base} current={filter} tag={tag} />
         </div>
-        {isMember ? (
-          <Link
-            href={`${base}/drafts`}
-            aria-label="Bản nháp của tôi"
-            title="Bản nháp của tôi"
-            className={iconButton}
-          >
-            <FiFileText aria-hidden="true" />
-          </Link>
-        ) : null}
-        {hasPermission(organization.viewer, "posts.moderate") ? (
-          <Link
-            href={`${base}/trash`}
-            aria-label="Thùng rác bài viết"
-            title="Thùng rác bài viết"
-            className={iconButton}
-          >
-            <FiTrash2 aria-hidden="true" />
-          </Link>
-        ) : null}
-        {isMember ? (
-          <Link href={`${base}/new`} className={primaryButton}>
-            <FiEdit3 aria-hidden="true" />
-            Viết bài
-          </Link>
+        {isMember || canModerate ? (
+          <div className="flex items-center gap-2">
+            {isMember ? (
+              <Link
+                href={`${base}/drafts`}
+                aria-label="Bản nháp của tôi"
+                title="Bản nháp của tôi"
+                className={captionButton}
+              >
+                <FiFileText aria-hidden="true" />
+                <Caption>Nháp</Caption>
+              </Link>
+            ) : null}
+            {canModerate ? (
+              <Link
+                href={`${base}/trash`}
+                aria-label="Thùng rác bài viết"
+                title="Thùng rác bài viết"
+                className={captionButton}
+              >
+                <FiTrash2 aria-hidden="true" />
+                <Caption>Thùng rác</Caption>
+              </Link>
+            ) : null}
+            {isMember ? (
+              <Link
+                href={`${base}/new`}
+                className={`${primaryButton} ml-auto sm:ml-0`}
+              >
+                <FiEdit3 aria-hidden="true" />
+                Viết bài
+              </Link>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {tag ? (

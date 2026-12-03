@@ -3,14 +3,17 @@
 import { type ReactNode, useId, useState, useTransition } from "react";
 import type { FormState } from "@/lib/account";
 import { purgeConfirmed } from "@/lib/posts";
+import Caption from "../Caption";
 import ConfirmDialog from "../ConfirmDialog";
-import { iconButton, inputField } from "../ui";
+import { captionButton, iconButton, inputField } from "../ui";
 
 type ConfirmActionProps = {
   action: () => Promise<FormState>;
   // The icon-only trigger button, named for screen readers and tooltips.
   label: string;
   icon: ReactNode;
+  // A short word under the icon on a phone (see Caption).
+  caption?: string;
   title: string;
   children: ReactNode;
   confirmLabel: string;
@@ -25,11 +28,12 @@ export default function ConfirmAction({
   action,
   label,
   icon,
+  caption,
   title,
   children,
   confirmLabel,
   typeToConfirm,
-  className = iconButton,
+  className = caption ? captionButton : iconButton,
 }: ConfirmActionProps) {
   const inputId = useId();
   const [open, setOpen] = useState(false);
@@ -67,6 +71,7 @@ export default function ConfirmAction({
         className={className}
       >
         {icon}
+        {caption ? <Caption>{caption}</Caption> : null}
       </button>
       <ConfirmDialog
         open={open}

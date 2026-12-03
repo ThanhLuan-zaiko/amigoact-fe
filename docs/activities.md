@@ -20,7 +20,7 @@ Tài liệu này mô tả giao diện phần hoạt động. Quy tắc nghiệp 
 
 Trang `/explore` cũ đã gộp vào trang chủ. Địa chỉ `/explore` chuyển hướng (307, trong `next.config.ts`) sang `/?tab=activities`, giữ nguyên `q`, `city`, `page`, nên link cũ vẫn chạy. Thanh điều hướng không còn mục "Khám phá".
 
-Ô tìm kiếm trên header ("Tìm hoạt động, thành phố") dẫn tới `/?tab=activities&q=...`. Link cũ chỉ có `?city=` được đọc như từ khóa tìm, và ô trên header hiện giá trị đó.
+Ô tìm kiếm trên header tìm hoạt động, thành phố và tổ chức ngay khi gõ, và Enter dẫn tới `/?tab=activities&q=...`; xem `docs/search.md`. Link cũ chỉ có `?city=` được đọc như từ khóa tìm, và ô trên header hiện giá trị đó.
 
 Tab, đường dẫn và câu báo trống của từng tab nằm trong `src/lib/activityList.ts`. Thanh tab là `ActivityFilters`, danh sách thùng rác là `ActivityTrashList`. Xóa một bản nháp xong thì quay về trang Bản nháp. Ba trang `new`, `drafts`, `trash` cần đăng nhập (`src/lib/protectedPaths.ts`).
 

@@ -57,6 +57,7 @@ Tài liệu chi tiết nằm trong thư mục [`docs/`](docs):
 - [Xác thực và tài khoản](docs/authentication.md): luồng đăng nhập, cookie, form và kiểm tra dữ liệu.
 - [Tổ chức và thành viên](docs/organizations.md): các trang, luồng dữ liệu và kiểm tra dữ liệu.
 - [Hoạt động và đăng ký](docs/activities.md): các trang, ô nhập ngày giờ và thành phần.
+- [Tìm kiếm trên header](docs/search.md): tìm hoạt động, thành phố, tổ chức khi gõ và nhóm "Trên trang này".
 - [Ngày giờ và múi giờ](docs/time-zones.md): giờ theo múi giờ của người xem, cookie `tz`, ô nhập ngày giờ.
 - [Điểm danh và giờ tình nguyện](docs/attendance.md): các trang, mã QR và `APP_URL`.
 - [Chứng nhận](docs/certificates.md): mẫu, cấp và thu hồi, xác minh công khai.

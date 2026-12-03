@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FiCornerDownLeft, FiTrash2 } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import { asFocus, type Focus, focusClass } from "@/lib/focus";
 import { uploadMessage } from "@/lib/forms";
 import {
@@ -14,7 +15,7 @@ import { MEDIA_INSERT_EVENT, MEDIA_REMOVE_EVENT } from "@/lib/postMedia";
 import { POST_MEDIA_LIMIT } from "@/lib/posts";
 import { FieldNotes } from "../account/FormParts";
 import FocusButton from "../FocusButton";
-import { iconButton, mutedText } from "../ui";
+import { captionButton, mutedText } from "../ui";
 import { IMAGE_INPUT_ID, VIDEO_INPUT_ID } from "./BodyField";
 
 type Item = {
@@ -176,9 +177,10 @@ export default function MediaField({
                   aria-label="Chèn vào vị trí con trỏ"
                   title="Chèn vào vị trí con trỏ"
                   onClick={() => tellBody(MEDIA_INSERT_EVENT, item.id)}
-                  className={iconButton}
+                  className={captionButton}
                 >
                   <FiCornerDownLeft aria-hidden="true" />
+                  <Caption>Chèn</Caption>
                 </button>
                 {isVideo(item.mime) ? null : (
                   <FocusButton
@@ -193,9 +195,10 @@ export default function MediaField({
                   aria-label="Gỡ tệp"
                   title="Gỡ tệp"
                   onClick={() => remove(item)}
-                  className={iconButton}
+                  className={captionButton}
                 >
                   <FiTrash2 aria-hidden="true" />
+                  <Caption>Gỡ</Caption>
                 </button>
               </div>
               <input type="hidden" name="media_id" value={item.id} />

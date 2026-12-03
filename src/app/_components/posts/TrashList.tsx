@@ -1,9 +1,10 @@
 import { FiRotateCcw, FiTrash2 } from "react-icons/fi";
 import { purgePost, restorePost } from "@/app/_actions/posts";
+import Caption from "@/app/_components/Caption";
 import { formatDateTime } from "@/lib/activities";
 import type { TrashPostApi } from "@/lib/posts";
 import ActionButton from "../organizations/ActionButton";
-import { mutedText, splitList, splitRow } from "../ui";
+import { captionButton, mutedText, splitList, splitRow } from "../ui";
 import ConfirmAction from "./ConfirmAction";
 
 const KIND_LABELS = { announcement: "Thông báo", discussion: "Thảo luận" };
@@ -41,13 +42,16 @@ export default function TrashList({
             <ActionButton
               action={restorePost.bind(null, slug, item.id)}
               label="Khôi phục"
+              className={captionButton}
             >
               <FiRotateCcw aria-hidden="true" />
+              <Caption>Khôi phục</Caption>
             </ActionButton>
             {item.can_purge ? (
               <ConfirmAction
                 action={purgePost.bind(null, slug, item.id)}
                 label="Xóa vĩnh viễn"
+                caption="Xóa hẳn"
                 icon={<FiTrash2 aria-hidden="true" />}
                 title="Xóa vĩnh viễn bài viết?"
                 confirmLabel="Xóa vĩnh viễn"

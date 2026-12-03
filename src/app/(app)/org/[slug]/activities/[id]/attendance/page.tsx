@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FiCheckCircle, FiClock, FiList, FiLock } from "react-icons/fi";
 import { closeSession } from "@/app/_actions/attendance";
+import Caption from "@/app/_components/Caption";
 import { formatDateTimeZoned } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
@@ -18,7 +19,11 @@ import SessionQr from "../../../../../../_components/attendance/SessionQr";
 import EmptyState from "../../../../../../_components/EmptyState";
 import IconStat from "../../../../../../_components/IconStat";
 import ActionButton from "../../../../../../_components/organizations/ActionButton";
-import { iconButton, mutedText, panel } from "../../../../../../_components/ui";
+import {
+  captionButton,
+  mutedText,
+  panel,
+} from "../../../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Điểm danh | AmigoACT" };
 
@@ -84,17 +89,20 @@ function SessionCard({
             href={activityHref(slug, activityId, `/attendance/${session.id}`)}
             aria-label="Danh sách điểm danh"
             title="Danh sách điểm danh"
-            className={iconButton}
+            className={captionButton}
           >
             <FiList aria-hidden="true" />
+            <Caption>Danh sách</Caption>
           </Link>
           {session.is_open ? (
             <ActionButton
               action={closeSession.bind(null, session.id)}
               label="Đóng phiên"
+              className={captionButton}
               confirmLabel="Đóng phiên này?"
             >
               <FiLock aria-hidden="true" />
+              <Caption>Đóng phiên</Caption>
             </ActionButton>
           ) : null}
         </div>

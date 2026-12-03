@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { FiFlag, FiSend, FiX } from "react-icons/fi";
 import { createAppeal } from "@/app/_actions/attendance";
+import Caption from "@/app/_components/Caption";
 import { FormMessage, SubmitButton, TextAreaField } from "../account/FormParts";
 import { useAccountForm } from "../account/useAccountForm";
-import { iconButton } from "../ui";
+import { captionButton, iconButton } from "../ui";
 
 function AppealForm({
   registrationId,
@@ -65,9 +66,10 @@ export default function AppealButton({
       aria-label="Khiếu nại điểm danh"
       title="Khiếu nại điểm danh"
       onClick={() => setOpen(true)}
-      className={iconButton}
+      className={captionButton}
     >
       <FiFlag aria-hidden="true" />
+      <Caption>Khiếu nại</Caption>
     </button>
   );
 }

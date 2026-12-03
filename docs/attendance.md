@@ -8,7 +8,7 @@ Tài liệu này mô tả giao diện phần điểm danh. Quy tắc nghiệp v�
 | ---- | ---- | ---- |
 | `/checkin` | Nhập mã, hoặc xác nhận khi đến từ mã QR (`?token=`) | Đã đăng nhập |
 | `/hours` | Dashboard giờ tình nguyện: bộ lọc khoảng thời gian, biểu đồ theo tuần hoặc tháng, giờ theo tổ chức, các dòng gần đây. Từ xl: biểu đồ bên trái, tổng quan (`stickySide`) bên phải | Đã đăng nhập |
-| `/activities` | Thêm trạng thái điểm danh và nút khiếu nại | Đã đăng nhập |
+| `/activities` | Thêm trạng thái điểm danh và nút khiếu nại, và khi đã được cấp chứng nhận thì nút "Chứng nhận" (trang xác minh) và "Tải PDF" (`certificate_serial`, `certificateHref`, `certificatePdfHref`). Trang tải lại khi có `certificates.changed` | Đã đăng nhập |
 | `/org/[slug]/activities/[id]/attendance` | Mở và đóng phiên, hiện mã QR và mã nhập tay. Từ xl: mở phiên bên trái, các phiên bên phải | Ban quản trị |
 | `/org/[slug]/activities/[id]/attendance/[sessionId]` | Danh sách, xác nhận mã, điểm danh hộ. Từ xl: tổng quan bên trái | Ban quản trị |
 | `/org/[slug]/activities/[id]/appeals` | Xử lý khiếu nại. Từ xl: tổng quan bên trái | Ban quản trị |

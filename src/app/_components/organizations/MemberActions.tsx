@@ -45,6 +45,7 @@ export default function MemberActions({
         <ReasonAction
           action={removeMember.bind(null, slug, member.user_id)}
           label="Xóa khỏi tổ chức"
+          caption="Xóa"
           icon={<FiUserX aria-hidden="true" />}
           title={`Xóa ${member.full_name} khỏi tổ chức?`}
           confirmLabel="Xóa khỏi tổ chức"

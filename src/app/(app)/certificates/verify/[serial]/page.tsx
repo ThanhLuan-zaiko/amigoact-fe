@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import {
   FiAlertTriangle,
@@ -8,9 +9,11 @@ import {
   FiDownload,
   FiUsers,
 } from "react-icons/fi";
+import Caption from "@/app/_components/Caption";
 import { formatDateTime } from "@/lib/activities";
 import { hoursText } from "@/lib/attendance";
 import { verifyCertificate } from "@/lib/certificateApi";
+import { verifyUrl } from "@/lib/certificateFrame";
 import {
   CERTIFICATE_STATUS_LABELS,
   certificateTexts,
@@ -25,13 +28,22 @@ import PrintButton from "../../../../_components/certificates/PrintButton";
 import VerifyForm from "../../../../_components/certificates/VerifyForm";
 import IconStat from "../../../../_components/IconStat";
 import {
-  iconButton,
+  captionButton,
   mutedText,
   panel,
   sectionTitle,
 } from "../../../../_components/ui";
 
 export const metadata: Metadata = { title: "Xác minh chứng nhận | AmigoACT" };
+
+// The printed QR opens this page; APP_URL wins over the address of the request.
+async function siteOrigin(): Promise<string> {
+  if (process.env.APP_URL) return process.env.APP_URL;
+  const incoming = await headers();
+  const host = incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "";
+  const protocol = incoming.get("x-forwarded-proto") ?? "http";
+  return `${protocol}://${host}`;
+}
 
 const statusBadge = {
   issued: "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-400",
@@ -109,9 +121,10 @@ async function VerifyResult({
                 href={`/certificates/verify/${encodeURIComponent(certificate.serial_no)}/pdf`}
                 aria-label="Tải PDF"
                 title="Tải PDF"
-                className={iconButton}
+                className={captionButton}
               >
                 <FiDownload aria-hidden="true" />
+                <Caption>Tải PDF</Caption>
               </a>
             ) : null}
             <PrintButton />
@@ -158,6 +171,8 @@ async function VerifyResult({
             backgroundUrl={design.background_url}
             label={`Chứng nhận của ${certificate.full_name}`}
             texts={certificateTexts(certificate)}
+            issuer={certificate.organization_name}
+            verifyUrl={verifyUrl(await siteOrigin(), certificate.serial_no)}
           />
         </section>
       ) : null}

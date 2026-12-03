@@ -9,7 +9,7 @@ Tài liệu này mô tả giao diện phần chứng nhận. Quy tắc nghiệp 
 | `/org/[slug]/certificates` | Danh sách mẫu, xem trước, sửa, tắt hoặc bật lại mẫu. Thẻ mẫu chia hai cột từ `sm`, ba cột từ `2xl` | Ban quản trị |
 | `/org/[slug]/certificates/new` | Tạo mẫu | Ban quản trị |
 | `/org/[slug]/certificates/[templateId]` | Sửa mẫu, đọc bằng `GET /certificate-templates/{id}` | Ban quản trị |
-| `/org/[slug]/activities/[id]` | Khung "Chứng nhận" ở cột phải khi hoạt động đã kết thúc: cấp, danh sách, thu hồi, hoàn tác | Ban quản trị |
+| `/org/[slug]/activities/[id]` | Khung "Chứng nhận" ở cột phải khi hoạt động đã kết thúc hoặc đã bị hủy (`canIssueCertificates`; hoạt động bị hủy chỉ cấp cho ai đã có mặt trước khi hủy): cấp, danh sách, thu hồi, hoàn tác | Ban quản trị |
 | `/certificates` | Chứng nhận của tôi, có liên kết tới trang xác minh để xem và in. Phía trên danh sách là biểu đồ cột "Giờ được chứng nhận theo tháng" trong 12 tháng gần nhất, chỉ tính chứng nhận còn hiệu lực (chưa bị thu hồi), nhóm theo giờ Việt Nam | Đã đăng nhập |
 | `/certificates/verify` | Ô nhập số serial (form GET, chạy được khi chưa có JavaScript) | Công khai |
 | `/certificates/verify/[serial]` | Kết quả xác minh, nút tải PDF và nút in | Công khai |
@@ -34,6 +34,8 @@ Thẻ "Chứng nhận" trong `OrgNav` chỉ hiện với ban quản trị. Mục
 
 `CertificatePreview` vẽ trang bằng SVG theo khổ A4 ngang tính bằng point (842 × 595), nên cỡ chữ trong mẫu giống khi in. Chữ được đặt bằng thuộc tính `x`, `y`, `fontSize` của SVG, không cần inline style. Chữ được căn giữa tại điểm đó. Giấy luôn màu trắng, kể cả ở chế độ tối, vì nó thể hiện bản in.
 
+Mẫu không có ảnh nền được vẽ trong khung có sẵn (`CertificateFrame`), giống hệt file PDF: viền đôi màu teal với bốn góc, tên tổ chức viết hoa và tiêu đề "CHỨNG NHẬN · TÌNH NGUYỆN VIÊN" ở trên, câu "Trân trọng trao tặng" ngay trên tên và "đã tham gia hoạt động" giữa tên và hoạt động (bỏ đi khi hoạt động không nằm dưới tên đủ xa), "Đơn vị cấp" kèm tên tổ chức ở góc dưới bên trái, mã QR của trang xác minh ở góc dưới bên phải. Năm nội dung của mẫu vẫn nằm đúng chỗ đã chọn; hai câu nối đi theo tên. Số đo nằm trong `src/lib/certificateFrame.ts` (có test, chép nguyên sang app mobile) và phải khớp `src/certificates/frame.py` của backend. Xem trước mẫu dùng tên tổ chức và mã QR mẫu; trang xác minh dùng tên tổ chức thật và địa chỉ `APP_URL` (hoặc địa chỉ của request) + `/certificates/verify/<serial>`. Mẫu có ảnh nền giữ nguyên thiết kế của tổ chức, không có khung.
+
 Trên form, xem trước đi theo từng phím gõ: form nghe sự kiện `input` và gọi `updatePlacement`. Giá trị chưa hợp lệ giữ vị trí cũ, nên chữ không nhảy về góc. Từ xl, các ô nằm bên trái và xem trước dính ở bên phải. Trên điện thoại, xem trước nằm trên cùng.
 
 ## Cấp và thu hồi
@@ -56,6 +58,6 @@ Khi backend trả về `rate_limited`, trang xác minh báo "Tra cứu quá nhi�
 
 Nút in gọi `window.print()` để in ngay trang này.
 
-- API xác minh trả về `design` (ảnh nền và bố cục của mẫu lúc cấp). Khi chứng nhận còn hiệu lực và có `design`, trang vẽ chứng nhận thật bằng `CertificatePreview` với `certificateTexts`: tên, hoạt động, số giờ, ngày cấp đủ bốn số năm, số serial. Từ xl, thông tin xác minh nằm bên trái và bản in bên phải.
+- API xác minh trả về `design` (ảnh nền và bố cục của mẫu lúc cấp). Khi chứng nhận còn hiệu lực, trang vẽ chứng nhận thật (không có `design` thì dùng bố cục mặc định trong khung có sẵn, như file PDF) bằng `CertificatePreview` với `certificateTexts`: tên, hoạt động, số giờ, ngày cấp đủ bốn số năm, số serial. Từ xl, thông tin xác minh nằm bên trái và bản in bên phải.
 - Khi in, chỉ bản vẽ chứng nhận được in. Header, thanh bên, thanh dưới trên điện thoại và phần thông tin có `print:hidden`.
-- `printableDesign` không trả về bản vẽ cho chứng nhận đã thu hồi, nên bản in không thể trông như còn hiệu lực. Chứng nhận đã thu hồi hoặc không có mẫu thì in phần thông tin xác minh.
+- `printableDesign` không trả về bản vẽ cho chứng nhận đã thu hồi, nên bản in không thể trông như còn hiệu lực. Chứng nhận đã thu hồi thì in phần thông tin xác minh.

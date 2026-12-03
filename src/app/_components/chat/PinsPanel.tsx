@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import { FiBookmark } from "react-icons/fi";
 import { loadPins } from "@/app/_actions/chat";
-import { attempt, type ChatMessage, messageDay, messageTime } from "@/lib/chat";
+import {
+  attempt,
+  type ChatMessage,
+  messageDay,
+  messageTime,
+  quoteText,
+} from "@/lib/chat";
 import { useTimeZone } from "../TimeZoneContext";
 import { mutedText } from "../ui";
 
@@ -62,7 +68,7 @@ export default function PinsPanel({ roomId }: PinsPanelProps) {
                 {messageTime(message.created_at, timeZone)}
               </p>
               <p className="line-clamp-3 text-sm break-words whitespace-pre-wrap text-slate-800 dark:text-slate-200">
-                {message.body || "Ảnh hoặc video"}
+                {quoteText(message)}
               </p>
             </li>
           ))}

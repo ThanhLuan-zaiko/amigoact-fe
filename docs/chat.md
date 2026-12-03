@@ -51,6 +51,7 @@ Mọi cuộc trò chuyện nằm ở một chỗ: trang `/messages` (mục "Tin 
 | Ghim, bỏ ghim | Ban quản trị trong phòng chung và kênh. Cả hai người trong tin nhắn riêng | |
 
 - Quyền được tính trong `messageRights` (`src/lib/chat.ts`) từ `can_manage` của phòng trong hộp thư, giống quy tắc backend. Backend vẫn kiểm tra lại mọi lần gọi.
+- Tin mà máy chủ không còn khóa để giải mã (`unreadable: true`, xem `docs/chat.md` của backend, mục "Tin không đọc được") hiện biểu tượng khóa và dòng nghiêng "Không đọc được tin nhắn này." thay cho nội dung. Tin đó vẫn thả cảm xúc, ghim và xóa được, nhưng không có nút "Trả lời" hay "Sửa", vì backend từ chối (`message_unreadable`). Trích dẫn, danh sách ghim và dòng xem trước trong hộp thư cũng hiện cùng câu đó (`quoteText`, `previewLine`).
 - Thao tác của mỗi tin nằm sau nút "⋯". Từ `lg` nút này chỉ hiện khi rê chuột hoặc focus, trên điện thoại luôn hiện.
 - Cảm xúc đổi ngay trên màn hình rồi mới gửi. Server từ chối thì trả lại như cũ.
 

@@ -4,15 +4,18 @@ import { useState, useTransition } from "react";
 import {
   FiBookmark,
   FiCornerUpLeft,
+  FiLock,
   FiMoreHorizontal,
   FiTrash2,
 } from "react-icons/fi";
 import {
+  CHAT_MESSAGES,
   type ChatAttachment,
   type ChatMessage,
   type ChatResult,
   type MessageRights,
   messageTime,
+  quoteText,
 } from "@/lib/chat";
 import { ROLE_LABELS } from "@/lib/organizations";
 import ConfirmDialog from "../ConfirmDialog";
@@ -128,7 +131,7 @@ export default function MessageBubble({
                   {message.reply_to.author_name}
                 </span>
                 <span className="line-clamp-2 break-words">
-                  {message.reply_to.body || "Ảnh hoặc video"}
+                  {quoteText(message.reply_to)}
                 </span>
               </span>
             </p>
@@ -156,7 +159,14 @@ export default function MessageBubble({
             <p
               className={`text-[15px] leading-relaxed break-words whitespace-pre-wrap text-slate-900 dark:text-slate-100 ${files.length > 0 ? "px-2 pb-1" : ""}`}
             >
-              {message.body}
+              {message.unreadable ? (
+                <span className="inline-flex items-center gap-1.5 text-slate-500 italic dark:text-slate-400">
+                  <FiLock aria-hidden="true" className="shrink-0" />
+                  {CHAT_MESSAGES.unreadable}
+                </span>
+              ) : (
+                message.body
+              )}
               <span className="float-right mt-1.5 ml-3 inline-flex items-center gap-1 text-[11px] leading-none text-slate-500 dark:text-slate-400">
                 {message.pinned ? (
                   <FiBookmark

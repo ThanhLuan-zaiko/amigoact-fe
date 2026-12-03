@@ -28,6 +28,15 @@ Khi máy chủ khởi động, terminal sẽ in một dòng cho biết frontend 
 - `Backend API unreachable: ...` nghĩa là không kết nối được. Hãy kiểm tra backend đã chạy chưa.
 - `Backend API returned HTTP ...` nghĩa là backend trả về lỗi. Hãy kiểm tra log của backend.
 
+### Chế độ production
+
+```bash
+bun run build
+bun run start      # http://localhost:3000, thêm -- -p <cổng> để đổi cổng
+```
+
+`bun dev` biên dịch từng trang khi được mở lần đầu, nên chậm hơn nhiều so với bản build. Muốn đo tốc độ thật thì dùng hai lệnh trên. Đặt `APP_URL` là địa chỉ công khai của web để mã QR điểm danh mở được trên điện thoại.
+
 Mặc định frontend gọi `http://127.0.0.1:8100`. Muốn đổi địa chỉ, sao chép `.env.example` thành `.env.local` rồi sửa `BACKEND_URL`. Cách khác là đặt biến môi trường `BACKEND_URL` trước khi chạy `bun dev`. File `.env.local` không được commit.
 
 ## Lệnh thường dùng
@@ -39,6 +48,7 @@ Mặc định frontend gọi `http://127.0.0.1:8100`. Muốn đổi địa chỉ
 | `bun run format` | Định dạng code bằng Biome (ghi thẳng vào file) |
 | `bunx tsc --noEmit` | Kiểm tra kiểu TypeScript |
 | `bun run build` | Build bản production |
+| `bun run start` | Chạy bản production đã build |
 | `bun test` | Chạy test (khi đã có file test) |
 
 ## Quy tắc giao diện

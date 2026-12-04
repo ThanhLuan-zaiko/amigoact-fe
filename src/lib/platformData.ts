@@ -77,7 +77,13 @@ export type PlatformReport = {
   handled_by_name: string | null;
   handled_at: string | null;
   resolution_note: string | null;
+  // What the platform did to the content when it resolved the report.
+  action: string | null;
   open_on_target: number;
+  // Whose content it is, and how many of their contents were found in breach.
+  target_owner_id: string | null;
+  target_owner_name: string | null;
+  owner_violations: number;
 };
 
 export type PlatformReportPage = {

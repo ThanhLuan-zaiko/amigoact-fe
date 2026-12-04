@@ -8,6 +8,7 @@ import { failureState } from "@/lib/forms";
 import { type BulkOutcome, bulkSummary, MAX_BULK } from "@/lib/platformActions";
 import type { SearchResult } from "@/lib/platformData";
 import type { ReportTargetType } from "@/lib/platformInsights";
+import { REPORT_ACTION_DONE, type ReportAction } from "@/lib/reportActions";
 
 // Server Actions for accounts, reports, and quick search on the platform pages.
 
@@ -39,14 +40,22 @@ export async function unsuspendUser(
   return done(result, "Đã mở khóa tài khoản.");
 }
 
+// Closes the report, and with an action also hides, suspends, or deletes the
+// reported content in the same step. An action needs a reason the owner reads.
 export async function resolveReport(
   reportId: string,
+  action: ReportAction | "none",
   note: string,
 ): Promise<FormState> {
   const result = await authedFetch(`/platform/reports/${reportId}/resolve`, {
-    body: { note: note || null },
+    body: { note: note || null, action },
   });
-  return done(result, "Đã đánh dấu báo cáo là đã xử lý.");
+  return done(
+    result,
+    action === "none"
+      ? "Đã đánh dấu báo cáo là đã xử lý."
+      : `${REPORT_ACTION_DONE[action]} và đóng báo cáo.`,
+  );
 }
 
 export async function dismissReport(

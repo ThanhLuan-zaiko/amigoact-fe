@@ -65,6 +65,9 @@ Các trang tự làm mới (duyệt yêu cầu, thành viên, nút tham gia) kh�
 | `hours_awarded` | Số giờ được ghi | `/hours` |
 | `certificate_issued`, `certificate_revoked` | Chứng nhận được cấp hoặc thu hồi, kèm lý do | `/certificates` |
 | `platform_role_expiring` | Vai trò quản trị nền tảng có thời hạn sắp hết, kèm số ngày còn lại | `/platform` |
+| `report_handled` | "Báo cáo của bạn về {bài viết "…"} đã được xử lý" (kèm lời cảm ơn) hoặc "… đã được xem xét" khi bị bỏ qua (kèm "chưa thấy nội dung này vi phạm"). Không có ghi chú hay biện pháp của kiểm duyệt viên | Không mở trang nào |
+
+Chữ của các thông báo từ quản trị nền tảng (tổ chức bị xác minh, đình chỉ, ẩn; vai trò sắp hết hạn; kết quả báo cáo) nằm ở `src/lib/platformNotices.ts`, phần còn lại ở `src/lib/notifications.ts`; hai file dùng chung `src/lib/notificationFields.ts`.
 
 Mã lạ hiện "Bạn có thông báo mới", để backend mới hơn không làm hỏng chuông.
 

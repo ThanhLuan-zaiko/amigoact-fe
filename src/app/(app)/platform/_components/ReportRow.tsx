@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { FiCheck, FiExternalLink, FiX } from "react-icons/fi";
-import { dismissReport, resolveReport } from "@/app/_actions/platformExtra";
+import { FiExternalLink, FiUser } from "react-icons/fi";
 import { mutedText } from "@/app/_components/ui";
 import { formatDateTime } from "@/lib/activities";
 import type { PlatformReport } from "@/lib/platformData";
@@ -12,18 +11,20 @@ import {
   reportTargetHref,
 } from "@/lib/platformInsights";
 import { CHIP_TONES } from "@/lib/platformView";
-import ModerationAction from "./ModerationAction";
+import { REPORT_ACTION_DONE, violationsText } from "@/lib/reportActions";
+import ReportDecisions from "./ReportDecisions";
 
 // One report in the queue: what was reported, why, by whom, and what to do.
 export default function ReportRow({
   report,
   timeZone,
-  canManage,
+  permissions,
 }: {
   report: PlatformReport;
   timeZone: string;
-  canManage: boolean;
+  permissions: readonly string[];
 }) {
+  const canManage = permissions.includes("platform.reports.manage");
   const href = reportTargetHref(report);
   return (
     <li className="flex flex-col gap-3 p-4 lg:flex-row lg:items-start">
@@ -42,6 +43,11 @@ export default function ReportRow({
               }
             >
               {REPORT_STATUS_LABELS[report.status] ?? report.status}
+            </span>
+          ) : null}
+          {report.action && REPORT_ACTION_DONE[report.action] ? (
+            <span className={CHIP_TONES.amber}>
+              {REPORT_ACTION_DONE[report.action]}
             </span>
           ) : null}
           {report.status === "open" && report.open_on_target > 1 ? (
@@ -79,6 +85,23 @@ export default function ReportRow({
             )}
           </span>
         ) : null}
+        {report.target_owner_id && report.target_type !== "user" ? (
+          <span className={`${mutedText} flex flex-wrap items-center gap-1.5`}>
+            <FiUser aria-hidden="true" className="shrink-0" />
+            <Link
+              href={`/platform/users/${report.target_owner_id}`}
+              className="hover:underline"
+            >
+              {report.target_owner_name ?? "Tài khoản đã xóa"}
+            </Link>
+            <OwnerViolations count={report.owner_violations} />
+          </span>
+        ) : null}
+        {report.target_type === "user" && report.target_owner_id ? (
+          <span className={`${mutedText} flex items-center gap-1.5`}>
+            <OwnerViolations count={report.owner_violations} />
+          </span>
+        ) : null}
         {report.details ? (
           <p className="whitespace-pre-line rounded-md border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
             {report.details}
@@ -96,31 +119,17 @@ export default function ReportRow({
         ) : null}
       </div>
       {canManage && report.status === "open" ? (
-        <div className="flex flex-wrap gap-2 lg:flex-col">
-          <ModerationAction
-            label="Đã xử lý"
-            icon={<FiCheck />}
-            title="Đánh dấu đã xử lý"
-            confirmLabel="Xác nhận"
-            textLabel="Ghi chú"
-            action={resolveReport.bind(null, report.id)}
-          >
-            Dùng khi đã ẩn, đình chỉ hoặc liên hệ chủ tổ chức. Mọi báo cáo đang
-            mở về cùng nội dung sẽ đóng theo.
-          </ModerationAction>
-          <ModerationAction
-            label="Bỏ qua"
-            icon={<FiX />}
-            title="Bỏ qua báo cáo"
-            confirmLabel="Bỏ qua"
-            textLabel="Ghi chú"
-            action={dismissReport.bind(null, report.id)}
-          >
-            Dùng khi nội dung không vi phạm. Mọi báo cáo đang mở về cùng nội
-            dung sẽ đóng theo.
-          </ModerationAction>
-        </div>
+        <ReportDecisions report={report} permissions={permissions} />
       ) : null}
     </li>
+  );
+}
+
+// The owner's earlier violations: amber once the platform has confirmed one.
+function OwnerViolations({ count }: { count: number }) {
+  return (
+    <span className={count > 0 ? CHIP_TONES.amber : CHIP_TONES.slate}>
+      {violationsText(count)}
+    </span>
   );
 }

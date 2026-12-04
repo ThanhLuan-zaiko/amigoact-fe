@@ -62,7 +62,6 @@ async function ReportQueue({ searchParams }: PageProps<"/platform/reports">) {
     listPlatformReports(fetchParams),
     viewerTimeZone(),
   ]);
-  const canManage = permissions.includes("platform.reports.manage");
   const active = `${DOMAIN_ACTIVE_BOX.violet} ${DOMAIN_TEXT.violet}`;
 
   return (
@@ -145,7 +144,7 @@ async function ReportQueue({ searchParams }: PageProps<"/platform/reports">) {
                 key={report.id}
                 report={report}
                 timeZone={timeZone}
-                canManage={canManage}
+                permissions={permissions}
               />
             ))}
           </ul>
